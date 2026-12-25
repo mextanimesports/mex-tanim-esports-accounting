@@ -298,7 +298,7 @@ var RECAPTCHA_SITE_KEY="6LdtqlAuAAAAAHgBfdfH-x60kyAL9-wIkLi32qiP";
 /* Tried in order; on a NOT_FOUND / model error the next one is tried
    silently in the same request, and the first model that works is
    cached for the rest of the session. */
-var AI_MODELS=["gemini-flash-latest","gemini-2.0-flash","gemini-2.5-flash-lite","gemini-1.5-flash"];
+var AI_MODELS=["gemini-2.5-flash-lite","gemini-2.0-flash","gemini-flash-latest","gemini-1.5-flash"];
 var aiWorkingModel=null;
 
 /*PARSER START — pure logic, no DOM (also used by tests) */
@@ -1900,7 +1900,7 @@ function aiAsk(q){
   var history=aiHistory.slice(-12).map(function(m){
     return {role:m.role,parts:[{text:m.text}]};});
   var timeout=new Promise(function(resolve,reject){
-    setTimeout(function(){reject(new Error("timeout"));},30000);});
+    setTimeout(function(){reject(new Error("timeout"));},90000);});
   function isModelError(err){
     var s=[err&&err.code,err&&err.status,err&&err.name,err&&err.message,
       err&&err.cause&&err.cause.message,err].join(" ").toLowerCase();
@@ -1970,7 +1970,7 @@ function aiSend(raw){
   aiBusy=true;
   aiBubble(q,"me");
   var typing=aiBubble("","bot typing");
-  if(typing)typing.innerHTML="<i></i><i></i><i></i>";
+  if(typing)typing.innerHTML="<i></i><i></i><i></i> ভাবছি… একটু অপেক্ষা করুন";
   function done(answer){
     aiBusy=false;
     if(typing)typing.remove();
