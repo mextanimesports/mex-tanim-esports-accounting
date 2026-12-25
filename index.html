@@ -1,0 +1,1288 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230a7d55'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'%3EM%3C/text%3E%3C/svg%3E">
+<title>MEX Tanim Esports — Accounting</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#edf6f0; --surface:#ffffff; --surface2:#e7f4ec; --text:#12211a; --dim:#54695d;
+  --border:#d3e6da; --accent:#0a7d55; --accent2:#35c48d; --on-accent:#fff;
+  --profit:#15803d; --loss:#d92d20; --warn:#b45309; --warn-bg:#fff7e6;
+  --radius:18px; --ease:cubic-bezier(.22,1,.36,1); --ease-spring:cubic-bezier(.34,1.4,.64,1);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0a1511;--surface:#122019;--surface2:#1a2c22;--text:#eef7f2;--dim:#9db8aa;
+  --border:#23402f;--accent:#2fbf8f;--accent2:#6ee7b7;--on-accent:#06231a;--profit:#4ade80;--loss:#f87171;--warn:#fbbf24;--warn-bg:#2a2110;}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;color:var(--text);
+  background:
+    radial-gradient(1100px 520px at 88% -12%,color-mix(in srgb,var(--accent2) 34%,transparent),transparent 62%),
+    radial-gradient(900px 460px at -12% 4%,color-mix(in srgb,var(--accent2) 24%,transparent),transparent 58%),
+    radial-gradient(1000px 520px at 50% 112%,color-mix(in srgb,var(--accent2) 20%,transparent),transparent 60%),
+    linear-gradient(180deg,color-mix(in srgb,var(--surface) 55%,var(--bg)),var(--bg) 42%);
+  background-attachment:fixed;min-height:100vh;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+::selection{background:color-mix(in srgb,var(--accent2) 45%,transparent)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:40px;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transition:transform 140ms var(--ease),filter 180ms ease,box-shadow 220ms ease,background-color 180ms ease}
+button:active:not(:disabled){transform:scale(.97)}
+@media(hover:hover){button:hover:not(:disabled){filter:brightness(1.05)}}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--accent2) 60%,transparent);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:14px 14px 90px}
+.num{font-variant-numeric:tabular-nums}
+.pos{color:var(--profit)} .neg{color:var(--loss)} .dim{color:var(--dim)} .small{font-size:.85rem}
+
+/* header */
+header.top{z-index:30;backdrop-filter:blur(14px);
+  background:color-mix(in srgb,var(--bg) 78%,transparent);border-bottom:1px solid color-mix(in srgb,var(--border) 70%,transparent)}
+.top-in{max-width:1080px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0}
+.logo{width:42px;height:42px;border-radius:13px;flex:none;display:grid;place-items:center;color:#fff;font-weight:700;font-size:1.25rem;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 10px 22px -10px color-mix(in srgb,var(--accent) 70%,transparent);
+  animation:floaty 4.5s ease-in-out infinite}
+.brand h1{font-size:1.05rem;margin:0;line-height:1.15;letter-spacing:.01em}
+.brand p{margin:0;font-size:.78rem;color:var(--dim)}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.icon-btn{width:42px;height:42px;border-radius:13px;border:1px solid var(--border);background:var(--surface);display:grid;place-items:center;font-size:1.05rem}
+.month-nav{display:flex;align-items:center;gap:6px}
+.month-nav .mlabel{font-weight:700;min-width:118px;text-align:center}
+.month-nav button{width:38px;height:38px;border-radius:11px;border:1px solid var(--border);background:var(--surface);font-size:1.1rem;line-height:1}
+
+/* tabs */
+nav.tabs{position:sticky;top:0;z-index:29;backdrop-filter:blur(14px);
+  background:color-mix(in srgb,var(--bg) 78%,transparent)}
+.tabs-in{max-width:1080px;margin:0 auto;padding:8px 14px;display:flex;gap:8px;flex-wrap:wrap}
+.tab-btn{position:relative;border:1px solid var(--border);background:var(--surface);border-radius:999px;
+  padding:8px 16px;font-weight:600;color:var(--dim);overflow:hidden}
+.tab-btn.active{color:var(--on-accent);border-color:transparent;
+  background:linear-gradient(120deg,var(--accent),var(--accent2));
+  box-shadow:0 12px 24px -12px color-mix(in srgb,var(--accent) 75%,transparent)}
+.tab-btn::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgb(255 255 255/.35) 50%,transparent 70%);
+  transform:translateX(-120%);transition:transform 600ms var(--ease)}
+.tab-btn.active::after{transform:translateX(120%)}
+
+/* cards + motion */
+.card{background:var(--surface);border:1px solid color-mix(in srgb,var(--border) 72%,transparent);border-radius:var(--radius);
+  box-shadow:0 14px 34px -20px color-mix(in srgb,var(--accent) 38%,transparent),0 2px 8px rgb(18 33 26/.05);padding:16px}
+.reveal{opacity:0;transform:translateY(18px) scale(.985);filter:blur(6px)}
+.reveal.in{opacity:1;transform:none;filter:none;transition:opacity 520ms var(--ease),transform 520ms var(--ease),filter 520ms var(--ease)}
+.panel{animation:panel-in 200ms var(--ease) both}
+.panel.from-left{animation-name:panel-in-left}
+@keyframes panel-in{from{opacity:0;transform:translateX(26px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes panel-in-left{from{opacity:0;transform:translateX(-26px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.hero{position:relative;overflow:hidden;border:1px solid color-mix(in srgb,var(--accent) 35%,var(--border));
+  box-shadow:0 22px 48px -20px color-mix(in srgb,var(--accent) 42%,transparent),0 2px 10px rgb(18 33 26/.06)}
+.hero::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2),var(--accent));background-size:200% 100%;animation:sheen 5s linear infinite}
+@keyframes sheen{to{background-position:200% 0}}
+.hero .float-ico{position:absolute;right:14px;top:14px;font-size:2rem;opacity:.16;animation:floaty 5s ease-in-out infinite;pointer-events:none}
+.grid{display:grid;gap:12px}
+.grid.stats{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.grid.two{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.stat .k{font-size:.82rem;color:var(--dim);font-weight:600}
+.stat .v{font-size:1.55rem;font-weight:700;line-height:1.25}
+h2.sec{font-size:1.12rem;margin:22px 2px 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+h2.sec .sp{flex:1}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+
+/* buttons */
+.btn{position:relative;overflow:hidden;border:1px solid var(--border);background:var(--surface);border-radius:13px;
+  padding:9px 16px;font-weight:600;display:inline-flex;align-items:center;gap:7px;justify-content:center}
+.btn.primary{color:var(--on-accent);border-color:transparent;background:linear-gradient(120deg,var(--accent),var(--accent2));
+  box-shadow:0 14px 28px -14px color-mix(in srgb,var(--accent) 80%,transparent)}
+.btn.primary::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgb(255 255 255/.4) 50%,transparent 70%);
+  transform:translateX(-130%);transition:transform 650ms var(--ease)}
+.btn.primary:hover::after{transform:translateX(130%)}
+.btn.danger{color:var(--loss);border-color:color-mix(in srgb,var(--loss) 40%,var(--border))}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:.9rem;border-radius:11px}
+.ripple{position:absolute;border-radius:50%;background:rgb(255 255 255/.55);transform:scale(0);pointer-events:none;
+  animation:rip 550ms var(--ease) forwards}
+@keyframes rip{to{transform:scale(2.6);opacity:0}}
+.chip{border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:7px 13px;font-weight:600;color:var(--dim);min-height:36px}
+.chip.active{background:var(--surface2);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 55%,var(--border))}
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.75rem;font-weight:700;background:var(--surface2);color:var(--accent)}
+.badge.hold{background:var(--warn-bg);color:var(--warn)}
+.badge.cancel{background:color-mix(in srgb,var(--loss) 12%,var(--surface));color:var(--loss)}
+.badge.blank{background:var(--warn-bg);color:var(--warn)}
+
+/* lists */
+.item{display:flex;gap:12px;align-items:flex-start;padding:13px 2px;border-bottom:1px dashed color-mix(in srgb,var(--border) 80%,transparent)}
+.item:last-child{border-bottom:none}
+.item .main{flex:1;min-width:0}
+.item .t{font-weight:700}
+.item .meta{font-size:.85rem;color:var(--dim)}
+.item .amt{font-weight:700;font-size:1.05rem;text-align:right;white-space:nowrap}
+.dots{display:flex;gap:3px;margin-top:5px;flex-wrap:wrap}
+.dot{width:13px;height:13px;border-radius:4px;background:var(--accent);animation:pop 320ms var(--ease-spring) both}
+.dot.empty{background:var(--surface2);border:1px solid var(--border)}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.empty-state{text-align:center;color:var(--dim);padding:26px 10px}
+.empty-state .big{font-size:2.2rem;display:block;margin-bottom:6px;animation:floaty 4s ease-in-out infinite}
+table{width:100%;border-collapse:collapse}
+th,td{padding:9px 6px;text-align:left;border-bottom:1px solid color-mix(in srgb,var(--border) 70%,transparent);font-size:.93rem}
+th{color:var(--dim);font-size:.8rem}
+td.r,th.r{text-align:right}
+tr.total td{font-weight:700;border-top:2px solid var(--border)}
+
+/* forms */
+label.f{display:block;font-size:.85rem;font-weight:600;color:var(--dim);margin-bottom:10px}
+label.f>span{display:block;margin-bottom:4px}
+input,select,textarea{width:100%;border:1px solid var(--border);background:var(--surface);border-radius:12px;
+  padding:10px 12px;min-height:44px;transition:box-shadow 180ms ease,border-color 180ms ease}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent2);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--accent2) 32%,transparent)}
+textarea{min-height:170px;resize:vertical;line-height:1.55}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+@media(max-width:560px){.fgrid{grid-template-columns:1fr 1fr}.brand p{display:none}}
+@media(max-width:400px){.fgrid{grid-template-columns:1fr}}
+.sheet-back{position:fixed;inset:0;background:rgb(6 40 28/.45);z-index:50;display:flex;align-items:flex-end;justify-content:center;
+  animation:fade 200ms ease both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.sheet{background:var(--surface);width:min(640px,100%);max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px;
+  animation:sheet-up 320ms var(--ease) both;padding-bottom:max(20px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+@media(min-width:700px){.sheet-back{align-items:center}.sheet{border-radius:22px}}
+@keyframes sheet-up{from{transform:translateY(46px);opacity:0;filter:blur(5px)}to{transform:none;opacity:1;filter:none}}
+.sheet h3{margin:0 0 14px;font-size:1.15rem}
+.toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-50%);
+  background:var(--text);color:var(--bg);padding:11px 20px;border-radius:999px;font-weight:600;z-index:80;box-shadow:0 16px 34px -12px rgb(0 0 0/.4);
+  animation:toast-in 300ms var(--ease-spring) both;max-width:92vw;text-align:center}
+@keyframes toast-in{from{transform:translate(-50%,18px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+.warn-box{background:var(--warn-bg);border:1px solid color-mix(in srgb,var(--warn) 35%,transparent);border-radius:14px;padding:12px 14px;margin:12px 0}
+.warn-box li{margin:3px 0}
+.ok-box{background:var(--surface2);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);border-radius:14px;padding:12px 14px;margin:12px 0}
+.prev-item{border:1px solid var(--border);border-radius:14px;padding:12px;margin:10px 0;background:color-mix(in srgb,var(--surface2) 45%,var(--surface))}
+.prev-item>.row{flex-wrap:nowrap}.prev-item>.row>strong{min-width:0}.prev-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;margin-top:8px}
+.prev-grid label{font-size:.75rem;font-weight:600;color:var(--dim)}
+.prev-grid input,.prev-grid select{min-height:38px;padding:7px 9px;border-radius:10px}
+.fab{position:fixed;right:16px;z-index:40;border:none;color:var(--on-accent);font-weight:700;border-radius:999px;padding:14px 20px;
+  background:linear-gradient(120deg,var(--accent),var(--accent2));box-shadow:0 18px 34px -12px color-mix(in srgb,var(--accent) 80%,transparent);
+  bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  html{scroll-behavior:auto}.reveal{opacity:1;transform:none;filter:none}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <div class="brand"><div class="logo" aria-hidden="true">M</div>
+    <div><h1>MEX Tanim Esports</h1><p>টুর্নামেন্ট হিসাব · Accounting</p></div></div>
+  <div class="month-nav">
+    <button id="mPrev" aria-label="আগের মাস">‹</button>
+    <span class="mlabel" id="mLabel"></span>
+    <button id="mNext" aria-label="পরের মাস">›</button>
+  </div>
+  <button class="icon-btn" id="soundBtn" aria-label="সাউন্ড অন/অফ"></button>
+</div></header>
+<nav class="tabs"><div class="tabs-in" id="tabBar" role="tablist"></div></nav>
+<main class="wrap" id="app"></main>
+<div id="sheetRoot"></div>
+<div id="toastRoot"></div>
+<script>
+"use strict";
+
+/*PARSER START — pure logic, no DOM (also used by tests) */
+var BN_DIGITS={"০":"0","১":"1","২":"2","৩":"3","৪":"4","৫":"5","৬":"6","৭":"7","৮":"8","৯":"9"};
+function toAscii(s){return String(s==null?"":s).replace(/[০-৯]/g,function(c){return BN_DIGITS[c]||c;});}
+function num(v){var n=Number(String(v==null?"":v).replace(/[^0-9.\-]/g,""));return isFinite(n)?Math.round(n):0;}
+function isBlank(v){return v===""||v===null||v===undefined;}
+
+var TYPES={regular:"রেগুলার",big:"বড় টুর্নামেন্ট",free:"ফ্রি",international:"ইন্টারন্যাশনাল",weekly:"উইকলি সিরিজ",friday:"ফ্রাইডে স্পেশাল"};
+var TYPE_ORDER=["regular","big","international","weekly","friday","free"];
+var ROLES={slot_selling:"স্লট সেলিং",room_hosting:"রুম হোস্টিং",point_table:"পয়েন্ট টেবিল",prize_payment:"প্রাইজ পেমেন্ট",other:"অন্যান্য"};
+
+/* Known rates only. Blank = পরে বসাবেন, never guessed. */
+var DEFAULT_PRESETS=[
+  {category:"Mini Champion Rush",entryFee:60,prizePool:520},
+  {category:"BD Drone",entryFee:110,prizePool:600},
+  {category:"Special Blast",entryFee:85,prizePool:800},
+  {category:"Mini Blast",entryFee:60,prizePool:550},
+  {category:"Daily Scrim",entryFee:45,prizePool:390},
+  {category:"Big Blast",entryFee:85,prizePool:""},
+  {category:"Only V Badge",entryFee:90,prizePool:""},
+  {category:"V Badge Champion Rush",entryFee:115,prizePool:""},
+  {category:"Blast",entryFee:"",prizePool:""},
+  {category:"Live Match Scrim",entryFee:"",prizePool:""},
+  {category:"V Badge Live Scrim",entryFee:"",prizePool:""},
+  {category:"Big Champion Rush",entryFee:"",prizePool:""},
+  {category:"6K Fast",entryFee:"",prizePool:""},
+  {category:"Pro Slot",entryFee:"",prizePool:""},
+  {category:"Qualify",entryFee:"",prizePool:""},
+  {category:"International",entryFee:"",prizePool:""},
+  {category:"Weekly Series",entryFee:"",prizePool:""},
+  {category:"Friday Special",entryFee:"",prizePool:""}
+];
+var CATEGORY_ALIASES=[
+  [/MINI\s*(CHAMPION\s*RUSH|CR)\b/,"Mini Champion Rush"],
+  [/V\s*BADGE\s*(CHAMPION\s*RUSH|CR)\b/,"V Badge Champion Rush"],
+  [/BIG\s*(CHAMPION\s*RUSH|CR)\b/,"Big Champion Rush"],
+  [/SPECIAL\s*BLAST/,"Special Blast"],
+  [/MINI\s*BLAST/,"Mini Blast"],
+  [/BIG\s*BLAST/,"Big Blast"],
+  [/ONLY\s*V\s*BADGE/,"Only V Badge"],
+  [/V\s*BADGE\s*LIVE\s*SCRIM/,"V Badge Live Scrim"],
+  [/LIVE\s*MATCH\s*SCRIM/,"Live Match Scrim"],
+  [/DAILY\s*SCRIM/,"Daily Scrim"],
+  [/\b(BD\s*)?DRONE\b/,"BD Drone"],
+  [/6\s*K\s*FAST|\b6K\b/,"6K Fast"],
+  [/PRO\s*SLOT/,"Pro Slot"],
+  [/QUALIF/,"Qualify"],
+  [/INTERNATIONAL|আন্তর্জাতিক/,"International"],
+  [/WEEKLY|উইকলি/,"Weekly Series"],
+  [/FRIDAY|শুক্রবার/,"Friday Special"],
+  [/\bBLAST\b/,"Blast"],
+  [/\bSCRIM\b/,"Daily Scrim"]
+];
+function matchCategory(text){
+  var up=toAscii(text).toUpperCase();
+  for(var i=0;i<CATEGORY_ALIASES.length;i++){ if(CATEGORY_ALIASES[i][0].test(up)) return CATEGORY_ALIASES[i][1]; }
+  return "";
+}
+function typeForCategory(cat,heading){
+  var s=(cat+" "+(heading||"")).toUpperCase();
+  if(/INTERNATIONAL|আন্তর্জাতিক/.test(s))return "international";
+  if(/WEEKLY|উইকলি/.test(s))return "weekly";
+  if(/FRIDAY|শুক্রবার/.test(s))return "friday";
+  if(/\bFREE\b|ফ্রি/.test(s))return "free";
+  if(/^BIG\b|BIG BLAST|BIG CHAMPION/.test(s))return "big";
+  return "regular";
+}
+var CODE_NAMES={S:"Sifat",R:"Ramin",O:"Obito",M:"Maruf",MEX:"MEX",IN:"IN",PS:"PS",K:"খালি (K)"};
+function profitOf(t){
+  if(t.status==="hold"||t.status==="cancel")return 0;
+  return num(t.entryFee)*num(t.bookedSlots)+num(t.sponsorIncome)
+    -num(t.prizePool)-num(t.droneCost)-num(t.extraCost)-num(t.casterCost)-num(t.graphicsCost);
+}
+function prizePendingOf(t){
+  if(t.status==="hold"||t.status==="cancel")return 0;
+  return Math.max(0,num(t.prizePool)-num(t.prizePaid));
+}
+function presetFor(presets,cat){
+  for(var i=0;i<(presets||[]).length;i++) if(presets[i].category===cat) return presets[i];
+  return null;
+}
+function parseDateFromText(text,warnings){
+  var s=toAscii(text);
+  var m=s.match(/\b(\d{1,2})[\-\/.](\d{1,2})[\-\/.](\d{2,4})\b/);
+  if(m){
+    var y=+m[3]; if(y<100)y+=2000;
+    var mo=+m[2],d=+m[1];
+    if(mo>=1&&mo<=12&&d>=1&&d<=31)
+      return y+"-"+String(mo).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+    warnings.push("তারিখটা ঠিক বোঝা যায়নি: "+m[0]+" — preview-তে ঠিক করে নিন।");
+  }
+  m=s.match(/\b(\d{1,2})\s*(TARIK|তারিখ)\b/i);
+  if(m){
+    var now=new Date();
+    warnings.push("শুধু “"+m[1]+" তারিখ” লেখা আছে — চলতি মাস/বছর ধরা হয়েছে, preview-তে মাস-বছর মিলিয়ে নিন।");
+    return now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(+m[1]).padStart(2,"0");
+  }
+  return "";
+}
+function cleanLine(l){return toAscii(l).replace(/[✅🔴❌✔️✖️]/g,function(c){return " "+c+" ";}).trim();}
+
+/* Rule-based admin-report parser. Handles: per-match slot reports,
+   daily aggregated summary, Qualify/PAIBA, group-payment ledger. */
+function parseReport(rawText,presets,existingTournaments){
+  var warnings=[],checks=[];
+  var tournaments=[],groupPayments=[],receivables=[],otherCosts=[];
+  var adminSlots={}; /* code -> {slots, money} */
+  var text=String(rawText||"");
+  var date=parseDateFromText(text,warnings);
+  if(!date){var n=new Date();date=n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0")+"-"+String(n.getDate()).padStart(2,"0");
+    warnings.push("রিপোর্টে তারিখ পাওয়া যায়নি — আজকের তারিখ ধরা হয়েছে, preview-তে বদলে নিতে পারবেন।");}
+  var lines=text.split(/\r?\n/);
+  var curCat="",curHeading="",inTotalBlock=false,totalBlockCat="";
+  var catSlotSums={}; /* category -> {code:slots} for TOTAL SLOT cross-check */
+  var ledgerSection="",sawLedger=false,ledgerPayable=0,ledgerPaid=0,ledgerSalary=0,overallStated=null,aroPaboStated=null;
+  var aggIncome=0,aggDeductions=0,aggTotalStated=null,katakatiStated=null,sawAgg=false;
+  var paibaTotal=null,paibaParts=[],paibaCat="";
+  var sectionTotals={}; /* ledger section -> stated total */
+  var sectionSums={};
+
+  function addAdmin(code,slots,fee){
+    if(code==="K")return;
+    if(!adminSlots[code])adminSlots[code]={slots:0,money:0,feeKnown:true};
+    adminSlots[code].slots+=slots;
+    if(isBlank(fee))adminSlots[code].feeKnown=false; else adminSlots[code].money+=slots*num(fee);
+  }
+  function newTournament(o){
+    o.date=date;o.status=o.status||"done";o.prizePaid=o.prizePaid||0;
+    o.droneCost=o.droneCost||0;o.extraCost=o.extraCost||0;o.sponsorIncome=o.sponsorIncome||0;
+    o.casterCost=o.casterCost||0;o.graphicsCost=o.graphicsCost||0;o.note=o.note||"";
+    o.breakdown=o.breakdown||{};o.emptySlots=o.emptySlots||0;
+    tournaments.push(o);return o;
+  }
+  function amountAtEnd(s){var m=String(s).replace(/HOLD|❌/gi,"").match(/[:=\-]?\s*(\d[\d,]*)\s*(TK|TAKA|টাকা)?\s*$/i);return m?num(m[1]):null;}
+
+  for(var li=0;li<lines.length;li++){
+    var raw=lines[li]; var line=cleanLine(raw);
+    if(!line)continue;
+    var up=line.toUpperCase();
+    /* date-only lines */
+    if(/^\W*(DATE|তারিখ)?\W*\d{1,2}[\-\/.]\d{1,2}[\-\/.]\d{2,4}\W*$/i.test(line))continue;
+    if(/^\W*\d{1,2}\s*(TARIK|তারিখ)\W*$/i.test(line))continue;
+
+    /* ---- group-payment ledger markers ---- */
+    if(/SELLARI|SELLARIR|SALARY|বেতন/.test(up)){
+      sawLedger=true;var sal=amountAtEnd(line);
+      if(sal!==null){ledgerSalary+=sal;
+        groupPayments.push({date:date,section:"Salary (বেতনের জন্য)",title:"SELLARIR JONNO",payable:sal,paid:0,note:""});
+      } continue;
+    }
+    if(/TANIM\s*PAID|PAID\s*BY\s*TANIM/.test(up)){
+      sawLedger=true;var tp=amountAtEnd(line);
+      if(tp!==null){ledgerPaid+=tp;
+        groupPayments.push({date:date,section:"Tanim Paid",title:"TANIM PAID",payable:0,paid:tp,note:""});
+      } continue;
+    }
+    if(/ARO\s*PABO|আরো\s*পাবো/.test(up)){sawLedger=true;aroPaboStated=amountAtEnd(line);continue;}
+    if(/^OVERALL\b/.test(up)){sawLedger=true;overallStated=amountAtEnd(line);continue;}
+
+    /* ---- PAIBA / receivable ---- */
+    if(/PAIBA|পাইবা/.test(up)){
+      var pa=amountAtEnd(line.replace(/PAIBA|পাইবা/gi,""));
+      if(pa!==null)paibaTotal=pa; paibaCat=curCat||paibaCat; continue;
+    }
+    if(/NORMAL\s*SLOT/.test(up)&&amountAtEnd(line)!==null&&!/[:\-]\s*(S|R|O|M|MEX|IN|PS|K)\d/.test(up)){
+      paibaParts.push({label:"NORMAL SLOT",amount:amountAtEnd(line)});continue;
+    }
+    if(/PRO\s*SLOT/.test(up)&&/\d+\s*$/.test(line)&&!/[:\-]\s*(S|R|O|M|MEX|IN|PS|K)\d/.test(up)
+       &&!/^\s*PRO\s*SLOT\s*[:\-]?\s*$/.test(up)){
+      paibaParts.push({label:line.replace(/[:\-]?\s*\d+\s*$/,"").replace(/[:\-]\s*$/,"").trim()||"PRO SLOT",amount:amountAtEnd(line)});continue;
+    }
+
+    /* ---- aggregated summary deductions ---- */
+    if(/DRONE\s*PAY/.test(up)){var dp=amountAtEnd(line);sawAgg=true;
+      if(dp!==null){aggDeductions+=dp;otherCosts.push({date:date,label:"Drone Pay",amount:dp});}continue;}
+    if(/CASTER\s*PAY/.test(up)){sawAgg=true;var cp=amountAtEnd(line);
+      if(cp!==null&&!/AD\s*KORA|ADD\s*KORA/.test(up)){aggDeductions+=cp;otherCosts.push({date:date,label:"Caster Pay",amount:cp});}
+      else warnings.push("Caster Pay “ad kora” (পরে যোগ হবে) লেখা — টাকার পরিমাণ নেই, হিসাবের বাইরে রাখা হয়েছে। পরে বসিয়ে নিন।");
+      continue;}
+    if(/GROUP\s*PAY/.test(up)){sawAgg=true;var gp=amountAtEnd(line);
+      if(gp!==null&&gp>0){aggDeductions+=gp;otherCosts.push({date:date,label:"Group Pay",amount:gp});}
+      else if(gp===0||gp===null)warnings.push("Group Pay-এর পরিমাণ দেওয়া নেই — হিসাবের বাইরে রাখা হয়েছে।");
+      continue;}
+    if(/KATAKATI|কাটাকাটি/.test(up)){sawAgg=true;katakatiStated=amountAtEnd(line);continue;}
+    if(/TOTAL\s*AMOUNT/.test(up)&&amountAtEnd(line)!==null){aggTotalStated=amountAtEnd(line);continue;}
+
+    /* ---- aggregated category line: NAME slots×fee=amount ---- */
+    var agg=line.match(/^(.+?)\s*[:\-]?\s*(\d+)\s*[×xX\*]\s*(\d+)\s*=\s*(\d[\d,]*)\s*$/);
+    if(agg){
+      sawAgg=true;
+      var aCat=matchCategory(agg[1])||agg[1].trim();
+      var aSlots=+agg[2],aFee=+agg[3],aAmt=num(agg[4]);
+      aggIncome+=aAmt;
+      if(aSlots*aFee!==aAmt)warnings.push(aCat+": "+aSlots+"×"+aFee+" = "+(aSlots*aFee)+", কিন্তু লেখা আছে "+aAmt+" — মিলছে না, preview-তে দেখে নিন।");
+      var aPreset=presetFor(presets,aCat);
+      if(aPreset&&!isBlank(aPreset.entryFee)&&num(aPreset.entryFee)!==aFee)
+        warnings.push(aCat+": রিপোর্টে ফি "+aFee+" টাকা, preset-এ "+aPreset.entryFee+" টাকা — রিপোর্টের ফি-ই ধরা হয়েছে।");
+      newTournament({category:aCat,type:typeForCategory(aCat,agg[1]),title:"সারাদিনের মোট (aggregated)",
+        entryFee:aFee,bookedSlots:aSlots,prizePool:"",note:"Aggregated summary থেকে — প্রাইজ পুল আলাদা করে বসান।"});
+      continue;
+    }
+
+    /* ---- TOTAL SLOT cross-check block ---- */
+    if(/TOTAL\s*SLOT/.test(up)){inTotalBlock=true;totalBlockCat=curCat;continue;}
+    var codeRe=/(MEX|PS|IN|S|R|O|M|K)\s*-?\s*(\d+)/g;
+    var timeM=line.match(/(\d{1,2})\s*(AM|PM)\b/i);
+    var hasCodes=/(MEX|PS|IN|S|R|O|M|K)\s*-?\d+/.test(up.replace(/\d{1,2}\s*(AM|PM)/gi,""));
+    if(inTotalBlock&&hasCodes&&!timeM){
+      var stated={};var cm;
+      var upNoTime=up;
+      while((cm=codeRe.exec(upNoTime))!==null)stated[cm[1]]=(stated[cm[1]]||0)+(+cm[2]);
+      var sums=catSlotSums[totalBlockCat]||{};
+      Object.keys(stated).forEach(function(code){
+        if((sums[code]||0)!==stated[code])
+          warnings.push((totalBlockCat||"")+" TOTAL SLOT: "+code+" লেখা "+stated[code]+", কিন্তু ম্যাচগুলো যোগ করে "+(sums[code]||0)+" — মিলছে না।");
+      });
+      continue;
+    }
+
+    /* ---- move note ---- */
+    if(/MOVE|মুভ/.test(up)&&!timeM){
+      var last=tournaments[tournaments.length-1];
+      if(last)last.note=(last.note?last.note+" · ":"")+line;
+      warnings.push("Move note: “"+line+"” — কোনো আলাদা ম্যাচ ধরা হয়নি, আগের ম্যাচের note-এ রাখা হয়েছে।");
+      continue;
+    }
+
+    /* ---- per-match slot line ---- */
+    if(timeM&&hasCodes){
+      inTotalBlock=false;
+      var cat=curCat||matchCategory(line)||"";
+      if(!cat)warnings.push("“"+line+"” — category বোঝা যায়নি, preview-তে বসিয়ে নিন।");
+      var breakdown={},booked=0,empty=0;var m2;
+      var rest=up.replace(/\d{1,2}\s*(AM|PM)/gi," ").replace(/2ND/g," ");
+      codeRe.lastIndex=0;
+      while((m2=codeRe.exec(rest))!==null){
+        var code=m2[1],cnt=+m2[2];
+        breakdown[code]=(breakdown[code]||0)+cnt;
+        if(code==="K")empty+=cnt;else booked+=cnt;
+      }
+      var status="done";
+      if(/HOLD/.test(up))status="hold";
+      else if(line.indexOf("❌")>-1)status="cancel";
+      var title=timeM[1]+" "+timeM[2].toUpperCase()+( /\b2ND\b/.test(up)?" 2ND":"");
+      if(booked+empty!==12&&status==="done")
+        warnings.push(cat+" "+title+": booked "+booked+" + খালি "+empty+" = "+(booked+empty)+", সাধারণত ১২ হয় — দেখে নিন।");
+      if(line.indexOf("✅")>-1&&booked<12)warnings.push(cat+" "+title+": ✅ দেওয়া কিন্তু booked "+booked+"/১২ — মিলছে না।");
+      if(line.indexOf("🔴")>-1&&empty===0)warnings.push(cat+" "+title+": 🔴 দেওয়া কিন্তু খালি (K) নেই — দেখে নিন।");
+      var preset=presetFor(presets,cat);
+      var fee=preset?preset.entryFee:"",prize=preset?preset.prizePool:"";
+      if(cat&&isBlank(fee))warnings.push(cat+": entry fee জানা নেই (পরে বসাবেন) — preview-তে বসান।");
+      if(cat&&isBlank(prize))warnings.push(cat+": prize pool জানা নেই (পরে বসাবেন) — preview-তে বসান।");
+      if(!catSlotSums[cat])catSlotSums[cat]={};
+      Object.keys(breakdown).forEach(function(c){
+        catSlotSums[cat][c]=(catSlotSums[cat][c]||0)+breakdown[c];
+        if(status==="done")addAdmin(c,breakdown[c],fee);
+      });
+      newTournament({category:cat,type:typeForCategory(cat,curHeading),title:title,
+        entryFee:fee,prizePool:prize,bookedSlots:booked,emptySlots:empty,
+        breakdown:breakdown,status:status,
+        note:status!=="done"?(status==="hold"?"HOLD — profit-এ ধরা হয়নি":"❌ — profit-এ ধরা হয়নি"):""});
+      continue;
+    }
+
+    /* ---- ledger section headings + amount lines ---- */
+    var secM=up.match(/^(ONLY\s*SCRIM|ONLY\s*CR|DRONE|ONLY\s*V\s*BADGE|SCRIM|CR)\s*[:\-]?\s*$/);
+    if(secM){ledgerSection=secM[1].replace(/\s+/g," ");curCat=matchCategory(line)||curCat;curHeading=line;inTotalBlock=false;continue;}
+    if(ledgerSection&&amountAtEnd(line)!==null&&!/TOTAL/.test(up)){
+      sawLedger=true;
+      var lAmt=amountAtEnd(line);
+      var lTitle=line.replace(/HOLD|❌/gi,"").replace(/[:\-]?\s*\d[\d,]*\s*$/,"").replace(/[:\-]\s*$/,"").trim();
+      var lHold=/HOLD|❌/.test(up);
+      if(lHold){warnings.push("Group ledger: “"+lTitle+"” HOLD — payable ধরা হয়নি।");lAmt=0;}
+      ledgerPayable+=lAmt;
+      sectionSums[ledgerSection]=(sectionSums[ledgerSection]||0)+lAmt;
+      groupPayments.push({date:date,section:ledgerSection,title:lTitle,payable:lAmt,paid:0,note:lHold?"HOLD":""});
+      continue;
+    }
+    if(/TOTAL/.test(up)&&amountAtEnd(line)!==null){
+      var tAmt=amountAtEnd(line);
+      if(ledgerSection){sectionTotals[ledgerSection]=tAmt;
+        if(sectionSums[ledgerSection]!==undefined&&sectionSums[ledgerSection]!==tAmt)
+          warnings.push(ledgerSection+" TOTAL লেখা "+tAmt+", লাইনগুলো যোগ করে "+sectionSums[ledgerSection]+" — মিলছে না।");
+      }
+      continue;
+    }
+
+    /* ---- category / type heading ---- */
+    var headCat=matchCategory(line);
+    var isHeading=headCat&&(line.replace(/[^A-Za-z\u0980-\u09FF ]/g,"").trim().length>=3)
+      &&!/^\d/.test(line);
+    if(isHeading){
+      curCat=headCat;curHeading=line;inTotalBlock=false;
+      if(headCat==="Qualify")paibaCat="Qualify";
+      continue;
+    }
+    if(/^[A-Z][A-Z ]{2,}[:\-]?\s*$/.test(up)){
+      curCat=line.replace(/[:\-]\s*$/,"").trim();curHeading=line;inTotalBlock=false;
+      warnings.push("নতুন category “"+curCat+"” — fee/prize preview-তে বসিয়ে নিন (পরে বসাবেন)।");
+      continue;
+    }
+    /* unrecognised non-empty line: keep visible, don't guess */
+    if(line.length>2)warnings.push("বোঝা যায়নি এমন লাইন বাদ গেছে: “"+line+"”");
+  }
+
+  /* ---- PAIBA assembly ---- */
+  if(paibaTotal!==null||paibaParts.length){
+    var partsSum=paibaParts.reduce(function(a,p){return a+p.amount;},0);
+    var recAmt=paibaTotal!==null?paibaTotal:partsSum;
+    if(paibaTotal!==null&&paibaParts.length&&partsSum!==paibaTotal)
+      warnings.push("PAIBA: অংশগুলো যোগ করে "+partsSum+", কিন্তু TOTAL AMOUNT PAIBA লেখা "+paibaTotal+" — মিলছে না।");
+    else if(paibaTotal!==null&&paibaParts.length)
+      checks.push("PAIBA মিলেছে: "+paibaParts.map(function(p){return p.label+" "+p.amount;}).join(" + ")+" = "+paibaTotal);
+    receivables.push({date:date,label:(paibaCat?paibaCat+" — ":"")+"PAIBA (পাওনা)",amount:recAmt,received:0,
+      note:paibaParts.map(function(p){return p.label+" "+p.amount;}).join(" · ")});
+  }
+  /* ---- aggregated checks ---- */
+  if(sawAgg){
+    if(aggTotalStated!==null){
+      if(aggTotalStated!==aggIncome)warnings.push("TOTAL AMOUNT লেখা "+aggTotalStated+", category লাইনগুলো যোগ করে "+aggIncome+" — মিলছে না।");
+      else checks.push("TOTAL AMOUNT মিলেছে: "+aggIncome+" টাকা।");
+    }
+    if(katakatiStated!==null){
+      var calc=(aggTotalStated!==null?aggTotalStated:aggIncome)-aggDeductions;
+      if(calc!==katakatiStated)warnings.push("KATAKATI লেখা "+katakatiStated+", হিসাব করে "+calc+" — মিলছে না (pending খরচ থাকতে পারে)।");
+      else checks.push("KATAKATI মিলেছে: "+katakatiStated+" টাকা।");
+    }
+    var sameDay=(existingTournaments||[]).filter(function(t){return t.date===date&&t.status==="done";});
+    if(sameDay.length&&tournaments.some(function(t){return /aggregated/i.test(t.note);}))
+      warnings.push("সাবধান: "+date+" তারিখে আগেই "+sameDay.length+"টা ম্যাচ সেভ করা আছে। Aggregated summary সেভ করলে একই হিসাব দুইবার (double-count) হতে পারে।");
+  }
+  /* ---- ledger checks ---- */
+  if(sawLedger&&(ledgerPayable||overallStated!==null)){
+    if(overallStated!==null){
+      if(overallStated!==ledgerPayable)warnings.push("OVERALL লেখা "+overallStated+", payable লাইনগুলো যোগ করে "+ledgerPayable+" — মিলছে না।");
+      else checks.push("OVERALL মিলেছে: "+overallStated+" টাকা।");
+    }
+    var due=ledgerPayable+ledgerSalary-ledgerPaid;
+    if(aroPaboStated!==null){
+      if(aroPaboStated!==due)warnings.push("ARO PABO লেখা "+aroPaboStated+", হিসাব করে বাকি "+due+" — মিলছে না।");
+      else checks.push("ARO PABO মিলেছে: বাকি "+due+" টাকা।");
+    }
+  }
+  /* de-dupe repeated preset warnings */
+  warnings=warnings.filter(function(w,i){return warnings.indexOf(w)===i;});
+  return {date:date,tournaments:tournaments,groupPayments:groupPayments,receivables:receivables,
+    otherCosts:otherCosts,warnings:warnings,checks:checks,adminSlots:adminSlots};
+}
+/*PARSER END */
+
+/* ---------- state (browser localStorage) ---------- */
+var LS_KEY="mexTanimAccountingPublic.v1";
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
+function defaultState(){return {tournaments:[],staff:[],groupPayments:[],receivables:[],otherCosts:[],
+  presets:JSON.parse(JSON.stringify(DEFAULT_PRESETS)),sound:true};}
+function loadState(){
+  try{var raw=localStorage.getItem(LS_KEY);if(!raw)return defaultState();
+    var s=JSON.parse(raw),d=defaultState();
+    Object.keys(d).forEach(function(k){if(s[k]===undefined)s[k]=d[k];});
+    return s;
+  }catch(e){return defaultState();}
+}
+var state=loadState();
+function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(state));}catch(e){toast("সেভ করা যায়নি — browser storage ভরে গেছে। Backup নিন।");}}
+
+/* ---------- helpers ---------- */
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function fmt(n){n=num(n);return (n<0?"−":"")+"৳"+Math.abs(n).toLocaleString("en-IN");}
+function todayStr(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function monthOf(date){return String(date).slice(0,7);}
+var BN_MONTHS=["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
+function monthLabel(m){var p=m.split("-");return BN_MONTHS[+p[1]-1]+" "+p[0];}
+function shiftMonth(m,delta){var p=m.split("-");var d=new Date(+p[0],+p[1]-1+delta,1);
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");}
+function dateLabel(ds){var d=new Date(ds+"T00:00:00");if(isNaN(d))return ds;
+  return d.getDate()+" "+BN_MONTHS[d.getMonth()]+" "+d.getFullYear();}
+var $=function(sel,root){return (root||document).querySelector(sel);};
+var $$=function(sel,root){return Array.prototype.slice.call((root||document).querySelectorAll(sel));};
+
+var view={tab:"daily",month:monthOf(todayStr()),date:todayStr(),typeFilter:"all",slideDir:1,preview:null};
+var TABS=[["daily","📅 হিসাব"],["paste","📋 পেস্ট"],["monthly","📊 মাসিক"],["salary","👥 বেতন"],["payments","💸 পেমেন্ট"],["settings","⚙️ সেটিংস"]];
+
+/* ---------- sound: click on click, slide on tab/swipe only ---------- */
+var audioCtx=null;
+function ensureAudio(){
+  if(!state.sound)return null;
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended")audioCtx.resume();
+    return audioCtx;
+  }catch(e){return null;}
+}
+function playClick(){
+  var ctx=ensureAudio();if(!ctx)return;
+  var t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();
+  o.type="sine";o.frequency.setValueAtTime(880,t);o.frequency.exponentialRampToValueAtTime(520,t+0.07);
+  g.gain.setValueAtTime(0.12,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.09);
+  o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+0.1);
+}
+function playSlide(dir){
+  var ctx=ensureAudio();if(!ctx)return;
+  var t=ctx.currentTime,dur=0.2,len=Math.floor(ctx.sampleRate*dur);
+  var buf=ctx.createBuffer(1,len,ctx.sampleRate),data=buf.getChannelData(0);
+  for(var i=0;i<len;i++)data[i]=(Math.random()*2-1)*(1-i/len);
+  var src=ctx.createBufferSource();src.buffer=buf;
+  var f=ctx.createBiquadFilter();f.type="bandpass";f.Q.value=1.1;
+  f.frequency.setValueAtTime(dir>0?500:1600,t);
+  f.frequency.exponentialRampToValueAtTime(dir>0?1600:500,t+dur);
+  var g=ctx.createGain();g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(0.14,t+dur*0.4);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  src.connect(f);f.connect(g);g.connect(ctx.destination);src.start(t);src.stop(t+dur);
+}
+function toast(msg){
+  $("#toastRoot").innerHTML='<div class="toast" role="status">'+esc(msg)+"</div>";
+  setTimeout(function(){$("#toastRoot").innerHTML="";},2600);
+}
+
+/* ---------- calculations ---------- */
+function monthTournaments(m){return state.tournaments.filter(function(t){return monthOf(t.date)===m;});}
+function salaryTotal(){return state.staff.filter(function(s){return s.active!==false;})
+  .reduce(function(a,s){return a+num(s.monthlySalary);},0);}
+function otherCostsTotal(m){return state.otherCosts.filter(function(c){return monthOf(c.date)===m;})
+  .reduce(function(a,c){return a+num(c.amount);},0);}
+function monthSummary(m){
+  var ts=monthTournaments(m),done=ts.filter(function(t){return t.status==="done";});
+  var income=done.reduce(function(a,t){return a+num(t.entryFee)*num(t.bookedSlots)+num(t.sponsorIncome);},0);
+  var prize=done.reduce(function(a,t){return a+num(t.prizePool);},0);
+  var pending=done.reduce(function(a,t){return a+prizePendingOf(t);},0);
+  var tProfit=ts.reduce(function(a,t){return a+profitOf(t);},0);
+  var sal=salaryTotal(),other=otherCostsTotal(m);
+  return {count:ts.length,done:done.length,income:income,prize:prize,pending:pending,
+    tProfit:tProfit,salary:sal,other:other,net:tProfit-sal-other};
+}
+function dayProfit(ds){return state.tournaments.filter(function(t){return t.date===ds;})
+  .reduce(function(a,t){return a+profitOf(t);},0)
+  -state.otherCosts.filter(function(c){return c.date===ds;}).reduce(function(a,c){return a+num(c.amount);},0);}
+
+/* ---------- shared bits ---------- */
+function breakdownText(b){
+  if(!b)return "";
+  return Object.keys(b).sort(function(a,c){return a==="K"?1:c==="K"?-1:0;})
+    .map(function(k){return (CODE_NAMES[k]||k)+" "+b[k];}).join(" · ");
+}
+function statusBadge(t){
+  if(t.status==="hold")return '<span class="badge hold">HOLD</span>';
+  if(t.status==="cancel")return '<span class="badge cancel">❌ বাতিল</span>';
+  return "";
+}
+function dotsHtml(t){
+  var booked=Math.min(num(t.bookedSlots),12),empty=Math.min(num(t.emptySlots),12-booked),h='<div class="dots" aria-hidden="true">';
+  for(var i=0;i<booked;i++)h+='<span class="dot" style="animation-delay:'+(i*28)+'ms"></span>';
+  for(var j=0;j<empty;j++)h+='<span class="dot empty"></span>';
+  return h+"</div>";
+}
+function tournamentItem(t){
+  var p=profitOf(t),pend=prizePendingOf(t);
+  var meta=[TYPES[t.type]||t.type,t.category,t.title].filter(Boolean).join(" · ");
+  var lines=[];
+  lines.push("স্লট "+num(t.bookedSlots)+(num(t.emptySlots)?" + খালি "+num(t.emptySlots):"")
+    +" × "+(isBlank(t.entryFee)?"ফি পরে বসাবেন":fmt(t.entryFee)));
+  if(breakdownText(t.breakdown))lines.push(breakdownText(t.breakdown));
+  lines.push("প্রাইজ "+(isBlank(t.prizePool)?"পরে বসাবেন":fmt(t.prizePool))
+    +(pend>0?" · বাকি "+fmt(pend):num(t.prizePool)>0?" · পেমেন্ট শেষ":""));
+  var extra=[];
+  if(num(t.droneCost))extra.push("ড্রোন/ID "+fmt(t.droneCost));
+  if(num(t.casterCost))extra.push("কাস্টার "+fmt(t.casterCost));
+  if(num(t.graphicsCost))extra.push("গ্রাফিক্স "+fmt(t.graphicsCost));
+  if(num(t.extraCost))extra.push("অন্য খরচ "+fmt(t.extraCost));
+  if(num(t.sponsorIncome))extra.push("স্পনসর +"+fmt(t.sponsorIncome));
+  if(extra.length)lines.push(extra.join(" · "));
+  if(t.note)lines.push(t.note);
+  return '<div class="item"><div class="main"><div class="t">'+esc(meta)+" "+statusBadge(t)
+    +(isBlank(t.entryFee)||isBlank(t.prizePool)?' <span class="badge blank">পরে বসাবেন</span>':"")
+    +'</div><div class="meta">'+lines.map(esc).join("<br>")+"</div>"+dotsHtml(t)
+    +'</div><div><div class="amt num '+(p>=0?"pos":"neg")+'">'+fmt(p)+'</div>'
+    +'<div class="row" style="justify-content:flex-end;margin-top:6px">'
+    +'<button class="btn sm" data-edit-t="'+t.id+'">✏️</button>'
+    +'<button class="btn sm danger" data-del-t="'+t.id+'">🗑</button></div></div></div>';
+}
+function statCard(k,v,cls){return '<div class="card stat reveal"><div class="k">'+esc(k)+'</div><div class="v num '+(cls||"")+'">'+v+"</div></div>";}
+function emptyState(icon,text){return '<div class="empty-state"><span class="big">'+icon+"</span>"+esc(text)+"</div>";}
+
+/* ---------- views ---------- */
+function viewDaily(){
+  var ms=monthSummary(view.month);
+  var dayTs=state.tournaments.filter(function(t){return t.date===view.date;})
+    .filter(function(t){return view.typeFilter==="all"||t.type===view.typeFilter;})
+    .sort(function(a,b){return String(a.title).localeCompare(String(b.title));});
+  var chips='<button class="chip'+(view.typeFilter==="all"?" active":"")+'" data-type-filter="all">সব</button>'
+    +TYPE_ORDER.map(function(tp){return '<button class="chip'+(view.typeFilter===tp?" active":"")+'" data-type-filter="'+tp+'">'+TYPES[tp]+"</button>";}).join("");
+  var groupDue=state.groupPayments.reduce(function(a,g){return a+num(g.payable)-num(g.paid);},0);
+  var recDue=state.receivables.reduce(function(a,r){return a+num(r.amount)-num(r.received);},0);
+  return '<section class="card hero reveal"><span class="float-ico">🏆</span>'
+    +'<div class="dim small" style="font-weight:600">'+monthLabel(view.month)+' · মাসের নেট লাভ/লস</div>'
+    +'<div class="num '+(ms.net>=0?"pos":"neg")+'" style="font-size:2.3rem;font-weight:700;line-height:1.2">'+fmt(ms.net)+"</div>"
+    +'<div class="dim small">ম্যাচ '+ms.done+"টা · আয় "+fmt(ms.income)+" · প্রাইজ বাকি "+fmt(ms.pending)+"</div></section>"
+    +'<div class="grid stats" style="margin-top:12px">'
+    +statCard("আজকের লাভ/লস",fmt(dayProfit(todayStr())),dayProfit(todayStr())>=0?"pos":"neg")
+    +statCard("ম্যাচ থেকে লাভ",fmt(ms.tProfit),ms.tProfit>=0?"pos":"neg")
+    +statCard("গ্রুপে বাকি",fmt(groupDue),groupDue>0?"neg":"")
+    +statCard("পাওনা (PAIBA)",fmt(recDue),recDue>0?"pos":"")
+    +"</div>"
+    +'<h2 class="sec">📅 দিনের হিসাব <span class="sp"></span>'
+    +'<input type="date" id="dayPick" value="'+view.date+'" style="width:auto;min-height:40px" aria-label="তারিখ"></h2>'
+    +'<div class="row" style="margin-bottom:10px">'+chips+"</div>"
+    +'<div class="card reveal"><div class="row"><strong>'+dateLabel(view.date)+'</strong><span class="sp"></span>'
+    +'<span class="num '+(dayProfit(view.date)>=0?"pos":"neg")+'" style="font-weight:700">'+fmt(dayProfit(view.date))+"</span></div>"
+    +(dayTs.length?dayTs.map(tournamentItem).join(""):emptyState("🎮","এই দিনে কোনো ম্যাচ নেই। + ম্যাচ যোগ করুন, অথবা পেস্ট ট্যাবে রিপোর্ট বসান।"))
+    +"</div>"
+    +'<button class="fab" id="fabAdd">+ ম্যাচ যোগ</button>';
+}
+var TEMPLATE_TEXT="DATE: 20-10-2026\n\nBLAST\n8PM :- S10/MEX2 ✅\n4PM :- S9/K3 🔴\n\nMINI CHAMPION RUSH\n3PM :- S12 ✅\n5PM :- R8/O2/K2 🔴\n\nTOTAL SLOT :- S31/R8/O2/MEX2/K5";
+function viewPaste(){
+  var p=view.preview,h="";
+  h+='<section class="card reveal"><div class="row"><strong>অ্যাডমিন রিপোর্ট পেস্ট করুন — হিসাব নিজে বের হবে।</strong><span class="sp"></span>'
+    +'<button class="btn sm" id="copyTpl">📄 ফরম্যাট কপি</button></div>'
+    +'<textarea id="pasteBox" style="margin-top:12px" placeholder="এখানে রিপোর্ট পেস্ট করুন…" aria-label="রিপোর্ট পেস্ট">'+esc(view.pasteText||"")+"</textarea>"
+    +'<button class="btn primary" id="parseBtn" style="width:100%;margin-top:12px">হিসাব বের করুন</button></section>';
+  if(p)h+=previewHtml(p);
+  return h;
+}
+function previewHtml(p){
+  var h='<section class="card reveal" style="margin-top:14px"><div class="row"><strong>Preview — সেভ করার আগে দেখে নিন</strong>'
+    +'<span class="sp"></span><label class="small dim">তারিখ <input type="date" id="pvDate" value="'+p.date+'" style="width:auto;min-height:38px"></label></div>';
+  if(p.warnings.length)h+='<div class="warn-box"><strong>⚠️ খেয়াল করুন</strong><ul style="margin:6px 0;padding-left:20px">'
+    +p.warnings.map(function(w){return "<li>"+esc(w)+"</li>";}).join("")+"</ul></div>";
+  if(p.checks.length)h+='<div class="ok-box">'+p.checks.map(function(c){return "✅ "+esc(c);}).join("<br>")+"</div>";
+  var adminKeys=Object.keys(p.adminSlots);
+  if(adminKeys.length){
+    h+='<div class="ok-box"><strong>স্লট বুকিং:</strong> '+adminKeys.map(function(k){
+      var a=p.adminSlots[k];return esc(CODE_NAMES[k]||k)+" "+a.slots+" স্লট"+(a.feeKnown?" ("+fmt(a.money)+")":" (ফি জানা নেই)");
+    }).join(" · ")+"</div>";
+  }
+  if(!p.tournaments.length&&!p.groupPayments.length&&!p.receivables.length&&!p.otherCosts.length)
+    h+=emptyState("🔍","কিছুই বোঝা যায়নি। ফরম্যাটটা মিলিয়ে আবার পেস্ট করুন।");
+  p.tournaments.forEach(function(t,i){
+    h+='<div class="prev-item"><div class="row"><strong>'+esc([t.category,t.title].filter(Boolean).join(" · ")||"ম্যাচ")+"</strong>"
+      +statusBadge(t)+'<span class="sp"></span><span class="num '+(profitOf(t)>=0?"pos":"neg")+'" style="font-weight:700">'+fmt(profitOf(t))+"</span>"
+      +'<button class="btn sm danger" data-pv-del="'+i+'" aria-label="বাদ দিন">✕</button></div>'
+      +(breakdownText(t.breakdown)?'<div class="meta dim small">'+esc(breakdownText(t.breakdown))+"</div>":"")
+      +(t.note?'<div class="dim small">'+esc(t.note)+"</div>":"")
+      +'<div class="prev-grid">'
+      +pvField(i,"category","Category",t.category,"text")
+      +pvField(i,"entryFee","Entry fee ৳",t.entryFee,"number","পরে বসাবেন")
+      +pvField(i,"bookedSlots","Booked স্লট",t.bookedSlots,"number")
+      +pvField(i,"emptySlots","খালি (K)",t.emptySlots,"number")
+      +pvField(i,"prizePool","Prize pool ৳",t.prizePool,"number","পরে বসাবেন")
+      +pvField(i,"prizePaid","Prize paid ৳",t.prizePaid,"number")
+      +'<label>Status<select data-pv="'+i+':status">'
+      +["done","hold","cancel"].map(function(s){return '<option value="'+s+'"'+(t.status===s?" selected":"")+">"
+        +({done:"হয়েছে",hold:"HOLD",cancel:"বাতিল"})[s]+"</option>";}).join("")+"</select></label>"
+      +"</div></div>";
+  });
+  p.groupPayments.forEach(function(g,i){
+    h+='<div class="prev-item"><div class="row"><strong>💸 '+esc(g.section+" · "+g.title)+'</strong><span class="sp"></span>'
+      +'<button class="btn sm danger" data-pv-del-g="'+i+'" aria-label="বাদ দিন">✕</button></div>'
+      +'<div class="prev-grid"><label>Payable ৳<input type="number" inputmode="numeric" data-pvg="'+i+':payable" value="'+num(g.payable)+'"></label>'
+      +'<label>Paid ৳<input type="number" inputmode="numeric" data-pvg="'+i+':paid" value="'+num(g.paid)+'"></label></div></div>';
+  });
+  p.receivables.forEach(function(r,i){
+    h+='<div class="prev-item"><div class="row"><strong>🧾 '+esc(r.label)+'</strong><span class="sp"></span>'
+      +'<button class="btn sm danger" data-pv-del-r="'+i+'" aria-label="বাদ দিন">✕</button></div>'
+      +(r.note?'<div class="dim small">'+esc(r.note)+"</div>":"")
+      +'<div class="prev-grid"><label>পাওনা ৳<input type="number" inputmode="numeric" data-pvr="'+i+':amount" value="'+num(r.amount)+'"></label></div></div>';
+  });
+  p.otherCosts.forEach(function(c,i){
+    h+='<div class="prev-item"><div class="row"><strong>🧮 খরচ · '+esc(c.label)+'</strong><span class="sp"></span>'
+      +'<button class="btn sm danger" data-pv-del-c="'+i+'" aria-label="বাদ দিন">✕</button></div>'
+      +'<div class="prev-grid"><label>পরিমাণ ৳<input type="number" inputmode="numeric" data-pvc="'+i+':amount" value="'+num(c.amount)+'"></label></div></div>';
+  });
+  if(p.tournaments.length||p.groupPayments.length||p.receivables.length||p.otherCosts.length)
+    h+='<button class="btn primary" id="pvSave" style="width:100%;margin-top:6px">✅ সব সেভ করুন</button>';
+  return h+"</section>";
+}
+function pvField(i,field,label,val,type,ph){
+  return "<label>"+esc(label)+'<input type="'+type+'" '+(type==="number"?'inputmode="numeric"':"")
+    +' data-pv="'+i+":"+field+'" value="'+esc(val)+'" placeholder="'+esc(ph||"")+'"></label>';
+}
+function groupRows(ts,keyFn,labelFn){
+  var map={};
+  ts.forEach(function(t){var k=keyFn(t)||"—";if(!map[k])map[k]={n:0,income:0,prize:0,profit:0};
+    map[k].n++;if(t.status==="done"){map[k].income+=num(t.entryFee)*num(t.bookedSlots)+num(t.sponsorIncome);
+    map[k].prize+=num(t.prizePool);}map[k].profit+=profitOf(t);});
+  return Object.keys(map).sort().map(function(k){var r=map[k];
+    return "<tr><td>"+esc(labelFn(k))+"</td><td class='r num'>"+r.n+"</td><td class='r num'>"+fmt(r.income)
+      +"</td><td class='r num'>"+fmt(r.prize)+"</td><td class='r num "+(r.profit>=0?"pos":"neg")+"'><strong>"+fmt(r.profit)+"</strong></td></tr>";}).join("");
+}
+function viewMonthly(){
+  var m=view.month,ms=monthSummary(m),ts=monthTournaments(m);
+  var days={};ts.forEach(function(t){days[t.date]=(days[t.date]||0)+profitOf(t);});
+  state.otherCosts.filter(function(c){return monthOf(c.date)===m;})
+    .forEach(function(c){days[c.date]=(days[c.date]||0)-num(c.amount);});
+  var dayRows=Object.keys(days).sort().map(function(d){
+    return '<div class="item"><div class="main"><div class="t">'+dateLabel(d)+'</div></div>'
+      +'<div class="amt num '+(days[d]>=0?"pos":"neg")+'">'+fmt(days[d])+"</div></div>";}).join("");
+  function table(title,rows){
+    return '<h2 class="sec">'+title+'</h2><div class="card reveal" style="overflow-x:auto"><table>'
+      +"<tr><th>নাম</th><th class='r'>ম্যাচ</th><th class='r'>আয়</th><th class='r'>প্রাইজ</th><th class='r'>লাভ/লস</th></tr>"
+      +(rows||'<tr><td colspan="5" class="dim">কোনো হিসাব নেই</td></tr>')+"</table></div>";
+  }
+  return '<section class="card hero reveal"><span class="float-ico">📊</span>'
+    +'<div class="dim small" style="font-weight:600">'+monthLabel(m)+' · নেট লাভ/লস</div>'
+    +'<div class="num '+(ms.net>=0?"pos":"neg")+'" style="font-size:2.3rem;font-weight:700;line-height:1.2">'+fmt(ms.net)+"</div></section>"
+    +'<div class="grid stats" style="margin-top:12px">'
+    +statCard("মোট আয়",fmt(ms.income))+statCard("প্রাইজ পুল",fmt(ms.prize))
+    +statCard("প্রাইজ বাকি",fmt(ms.pending),ms.pending>0?"neg":"")
+    +statCard("ম্যাচ থেকে লাভ",fmt(ms.tProfit),ms.tProfit>=0?"pos":"neg")
+    +statCard("অ্যাডমিন বেতন","−"+fmt(ms.salary))
+    +statCard("অন্য খরচ","−"+fmt(ms.other))
+    +"</div>"
+    +table("🏷️ টাইপ অনুযায়ী",groupRows(ts,function(t){return t.type;},function(k){return TYPES[k]||k;}))
+    +table("🎯 Category অনুযায়ী",groupRows(ts,function(t){return t.category;},function(k){return k;}))
+    +'<h2 class="sec">📆 দিন অনুযায়ী</h2><div class="card reveal">'
+    +(dayRows||emptyState("📭","এই মাসে এখনো হিসাব নেই।"))+"</div>"
+    +'<div class="row" style="margin-top:16px"><button class="btn primary" id="csvBtn">⬇️ CSV ডাউনলোড ('+monthLabel(m)+")</button></div>";
+}
+function viewSalary(){
+  var total=salaryTotal();
+  var staffRows=state.staff.map(function(s){
+    return '<div class="item"><div class="main"><div class="t">'+esc(s.name)
+      +(s.active===false?' <span class="badge hold">বন্ধ</span>':"")+'</div><div class="meta">'+esc(ROLES[s.role]||s.role)
+      +(s.note?" · "+esc(s.note):"")+'</div></div><div><div class="amt num">'+fmt(s.monthlySalary)
+      +'<span class="dim small">/মাস</span></div><div class="row" style="justify-content:flex-end;margin-top:6px">'
+      +'<button class="btn sm" data-edit-staff="'+s.id+'">✏️</button>'
+      +'<button class="btn sm danger" data-del-staff="'+s.id+'">🗑</button></div></div></div>';
+  }).join("");
+  var costs=state.otherCosts.filter(function(c){return monthOf(c.date)===view.month;})
+    .sort(function(a,b){return a.date<b.date?-1:1;});
+  var costRows=costs.map(function(c){
+    return '<div class="item"><div class="main"><div class="t">'+esc(c.label)+'</div><div class="meta">'+dateLabel(c.date)+'</div></div>'
+      +'<div><div class="amt num neg">−'+fmt(c.amount)+'</div><div class="row" style="justify-content:flex-end;margin-top:6px">'
+      +'<button class="btn sm" data-edit-cost="'+c.id+'">✏️</button>'
+      +'<button class="btn sm danger" data-del-cost="'+c.id+'">🗑</button></div></div></div>';
+  }).join("");
+  return '<div class="grid stats">'+statCard("মাসিক বেতন মোট",fmt(total))
+    +statCard(monthLabel(view.month)+" অন্য খরচ",fmt(otherCostsTotal(view.month)))+"</div>"
+    +'<h2 class="sec">👥 অ্যাডমিন বেতন (fixed monthly)<span class="sp"></span>'
+    +'<button class="btn sm primary" id="addStaff">+ অ্যাডমিন</button></h2>'
+    +'<div class="card reveal">'+(staffRows||emptyState("👥","কোনো অ্যাডমিন নেই। স্লট সেলিং, রুম হোস্টিং, পয়েন্ট টেবিল, প্রাইজ পেমেন্ট — যার যার বেতন যোগ করুন।"))+"</div>"
+    +'<p class="dim small">কাস্টার আর গ্রাফিক্স ডিজাইনার per-job — তাদের খরচ প্রতিটা ম্যাচে বসান।</p>'
+    +'<h2 class="sec">🧮 অন্য মাসিক খরচ<span class="sp"></span>'
+    +'<button class="btn sm primary" id="addCost">+ খরচ</button></h2>'
+    +'<div class="card reveal">'+(costRows||emptyState("🧾","এই মাসে অন্য খরচ নেই।"))+"</div>";
+}
+function viewPayments(){
+  var gPay=state.groupPayments.reduce(function(a,g){return a+num(g.payable);},0);
+  var gPaid=state.groupPayments.reduce(function(a,g){return a+num(g.paid);},0);
+  var rTot=state.receivables.reduce(function(a,r){return a+num(r.amount);},0);
+  var rGot=state.receivables.reduce(function(a,r){return a+num(r.received);},0);
+  var gRows=state.groupPayments.slice().sort(function(a,b){return a.date<b.date?1:-1;}).map(function(g){
+    var due=num(g.payable)-num(g.paid);
+    return '<div class="item"><div class="main"><div class="t">'+esc([g.section,g.title].filter(Boolean).join(" · "))
+      +'</div><div class="meta">'+dateLabel(g.date)+" · payable "+fmt(g.payable)+" · paid "+fmt(g.paid)
+      +(g.note?" · "+esc(g.note):"")+'</div></div><div><div class="amt num '+(due>0?"neg":"pos")+'">'
+      +(due>0?"বাকি "+fmt(due):"শেষ ✅")+'</div><div class="row" style="justify-content:flex-end;margin-top:6px">'
+      +'<button class="btn sm" data-edit-group="'+g.id+'">✏️</button>'
+      +'<button class="btn sm danger" data-del-group="'+g.id+'">🗑</button></div></div></div>';
+  }).join("");
+  var rRows=state.receivables.slice().sort(function(a,b){return a.date<b.date?1:-1;}).map(function(r){
+    var due=num(r.amount)-num(r.received);
+    return '<div class="item"><div class="main"><div class="t">'+esc(r.label)
+      +'</div><div class="meta">'+dateLabel(r.date)+" · পাওনা "+fmt(r.amount)+" · পেয়েছি "+fmt(r.received)
+      +(r.note?" · "+esc(r.note):"")+'</div></div><div><div class="amt num '+(due>0?"pos":"")+'">'
+      +(due>0?"বাকি "+fmt(due):"শেষ ✅")+'</div><div class="row" style="justify-content:flex-end;margin-top:6px">'
+      +'<button class="btn sm" data-edit-rec="'+r.id+'">✏️</button>'
+      +'<button class="btn sm danger" data-del-rec="'+r.id+'">🗑</button></div></div></div>';
+  }).join("");
+  return '<div class="grid stats">'
+    +statCard("গ্রুপে payable",fmt(gPay))+statCard("গ্রুপে paid",fmt(gPaid))
+    +statCard("গ্রুপে বাকি",fmt(gPay-gPaid),(gPay-gPaid)>0?"neg":"pos")
+    +statCard("পাওনা বাকি (PAIBA)",fmt(rTot-rGot),(rTot-rGot)>0?"pos":"")
+    +"</div>"
+    +'<h2 class="sec">💸 গ্রুপ পেমেন্ট<span class="sp"></span><button class="btn sm primary" id="addGroup">+ পেমেন্ট</button></h2>'
+    +'<div class="card reveal">'+(gRows||emptyState("💸","গ্রুপ পেমেন্টের হিসাব নেই।"))+"</div>"
+    +'<h2 class="sec">🧾 পাওনা (PAIBA)<span class="sp"></span><button class="btn sm primary" id="addRec">+ পাওনা</button></h2>'
+    +'<div class="card reveal">'+(rRows||emptyState("🧾","কোনো পাওনা নেই।"))+"</div>";
+}
+function viewSettings(){
+  var rows=state.presets.map(function(p,i){
+    return '<div class="prev-item"><div class="row"><strong>'+esc(p.category)+"</strong>"
+      +(isBlank(p.entryFee)&&isBlank(p.prizePool)?'<span class="badge blank">পরে বসাবেন</span>':"")
+      +'<span class="sp"></span><button class="btn sm danger" data-del-preset="'+i+'" aria-label="বাদ দিন">✕</button></div>'
+      +'<div class="prev-grid"><label>Entry fee ৳<input type="number" inputmode="numeric" data-preset="'+i+':entryFee" value="'+esc(p.entryFee)+'" placeholder="পরে বসাবেন"></label>'
+      +'<label>Prize pool ৳<input type="number" inputmode="numeric" data-preset="'+i+':prizePool" value="'+esc(p.prizePool)+'" placeholder="পরে বসাবেন"></label></div></div>';
+  }).join("");
+  return '<h2 class="sec" style="margin-top:4px">🏷️ Category preset (fee / prize)</h2>'
+    +'<div class="card reveal">'+rows
+    +'<div class="row" style="margin-top:12px"><input id="newPresetName" placeholder="নতুন category নাম" style="flex:1;min-width:160px">'
+    +'<button class="btn primary" id="addPreset">+ যোগ</button></div></div>'
+    +'<h2 class="sec">💾 Backup</h2><div class="card reveal">'
+    +'<p class="dim small" style="margin-top:0">সব হিসাব এই browser-এই থাকে। মাঝে মাঝে backup ডাউনলোড করে রাখুন — ফোন/Chrome বদলালে import করে ফিরে পাবেন।</p>'
+    +'<div class="row"><button class="btn primary" id="backupBtn">⬇️ Backup (JSON)</button>'
+    +'<label class="btn" style="cursor:pointer">⬆️ Import<input type="file" id="importFile" accept=".json,application/json" hidden></label>'
+    +'<button class="btn" id="csvBtn2">⬇️ CSV ('+monthLabel(view.month)+")</button></div></div>"
+    +'<h2 class="sec">🌐 GitHub / Netlify</h2><div class="card reveal">'
+    +'<p class="dim small" style="margin-top:0">এই ওয়েবসাইটের একটাই ফাইল — <strong>index.html</strong> ডাউনলোড করে GitHub Pages বা Netlify-তে আপলোড করলেই public link তৈরি। হিসাবের data ফাইলে থাকে না, প্রত্যেকের নিজের browser-এ থাকে।</p>'
+    +'<button class="btn primary" id="dlHtml">⬇️ index.html ডাউনলোড</button></div>'
+    +'<h2 class="sec">⚠️ সব data মুছুন</h2><div class="card reveal">'
+    +'<button class="btn danger" id="wipeBtn">সব হিসাব মুছে ফেলুন</button></div>';
+}
+
+/* ---------- sheets / forms ---------- */
+function openSheet(html){
+  $("#sheetRoot").innerHTML='<div class="sheet-back" id="sheetBack"><div class="sheet" role="dialog" aria-modal="true">'+html+"</div></div>";
+  $("#sheetBack").addEventListener("pointerdown",function(e){if(e.target.id==="sheetBack")closeSheet();});
+}
+function closeSheet(){$("#sheetRoot").innerHTML="";}
+function field(label,inner){return '<label class="f"><span>'+esc(label)+"</span>"+inner+"</label>";}
+function inp(id,val,type,ph){return '<input id="'+id+'" type="'+(type||"text")+'" value="'+esc(val==null?"":val)
+  +'" placeholder="'+esc(ph||"")+'"'+(type==="number"?' inputmode="numeric"':"")+">";}
+function sel(id,options,val){
+  return '<select id="'+id+'">'+options.map(function(o){
+    return '<option value="'+esc(o[0])+'"'+(String(o[0])===String(val)?" selected":"")+">"+esc(o[1])+"</option>";}).join("")+"</select>";
+}
+function sheetButtons(saveLabel){
+  return '<div class="row" style="margin-top:8px"><button class="btn primary" id="sheetSave" style="flex:1">'+esc(saveLabel||"সেভ করুন")
+    +'</button><button class="btn" id="sheetCancel">বাতিল</button></div>';
+}
+function wireSheet(onSave){
+  $("#sheetCancel").addEventListener("click",closeSheet);
+  $("#sheetSave").addEventListener("click",function(){if(onSave()!==false){closeSheet();render();}});
+}
+function val(id){var el=document.getElementById(id);return el?el.value.trim():"";}
+function moneyVal(id){var v=val(id);return v===""?"":num(v);}
+
+function tournamentForm(existing){
+  var t=existing||{date:view.date,type:"regular",category:"Mini Champion Rush",title:"",
+    entryFee:60,prizePool:520,prizePaid:0,bookedSlots:12,emptySlots:0,droneCost:0,extraCost:0,
+    sponsorIncome:0,casterCost:0,graphicsCost:0,status:"done",note:"",breakdown:{}};
+  var cats=state.presets.map(function(p){return [p.category,p.category];});
+  if(t.category&&!cats.some(function(c){return c[0]===t.category;}))cats.push([t.category,t.category]);
+  openSheet("<h3>"+(existing?"✏️ ম্যাচ বদলান":"🎮 নতুন ম্যাচ")+"</h3>"
+    +'<div class="fgrid">'
+    +field("তারিখ",inp("f_date",t.date,"date"))
+    +field("সময় / নাম",inp("f_title",t.title,"text","যেমন 8 PM"))
+    +field("টাইপ",sel("f_type",TYPE_ORDER.map(function(k){return [k,TYPES[k]];}),t.type))
+    +field("Category",sel("f_category",cats,t.category))
+    +field("Entry fee / স্লট ৳",inp("f_fee",t.entryFee,"number","পরে বসাবেন"))
+    +field("Booked স্লট (সাধারণত ১২)",inp("f_booked",t.bookedSlots,"number"))
+    +field("খালি স্লট (K)",inp("f_empty",t.emptySlots,"number"))
+    +field("Prize pool ৳",inp("f_prize",t.prizePool,"number","পরে বসাবেন"))
+    +field("Prize paid ৳",inp("f_prizePaid",t.prizePaid,"number"))
+    +field("ড্রোন / Client ID খরচ ৳",inp("f_drone",t.droneCost,"number"))
+    +field("কাস্টার খরচ ৳",inp("f_caster",t.casterCost,"number"))
+    +field("গ্রাফিক্স খরচ ৳",inp("f_graphics",t.graphicsCost,"number"))
+    +field("অন্য খরচ ৳",inp("f_extra",t.extraCost,"number"))
+    +field("স্পনসর / অন্য আয় ৳",inp("f_sponsor",t.sponsorIncome,"number"))
+    +field("Status",sel("f_status",[["done","হয়েছে"],["hold","HOLD"],["cancel","বাতিল ❌"]],t.status))
+    +"</div>"
+    +field("Note",inp("f_note",t.note,"text",""))
+    +'<div class="ok-box" id="f_profit"></div>'
+    +sheetButtons(existing?"বদল সেভ করুন":"ম্যাচ যোগ করুন"));
+  function readForm(){
+    return {date:val("f_date")||todayStr(),title:val("f_title"),type:val("f_type"),category:val("f_category"),
+      entryFee:moneyVal("f_fee"),bookedSlots:num(val("f_booked")),emptySlots:num(val("f_empty")),
+      prizePool:moneyVal("f_prize"),prizePaid:num(val("f_prizePaid")),droneCost:num(val("f_drone")),
+      casterCost:num(val("f_caster")),graphicsCost:num(val("f_graphics")),extraCost:num(val("f_extra")),
+      sponsorIncome:num(val("f_sponsor")),status:val("f_status"),note:val("f_note"),
+      breakdown:existing?existing.breakdown||{}:{}};
+  }
+  function refresh(){
+    var d=readForm(),p=profitOf(d);
+    $("#f_profit").innerHTML="লাভ/লস: <strong class='num "+(p>=0?"pos":"neg")+"'>"+fmt(p)+"</strong>"
+      +" · আয় "+fmt(num(d.entryFee)*num(d.bookedSlots)+num(d.sponsorIncome))
+      +" · প্রাইজ বাকি "+fmt(prizePendingOf(d));
+  }
+  $$("#sheetRoot input,#sheetRoot select").forEach(function(el){el.addEventListener("input",refresh);});
+  $("#f_category").addEventListener("change",function(){
+    var p=presetFor(state.presets,val("f_category"));
+    if(p){document.getElementById("f_fee").value=p.entryFee;document.getElementById("f_prize").value=p.prizePool;}
+    var tp=typeForCategory(val("f_category"),"");
+    document.getElementById("f_type").value=tp;refresh();
+  });
+  refresh();
+  wireSheet(function(){
+    var d=readForm();
+    if(d.bookedSlots<0||d.bookedSlots>100){toast("Booked স্লট ঠিক করে বসান।");return false;}
+    if(existing){Object.assign(existing,d);toast("ম্যাচ আপডেট হয়েছে ✅");}
+    else{d.id=uid();state.tournaments.push(d);view.date=d.date;view.month=monthOf(d.date);toast("ম্যাচ যোগ হয়েছে ✅");}
+    save();
+  });
+}
+function staffForm(existing){
+  var s=existing||{name:"",role:"slot_selling",monthlySalary:"",active:true,note:""};
+  openSheet("<h3>"+(existing?"✏️ অ্যাডমিন বদলান":"👥 নতুন অ্যাডমিন")+"</h3>"
+    +field("নাম",inp("s_name",s.name,"text","অ্যাডমিনের নাম"))
+    +'<div class="fgrid">'
+    +field("কাজ",sel("s_role",Object.keys(ROLES).map(function(k){return [k,ROLES[k]];}),s.role))
+    +field("মাসিক বেতন ৳",inp("s_salary",s.monthlySalary,"number"))
+    +field("চালু আছে?",sel("s_active",[["1","হ্যাঁ"],["0","বন্ধ"]],s.active===false?"0":"1"))
+    +"</div>"+field("Note",inp("s_note",s.note))+sheetButtons());
+  wireSheet(function(){
+    if(!val("s_name")){toast("নাম বসান।");return false;}
+    var d={name:val("s_name"),role:val("s_role"),monthlySalary:num(val("s_salary")),
+      active:val("s_active")==="1",note:val("s_note")};
+    if(existing)Object.assign(existing,d);else{d.id=uid();state.staff.push(d);}
+    save();toast("সেভ হয়েছে ✅");
+  });
+}
+function costForm(existing){
+  var c=existing||{date:view.month+"-01",label:"",amount:""};
+  openSheet("<h3>"+(existing?"✏️ খরচ বদলান":"🧮 অন্য খরচ")+"</h3>"
+    +field("খরচের নাম",inp("c_label",c.label,"text","যেমন রুম কার্ড, প্রমোশন"))
+    +'<div class="fgrid">'+field("তারিখ",inp("c_date",c.date,"date"))
+    +field("পরিমাণ ৳",inp("c_amount",c.amount,"number"))+"</div>"+sheetButtons());
+  wireSheet(function(){
+    if(!val("c_label")){toast("খরচের নাম বসান।");return false;}
+    var d={date:val("c_date")||todayStr(),label:val("c_label"),amount:num(val("c_amount"))};
+    if(existing)Object.assign(existing,d);else{d.id=uid();state.otherCosts.push(d);}
+    save();toast("সেভ হয়েছে ✅");
+  });
+}
+function groupForm(existing){
+  var g=existing||{date:todayStr(),section:"",title:"",payable:"",paid:0,note:""};
+  openSheet("<h3>"+(existing?"✏️ গ্রুপ পেমেন্ট বদলান":"💸 গ্রুপ পেমেন্ট")+"</h3>"
+    +'<div class="fgrid">'+field("তারিখ",inp("g_date",g.date,"date"))
+    +field("গ্রুপ / Section",inp("g_section",g.section,"text","যেমন ONLY CR"))
+    +field("ম্যাচ / নাম",inp("g_title",g.title,"text","যেমন 3 PM MINI"))
+    +field("Payable ৳",inp("g_payable",g.payable,"number"))
+    +field("Paid ৳",inp("g_paid",g.paid,"number"))+"</div>"
+    +field("Note",inp("g_note",g.note))+sheetButtons());
+  wireSheet(function(){
+    var d={date:val("g_date")||todayStr(),section:val("g_section"),title:val("g_title"),
+      payable:num(val("g_payable")),paid:num(val("g_paid")),note:val("g_note")};
+    if(existing)Object.assign(existing,d);else{d.id=uid();state.groupPayments.push(d);}
+    save();toast("সেভ হয়েছে ✅");
+  });
+}
+function recForm(existing){
+  var r=existing||{date:todayStr(),label:"",amount:"",received:0,note:""};
+  openSheet("<h3>"+(existing?"✏️ পাওনা বদলান":"🧾 পাওনা (PAIBA)")+"</h3>"
+    +field("কার কাছে / কীসের",inp("r_label",r.label,"text","যেমন Qualify — PAIBA"))
+    +'<div class="fgrid">'+field("তারিখ",inp("r_date",r.date,"date"))
+    +field("পাওনা ৳",inp("r_amount",r.amount,"number"))
+    +field("পেয়েছি ৳",inp("r_received",r.received,"number"))+"</div>"
+    +field("Note",inp("r_note",r.note))+sheetButtons());
+  wireSheet(function(){
+    var d={date:val("r_date")||todayStr(),label:val("r_label")||"PAIBA",amount:num(val("r_amount")),
+      received:num(val("r_received")),note:val("r_note")};
+    if(existing)Object.assign(existing,d);else{d.id=uid();state.receivables.push(d);}
+    save();toast("সেভ হয়েছে ✅");
+  });
+}
+function confirmDelete(label,onYes){
+  openSheet("<h3>🗑 মুছে ফেলবেন?</h3><p class='dim'>"+esc(label)+"</p>"
+    +'<div class="row"><button class="btn danger" id="delYes" style="flex:1">হ্যাঁ, মুছুন</button>'
+    +'<button class="btn" id="sheetCancel">বাতিল</button></div>');
+  $("#sheetCancel").addEventListener("click",closeSheet);
+  $("#delYes").addEventListener("click",function(){onYes();save();closeSheet();render();toast("মুছে ফেলা হয়েছে।");});
+}
+
+/* ---------- downloads / backup ---------- */
+function download(name,content,type){
+  var blob=new Blob([content],{type:type||"text/plain;charset=utf-8"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+}
+function csvCell(v){v=String(v==null?"":v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+function downloadCsv(){
+  var m=view.month,ms=monthSummary(m);
+  var rows=[["MEX Tanim Esports — "+monthLabel(m)],[],
+    ["Date","Type","Category","Match","Entry Fee","Booked Slots","Empty (K)","Sponsor/Other Income",
+     "Prize Pool","Prize Paid","Prize Pending","Drone/Client ID","Caster","Graphics","Extra Cost","Status","Profit","Note"]];
+  monthTournaments(m).slice().sort(function(a,b){return a.date<b.date?-1:1;}).forEach(function(t){
+    rows.push([t.date,TYPES[t.type]||t.type,t.category,t.title,t.entryFee,t.bookedSlots,t.emptySlots,
+      t.sponsorIncome,t.prizePool,t.prizePaid,prizePendingOf(t),t.droneCost,t.casterCost,t.graphicsCost,
+      t.extraCost,t.status,profitOf(t),t.note]);
+  });
+  rows.push([],["Match profit total","","","","","","","","","","","","","","","",ms.tProfit],
+    ["Admin salaries (monthly)","","","","","","","","","","","","","","","",-ms.salary],
+    ["Other costs","","","","","","","","","","","","","","","",-ms.other],
+    ["NET PROFIT/LOSS","","","","","","","","","","","","","","","",ms.net]);
+  download("mex-tanim-accounting-"+m+".csv","\uFEFF"+rows.map(function(r){return r.map(csvCell).join(",");}).join("\n"),"text/csv;charset=utf-8");
+  toast("CSV ডাউনলোড হয়েছে ⬇️");
+}
+
+/* ---------- render + events ---------- */
+function render(){
+  $("#mLabel").textContent=monthLabel(view.month);
+  $("#soundBtn").textContent=state.sound?"🔊":"🔇";
+  $("#tabBar").innerHTML=TABS.map(function(t){
+    return '<button class="tab-btn'+(view.tab===t[0]?" active":"")+'" role="tab" data-tab="'+t[0]+'">'+t[1]+"</button>";}).join("");
+  var html={daily:viewDaily,paste:viewPaste,monthly:viewMonthly,salary:viewSalary,
+    payments:viewPayments,settings:viewSettings}[view.tab]();
+  $("#app").innerHTML='<div class="panel'+(view.slideDir<0?" from-left":"")+'">'+html+"</div>";
+  bindView();
+  revealInit();
+}
+function revealInit(){
+  var els=$$(".reveal");
+  if(!("IntersectionObserver" in window)){els.forEach(function(e){e.classList.add("in");});return;}
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){if(en.isIntersecting){en.target.classList.add("in");io.unobserve(en.target);}});
+  },{threshold:0.06});
+  els.forEach(function(e,i){e.style.transitionDelay=Math.min(i*45,270)+"ms";io.observe(e);});
+}
+function switchTab(tab,dir){
+  if(tab===view.tab)return;
+  var order=TABS.map(function(t){return t[0];});
+  view.slideDir=dir||(order.indexOf(tab)>order.indexOf(view.tab)?1:-1);
+  view.tab=tab;playSlide(view.slideDir);render();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function byId(arr,id){return arr.filter(function(x){return String(x.id)===String(id);})[0];}
+function removeById(arr,id){var i=arr.findIndex(function(x){return String(x.id)===String(id);});if(i>-1)arr.splice(i,1);}
+
+function bindView(){
+  $$("[data-type-filter]").forEach(function(b){b.addEventListener("click",function(){
+    view.typeFilter=b.getAttribute("data-type-filter");render();});});
+  var dp=$("#dayPick");if(dp)dp.addEventListener("change",function(){
+    view.date=dp.value||todayStr();view.month=monthOf(view.date);render();});
+  var fab=$("#fabAdd");if(fab)fab.addEventListener("click",function(){tournamentForm(null);});
+  $$("[data-edit-t]").forEach(function(b){b.addEventListener("click",function(){
+    tournamentForm(byId(state.tournaments,b.getAttribute("data-edit-t")));});});
+  $$("[data-del-t]").forEach(function(b){b.addEventListener("click",function(){
+    var t=byId(state.tournaments,b.getAttribute("data-del-t"));
+    confirmDelete((t.category||"")+" "+(t.title||"")+" ম্যাচটা মুছে যাবে।",function(){
+      removeById(state.tournaments,t.id);});});});
+
+  /* paste */
+  var copyBtn=$("#copyTpl");
+  if(copyBtn)copyBtn.addEventListener("click",function(){
+    function done(){toast("ফরম্যাট কপি হয়েছে 📋 অ্যাডমিনদের পাঠিয়ে দিন।");}
+    if(navigator.clipboard&&navigator.clipboard.writeText)
+      navigator.clipboard.writeText(TEMPLATE_TEXT).then(done,function(){fallbackCopy();});
+    else fallbackCopy();
+    function fallbackCopy(){
+      var ta=document.createElement("textarea");ta.value=TEMPLATE_TEXT;document.body.appendChild(ta);
+      ta.select();try{document.execCommand("copy");done();}catch(e){toast("কপি করা যায়নি।");}
+      ta.remove();
+    }
+  });
+  var parseBtn=$("#parseBtn");
+  if(parseBtn)parseBtn.addEventListener("click",function(){
+    view.pasteText=$("#pasteBox").value;
+    if(!view.pasteText.trim()){toast("আগে রিপোর্ট পেস্ট করুন।");return;}
+    view.preview=parseReport(view.pasteText,state.presets,state.tournaments);
+    render();
+    setTimeout(function(){var el=$("#pvSave");if(el)el.scrollIntoView({behavior:"smooth",block:"center"});},80);
+  });
+  var pv=view.preview;
+  if(pv){
+    var pvDate=$("#pvDate");
+    if(pvDate)pvDate.addEventListener("change",function(){
+      pv.date=pvDate.value;
+      [pv.tournaments,pv.groupPayments,pv.receivables,pv.otherCosts].forEach(function(arr){
+        arr.forEach(function(x){x.date=pv.date;});});
+    });
+    $$("[data-pv]").forEach(function(el){el.addEventListener("input",function(){
+      var parts=el.getAttribute("data-pv").split(":"),t=pv.tournaments[+parts[0]];
+      var f=parts[1];
+      t[f]=(f==="category"||f==="status")?el.value:(el.value===""?"":num(el.value));
+      if(f==="category")t.type=typeForCategory(t.category,"");
+      var box=el.closest(".prev-item").querySelector(".num");
+      if(box){box.textContent=fmt(profitOf(t));box.className="num "+(profitOf(t)>=0?"pos":"neg");}
+    });});
+    [["data-pvg",pv.groupPayments],["data-pvr",pv.receivables],["data-pvc",pv.otherCosts]].forEach(function(pair){
+      $$("["+pair[0]+"]").forEach(function(el){el.addEventListener("input",function(){
+        var parts=el.getAttribute(pair[0]).split(":");
+        pair[1][+parts[0]][parts[1]]=num(el.value);});});
+    });
+    [["data-pv-del",pv.tournaments],["data-pv-del-g",pv.groupPayments],
+     ["data-pv-del-r",pv.receivables],["data-pv-del-c",pv.otherCosts]].forEach(function(pair){
+      $$("["+pair[0]+"]").forEach(function(b){b.addEventListener("click",function(){
+        pair[1].splice(+b.getAttribute(pair[0]),1);render();});});
+    });
+    var pvSave=$("#pvSave");
+    if(pvSave)pvSave.addEventListener("click",function(){
+      pv.tournaments.forEach(function(t){t.id=uid();state.tournaments.push(t);});
+      pv.groupPayments.forEach(function(g){g.id=uid();state.groupPayments.push(g);});
+      pv.receivables.forEach(function(r){r.id=uid();state.receivables.push(r);});
+      pv.otherCosts.forEach(function(c){c.id=uid();state.otherCosts.push(c);});
+      view.date=pv.date;view.month=monthOf(pv.date);view.preview=null;view.pasteText="";
+      save();toast("হিসাব সেভ হয়েছে ✅");switchTab("daily",-1);
+    });
+  }
+
+  /* monthly / salary / payments */
+  var csv=$("#csvBtn");if(csv)csv.addEventListener("click",downloadCsv);
+  var csv2=$("#csvBtn2");if(csv2)csv2.addEventListener("click",downloadCsv);
+  var addStaff=$("#addStaff");if(addStaff)addStaff.addEventListener("click",function(){staffForm(null);});
+  $$("[data-edit-staff]").forEach(function(b){b.addEventListener("click",function(){
+    staffForm(byId(state.staff,b.getAttribute("data-edit-staff")));});});
+  $$("[data-del-staff]").forEach(function(b){b.addEventListener("click",function(){
+    var s=byId(state.staff,b.getAttribute("data-del-staff"));
+    confirmDelete(s.name+" মুছে যাবে।",function(){removeById(state.staff,s.id);});});});
+  var addCost=$("#addCost");if(addCost)addCost.addEventListener("click",function(){costForm(null);});
+  $$("[data-edit-cost]").forEach(function(b){b.addEventListener("click",function(){
+    costForm(byId(state.otherCosts,b.getAttribute("data-edit-cost")));});});
+  $$("[data-del-cost]").forEach(function(b){b.addEventListener("click",function(){
+    var c=byId(state.otherCosts,b.getAttribute("data-del-cost"));
+    confirmDelete(c.label+" খরচটা মুছে যাবে।",function(){removeById(state.otherCosts,c.id);});});});
+  var addGroup=$("#addGroup");if(addGroup)addGroup.addEventListener("click",function(){groupForm(null);});
+  $$("[data-edit-group]").forEach(function(b){b.addEventListener("click",function(){
+    groupForm(byId(state.groupPayments,b.getAttribute("data-edit-group")));});});
+  $$("[data-del-group]").forEach(function(b){b.addEventListener("click",function(){
+    confirmDelete("এই গ্রুপ পেমেন্টটা মুছে যাবে।",function(){
+      removeById(state.groupPayments,b.getAttribute("data-del-group"));});});});
+  var addRec=$("#addRec");if(addRec)addRec.addEventListener("click",function(){recForm(null);});
+  $$("[data-edit-rec]").forEach(function(b){b.addEventListener("click",function(){
+    recForm(byId(state.receivables,b.getAttribute("data-edit-rec")));});});
+  $$("[data-del-rec]").forEach(function(b){b.addEventListener("click",function(){
+    confirmDelete("এই পাওনাটা মুছে যাবে।",function(){
+      removeById(state.receivables,b.getAttribute("data-del-rec"));});});});
+
+  /* settings */
+  $$("[data-preset]").forEach(function(el){el.addEventListener("input",function(){
+    var parts=el.getAttribute("data-preset").split(":");
+    state.presets[+parts[0]][parts[1]]=el.value===""?"":num(el.value);save();});});
+  $$("[data-del-preset]").forEach(function(b){b.addEventListener("click",function(){
+    var p=state.presets[+b.getAttribute("data-del-preset")];
+    confirmDelete(p.category+" preset মুছে যাবে।",function(){
+      state.presets.splice(+b.getAttribute("data-del-preset"),1);});});});
+  var addPreset=$("#addPreset");
+  if(addPreset)addPreset.addEventListener("click",function(){
+    var name=$("#newPresetName").value.trim();if(!name){toast("Category নাম বসান।");return;}
+    state.presets.push({category:name,entryFee:"",prizePool:""});save();render();toast("Preset যোগ হয়েছে ✅");});
+  var backup=$("#backupBtn");
+  if(backup)backup.addEventListener("click",function(){
+    download("mex-tanim-backup-"+todayStr()+".json",JSON.stringify(state,null,2),"application/json");
+    toast("Backup ডাউনলোড হয়েছে ⬇️");});
+  var imp=$("#importFile");
+  if(imp)imp.addEventListener("change",function(){
+    var f=imp.files[0];if(!f)return;
+    var reader=new FileReader();
+    reader.onload=function(){
+      try{
+        var s=JSON.parse(reader.result);
+        if(!s||!Array.isArray(s.tournaments))throw new Error("bad");
+        var d=defaultState();
+        Object.keys(d).forEach(function(k){if(s[k]===undefined)s[k]=d[k];});
+        state=s;save();render();toast("Backup import হয়েছে ✅");
+      }catch(e){toast("এই ফাইলটা backup নয়।");}
+    };
+    reader.readAsText(f);
+  });
+  var dl=$("#dlHtml");
+  if(dl)dl.addEventListener("click",function(){
+    download("index.html","<!doctype html>\n"+document.documentElement.outerHTML,"text/html;charset=utf-8");
+    toast("index.html ডাউনলোড হয়েছে — GitHub/Netlify-তে আপলোড করুন 🌐");});
+  var wipe=$("#wipeBtn");
+  if(wipe)wipe.addEventListener("click",function(){
+    confirmDelete("সব ম্যাচ, বেতন, পেমেন্ট, পাওনা — সব হিসাব মুছে যাবে। Backup না থাকলে ফেরত পাবেন না।",function(){
+      var sound=state.sound;state=defaultState();state.sound=sound;view.preview=null;});});
+}
+
+/* global chrome events */
+$("#tabBar").addEventListener("click",function(e){
+  var b=e.target.closest("[data-tab]");if(b)switchTab(b.getAttribute("data-tab"));
+});
+$("#mPrev").addEventListener("click",function(){view.month=shiftMonth(view.month,-1);playSlide(-1);render();});
+$("#mNext").addEventListener("click",function(){view.month=shiftMonth(view.month,1);playSlide(1);render();});
+$("#soundBtn").addEventListener("click",function(){
+  state.sound=!state.sound;save();render();
+  toast(state.sound?"সাউন্ড চালু 🔊":"সাউন্ড বন্ধ 🔇");
+  if(state.sound)playClick();
+});
+/* click sound + ripple, precisely on the tap */
+document.addEventListener("pointerdown",function(e){
+  var el=e.target.closest("button,.btn,.chip,.tab-btn");
+  if(!el||el.disabled)return;
+  playClick();
+  var rect=el.getBoundingClientRect(),span=document.createElement("span");
+  var size=Math.max(rect.width,rect.height);
+  span.className="ripple";
+  span.style.width=span.style.height=size+"px";
+  span.style.left=(e.clientX-rect.left-size/2)+"px";
+  span.style.top=(e.clientY-rect.top-size/2)+"px";
+  if(getComputedStyle(el).position==="static")el.style.position="relative";
+  el.style.overflow="hidden";el.appendChild(span);
+  setTimeout(function(){span.remove();},600);
+});
+/* swipe between tabs (not inside sheets / inputs / tables) */
+var touchStart=null;
+document.addEventListener("touchstart",function(e){
+  if(e.target.closest(".sheet,input,textarea,select,table")){touchStart=null;return;}
+  var t=e.changedTouches[0];touchStart={x:t.clientX,y:t.clientY};
+},{passive:true});
+document.addEventListener("touchend",function(e){
+  if(!touchStart)return;
+  var t=e.changedTouches[0],dx=t.clientX-touchStart.x,dy=t.clientY-touchStart.y;
+  touchStart=null;
+  if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.6)return;
+  var order=TABS.map(function(x){return x[0];}),i=order.indexOf(view.tab);
+  var next=dx<0?order[i+1]:order[i-1];
+  if(next)switchTab(next,dx<0?1:-1);
+},{passive:true});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeSheet();});
+
+render();
+</script>
+</body>
+</html>
