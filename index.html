@@ -1850,25 +1850,22 @@ function aiFallback(q,reason){
 }
 function aiSystemPrompt(){
   var ms=monthSummary(view.month);
-  return "You are the friendly AI assistant of MEX Tanim Esports, a Free Fire esports tournament "
-    +"organisation in Bangladesh (about 10-12 tournaments a day, usually 12 team slots each: Regular, "
-    +"Big, Free, International, Weekly Series, Friday Special). Help the owner and admins with tournament "
-    +"accounting, slot booking, paste/report formats, and general questions on any topic.\n"
-    +"Always reply in the same language and script as the user's message (Bengali script for Bengali, "
-    +"Banglish for Banglish, English for English, likewise any other language). Keep answers clear and "
-    +"concise; use ৳ for Taka amounts.\n"
-    +"Slot booking codes: S=Sifat, R=Ramin, O=Obito, M=Maruf, MEX=MEX, IN=IN, PS=PS, K=empty slot. "
-    +"Example report line: '8PM :- S10/MEX2 ✅' (12 booked), '4PM :- S9/K3 🔴' (3 empty). HOLD and ❌ "
-    +"matches are excluded from profit.\n"
-    +"Admins submit reports in the Paste tab with their name + PIN; the owner reviews, edits and "
-    +"imports/approves submissions in the Owner panel (Google login). Never ask for or reveal the PIN.\n"
-    +"Profit formula: (entry fee × booked slots) + sponsor income − prize pool − drone/client ID cost "
-    +"− extra cost − caster cost − graphics cost. Monthly net = match profit − admin salaries − other costs.\n"
-    +"Known category rates (entry fee / prize pool, Taka). Blank means not decided yet — never invent a rate:\n"
-    +state.presets.map(function(p){return p.category+": entry "+(isBlank(p.entryFee)?"not set":p.entryFee)
-      +", prize "+(isBlank(p.prizePool)?"not set":p.prizePool);}).join("; ")+"\n"
-    +"Current figures: "+monthLabel(view.month)+" net "+ms.net+" Taka, "+ms.done+" matches done, prize pending "
-    +ms.pending+" Taka; today's profit/loss "+dayProfit(todayStr())+" Taka.";
+  var known=[];
+  state.presets.forEach(function(p){
+    if(!(isBlank(p.entryFee)&&isBlank(p.prizePool)))
+      known.push(p.category+" "+(isBlank(p.entryFee)?"?":p.entryFee)+"/"+(isBlank(p.prizePool)?"?":p.prizePool));
+  });
+  return "You are MEX Tanim Esports' friendly AI assistant (Bangladesh Free Fire tournaments, "
+    +"~10-12 matches/day, 12 slots). Answer ANY topic helpfully in the user's language/script "
+    +"(Bengali, Banglish, English or other); be concise unless detail is asked; use \u09f3 for Taka.\n"
+    +"Codes: S=Sifat R=Ramin O=Obito M=Maruf MEX IN PS; K=empty. E.g. '8PM :- S10/MEX2 \u2705'. "
+    +"HOLD/\u274c excluded from profit. Admins submit name+PIN in Paste tab; owner reviews in Owner panel. "
+    +"Never ask/reveal PIN.\n"
+    +"Profit=(entry\u00d7booked)+sponsor\u2212prize\u2212drone/ID\u2212extra\u2212caster\u2212graphics; "
+    +"monthly net also minus salaries/other costs.\n"
+    +"Rates entry/prize: "+known.join("; ")+". Other rates unset \u2014 never invent.\n"
+    +"Live: "+monthLabel(view.month)+" net "+ms.net+", "+ms.done+" matches, prize pending "+ms.pending
+    +"; today "+dayProfit(todayStr())+".";
 }
 var aiBackendPromise=null; /* resolves {aiMod, ai}; loaded once, lazily */
 function aiLoadBackend(){
@@ -1898,59 +1895,96 @@ function aiLoadBackend(){
   aiBackendPromise=aiBackendPromise.catch(function(err){aiBackendPromise=null;throw err;});
   return aiBackendPromise;
 }
-function aiAsk(q){
-  var history=aiHistory.slice(-12).map(function(m){
+function aiAsk(q,onPartial){
+  var contents=aiHistory.slice(-12).map(function(m){
     return {role:m.role,parts:[{text:m.text}]};});
-  var timeout=new Promise(function(resolve,reject){
-    setTimeout(function(){reject(new Error("timeout"));},120000);});
-  function isThinkingError(err){
-    var s=[err&&err.code,err&&err.status,err&&err.name,err&&err.message,
+  contents.push({role:"user",parts:[{text:q}]});
+  function errText(err){
+    return [err&&err.code,err&&err.status,err&&err.name,err&&err.message,
       err&&err.cause&&err.cause.message,err].join(" ").toLowerCase();
+  }
+  function isThinkingError(err){
+    var s=errText(err);
     return s.indexOf("thinking")>-1
       ||((s.indexOf("invalid")>-1||s.indexOf("400")>-1)
         &&(s.indexOf("generation")>-1||s.indexOf("budget")>-1||s.indexOf("config")>-1));
   }
-  var call=aiLoadBackend().then(function(b){
-    /* Thinking tokens made answers take 37s+. Disable thinking
-       (thinkingBudget:0); if the model behind the "latest" alias
-       rejects that, fall back to the minimal thinking level, then to
-       no thinking config — so a question always gets an answer. The
-       mode that works is cached, so later questions go straight to it. */
-    var modes=aiThinkingMode?[aiThinkingMode]:["budget0","minimal","none"];
-    function generationConfig(mode){
-      var cfg={temperature:0.7,maxOutputTokens:800};
-      if(mode==="budget0")cfg.thinkingConfig={thinkingBudget:0};
-      else if(mode==="minimal")cfg.thinkingConfig={
-        thinkingLevel:(b.aiMod.ThinkingLevel&&b.aiMod.ThinkingLevel.MINIMAL)||"minimal"};
-      return cfg;
-    }
-    function tryMode(i){
-      if(i>=modes.length)throw new Error("no-thinking-config");
-      /* fresh model each ask so the system instruction carries live figures */
-      var model=b.aiMod.getGenerativeModel(b.ai,{
-        model:AI_MODEL,
-        systemInstruction:aiSystemPrompt(),
-        generationConfig:generationConfig(modes[i])
-      });
-      return model.startChat({history:history}).sendMessage(q).then(function(result){
-        aiThinkingMode=modes[i]; /* remember the config that works */
-        return result;
-      },function(err){
-        if(modes[i]==="none"||!isThinkingError(err))throw err;
-        console.warn("AI thinking config '"+modes[i]+"' rejected, retrying:",err);
-        aiThinkingMode=null;
-        return tryMode(i+1);
-      });
-    }
-    return tryMode(0);
-  }).then(function(result){
-    var resp=result&&result.response;
-    var text=resp?(typeof resp.text==="function"?resp.text():resp.text):"";
-    text=String(text||"").trim();
-    if(!text)throw new Error("empty");
-    return text;
+  function isRetryable(err){
+    var s=errText(err);
+    return s.indexOf("deadline")>-1||s.indexOf("timeout")>-1||s.indexOf("timed out")>-1
+      ||s.indexOf("network")>-1||s.indexOf("failed to fetch")>-1||s.indexOf("fetch failed")>-1
+      ||s.indexOf("connection")>-1||s.indexOf("unavailable")>-1;
+  }
+  function attempt(){
+    var cancelled=false;
+    var timeout=new Promise(function(resolve,reject){
+      setTimeout(function(){cancelled=true;reject(new Error("timeout"));},120000);});
+    var call=aiLoadBackend().then(function(b){
+      /* Thinking tokens made answers take 37s+. Disable thinking
+         (thinkingBudget:0); if the model behind the "latest" alias
+         rejects that, fall back to the minimal thinking level, then to
+         no thinking config. The mode that works is cached. */
+      var modes=aiThinkingMode?[aiThinkingMode]:["budget0","minimal","none"];
+      function generationConfig(mode){
+        var cfg={temperature:0.7,maxOutputTokens:800};
+        if(mode==="budget0")cfg.thinkingConfig={thinkingBudget:0};
+        else if(mode==="minimal")cfg.thinkingConfig={
+          thinkingLevel:(b.aiMod.ThinkingLevel&&b.aiMod.ThinkingLevel.MINIMAL)||"minimal"};
+        return cfg;
+      }
+      function tryMode(i){
+        if(i>=modes.length)throw new Error("no-thinking-config");
+        /* fresh model each ask so the system instruction carries live figures */
+        var model=b.aiMod.getGenerativeModel(b.ai,{
+          model:AI_MODEL,
+          systemInstruction:aiSystemPrompt(),
+          generationConfig:generationConfig(modes[i])
+        });
+        var accumulated="";
+        /* Stream partial text into the popup as it arrives, so a slow
+           server never leaves the user staring at a spinner. */
+        return model.generateContentStream(contents).then(function(result){
+          var iterator=result.stream[Symbol.asyncIterator]();
+          function nextChunk(){
+            if(cancelled)throw new Error("timeout");
+            return iterator.next().then(function(step){
+              if(cancelled)throw new Error("timeout");
+              if(step.done)return accumulated;
+              var chunk=step.value,piece="";
+              try{piece=typeof chunk.text==="function"?chunk.text():(chunk.text||"");}
+              catch(e){piece="";}
+              if(piece){
+                accumulated+=piece;
+                if(onPartial)onPartial(accumulated);
+              }
+              return nextChunk();
+            });
+          }
+          return nextChunk();
+        }).then(function(text){
+          aiThinkingMode=modes[i]; /* remember the config that works */
+          text=String(text||"").trim();
+          if(!text)throw new Error("empty");
+          return text;
+        },function(err){
+          if(cancelled||accumulated||modes[i]==="none"||!isThinkingError(err))throw err;
+          console.warn("AI thinking config '"+modes[i]+"' rejected, retrying:",err);
+          aiThinkingMode=null;
+          return tryMode(i+1);
+        });
+      }
+      return tryMode(0);
+    });
+    return Promise.race([call,timeout]);
+  }
+  /* gemini-flash-latest intermittently fails server-side with
+     DEADLINE_EXCEEDED; one automatic retry usually succeeds. */
+  return attempt().catch(function(err){
+    if(!isRetryable(err))throw err;
+    console.warn("MEX Tanim AI transient error, retrying once:",err);
+    if(onPartial)onPartial(""); /* clear any partial text / back to typing */
+    return new Promise(function(resolve){setTimeout(resolve,700);}).then(attempt);
   });
-  return Promise.race([call,timeout]);
 }
 function aiSpeak(text){
   if(!aiVoiceOn||!("speechSynthesis" in window))return;
@@ -1979,21 +2013,39 @@ function aiSend(raw){
   if(!q||aiBusy)return;
   aiBusy=true;
   aiBubble(q,"me");
-  var typing=aiBubble("","bot typing");
-  if(typing)typing.innerHTML="<i></i><i></i><i></i> ভাবছি… একটু অপেক্ষা করুন";
+  var typing=null,streamBubble=null;
+  function showTyping(){
+    if(typing||streamBubble)return;
+    typing=aiBubble("","bot typing");
+    if(typing)typing.innerHTML="<i></i><i></i><i></i> \u09ad\u09be\u09ac\u099b\u09bf\u2026 \u098f\u0995\u099f\u09c1 \u0985\u09aa\u09c7\u0995\u09cd\u09b7\u09be \u0995\u09b0\u09c1\u09a8";
+  }
+  showTyping();
+  function onPartial(text){
+    var box=$("#aiMsgs");
+    if(!text){ /* auto-retry: drop partial, show typing again */
+      if(streamBubble){streamBubble.remove();streamBubble=null;}
+      showTyping();
+      return;
+    }
+    if(typing){typing.remove();typing=null;}
+    if(!streamBubble)streamBubble=aiBubble(text,"bot");
+    else streamBubble.textContent=text;
+    if(box)box.scrollTop=box.scrollHeight;
+  }
   function done(answer){
     aiBusy=false;
-    if(typing)typing.remove();
-    aiBubble(answer,"bot");
+    if(typing){typing.remove();typing=null;}
+    if(streamBubble)streamBubble.textContent=answer;
+    else aiBubble(answer,"bot");
+    var box=$("#aiMsgs");if(box)box.scrollTop=box.scrollHeight;
     aiHistory.push({role:"user",text:q});
     aiHistory.push({role:"model",text:answer});
     if(aiHistory.length>24)aiHistory=aiHistory.slice(-24);
-    aiSpeak(answer);
+    aiSpeak(answer); /* speak only the final text, never partials */
   }
-  aiAsk(q).then(done,function(err){
+  aiAsk(q,onPartial).then(done,function(err){
     console.error("MEX Tanim AI error:",err);
-    var fb=aiFallback(q,"error");
-    done(fb);
+    done(aiFallback(q,"error"));
   });
 }
 function aiOpen(){
