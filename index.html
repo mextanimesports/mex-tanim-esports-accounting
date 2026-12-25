@@ -380,7 +380,10 @@ function typeForCategory(cat,heading){
   if(/^BIG\b|BIG BLAST|BIG CHAMPION/.test(s))return "big";
   return "regular";
 }
-var CODE_NAMES={S:"Sifat",R:"Ramin",O:"Obito",M:"Maruf",MEX:"MEX",IN:"IN",PS:"PS",K:"খালি (K)"};
+/* K is ALWAYS khali (empty/unfilled slots) — never "kill". An explicit
+   "kill <n>" is a separate kill count: it is reported as Kill and never
+   folded into empty slots. */
+var CODE_NAMES={S:"Sifat",R:"Ramin",O:"Obito",M:"Maruf",MEX:"MEX",IN:"IN",PS:"PS",K:"খালি"};
 function profitOf(t){
   if(t.status==="hold"||t.status==="cancel")return 0;
   return num(t.entryFee)*num(t.bookedSlots)+num(t.sponsorIncome)
@@ -553,6 +556,10 @@ function parseReport(rawText,presets,existingTournaments){
         breakdown[code]=(breakdown[code]||0)+cnt;
         if(code==="K")empty+=cnt;else booked+=cnt;
       }
+      /* K<n> = খালি. An explicit "kill <n>" is NOT empty slots: keep it
+         as a separate Kill note, outside the slot accounting. */
+      var killM=rest.match(/\bKILL\s*-?\s*(\d+)/g);
+      var killNote=killM?"Kill "+killM.reduce(function(a,x){return a+(+x.replace(/\D/g,""));},0):"";
       var status="done";
       if(/HOLD/.test(up))status="hold";
       else if(line.indexOf("❌")>-1)status="cancel";
@@ -573,7 +580,8 @@ function parseReport(rawText,presets,existingTournaments){
       newTournament({category:cat,type:typeForCategory(cat,curHeading),title:title,
         entryFee:fee,prizePool:prize,bookedSlots:booked,emptySlots:empty,
         breakdown:breakdown,status:status,
-        note:status!=="done"?(status==="hold"?"HOLD — profit-এ ধরা হয়নি":"❌ — profit-এ ধরা হয়নি"):""});
+        note:[status!=="done"?(status==="hold"?"HOLD — profit-এ ধরা হয়নি":"❌ — profit-এ ধরা হয়নি"):"",
+          killNote].filter(Boolean).join(" · ")});
       continue;
     }
 
@@ -1881,14 +1889,20 @@ var AI_BN_NUM={"শূন্য":0,"এক":1,"দুই":2,"তিন":3,"চ�
   "এগারো":11,"বারো":12,"তেরো":13,"চৌদ্দ":14,"পনেরো":15,"ষোলো":16,"সতেরো":17,"আঠারো":18,"উনিশ":19,"বিশ":20,
   "ত্রিশ":30,"চল্লিশ":40,"পঞ্চাশ":50,"ষাট":60,"সত্তর":70,"আশি":80,"নব্বই":90,"একশো":100,"একশ":100};
 var AI_EN_NUM={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12};
+/* English numbers as Bengali speech recognition writes them:
+   "এস টেন কিল টু" = S10 K2. */
+var AI_BN_EN_NUM={"জিরো":0,"ওয়ান":1,"টু":2,"থ্রি":3,"ফোর":4,"ফাইভ":5,"সিক্স":6,"সেভেন":7,
+  "এইট":8,"নাইন":9,"টেন":10,"ইলেভেন":11,"টুয়েলভ":12};
 function aiWordsToDigits(s){
   s=String(s||"");
-  Object.keys(AI_BN_NUM).sort(function(a,b){return b.length-a.length;}).forEach(function(w){
-    s=s.split(w+"টা").join(" "+AI_BN_NUM[w]+"টা").split(w+"টি").join(" "+AI_BN_NUM[w]+"টি")
-       .split(w+"টায়").join(" "+AI_BN_NUM[w]+"টায়");
+  [AI_BN_NUM,AI_BN_EN_NUM].forEach(function(dict){
+    Object.keys(dict).sort(function(a,b){return b.length-a.length;}).forEach(function(w){
+      s=s.split(w+"টা").join(" "+dict[w]+"টা").split(w+"টি").join(" "+dict[w]+"টি")
+         .split(w+"টায়").join(" "+dict[w]+"টায়");
+    });
   });
-  s=s.replace(/(^|[\s,])(শূন্য|এক|দুই|তিন|চার|পাঁচ|ছয়|সাত|আট|নয়|দশ|এগারো|বারো|তেরো|চৌদ্দ|পনেরো|ষোলো|সতেরো|আঠারো|উনিশ|বিশ|ত্রিশ|চল্লিশ|পঞ্চাশ|ষাট|সত্তর|আশি|নব্বই|একশো|একশ)(?=$|[\s,])/g,
-    function(m,p,w){return p+AI_BN_NUM[w];});
+  s=s.replace(/(^|[\s,])(শূন্য|এক|দুই|তিন|চার|পাঁচ|ছয়|সাত|আট|নয়|দশ|এগারো|বারো|তেরো|চৌদ্দ|পনেরো|ষোলো|সতেরো|আঠারো|উনিশ|বিশ|ত্রিশ|চল্লিশ|পঞ্চাশ|ষাট|সত্তর|আশি|নব্বই|একশো|একশ|জিরো|ওয়ান|টু|থ্রি|ফোর|ফাইভ|সিক্স|সেভেন|এইট|নাইন|টেন|ইলেভেন|টুয়েলভ)(?=$|[\s,])/g,
+    function(m,p,w){return p+(AI_BN_NUM[w]!==undefined?AI_BN_NUM[w]:AI_BN_EN_NUM[w]);});
   s=s.replace(/\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b/gi,
     function(m){return String(AI_EN_NUM[m.toLowerCase()]);});
   return s;
@@ -1914,6 +1928,8 @@ function aiNormalizeSpeech(q){
     [/মারুফ/g," Maruf "],[/মেক্স/g," MEX "],
     [/এন্ট্রি\s*ফি|এন্ট্রি/g," entry fee "],[/প্রাইজ\s*পুল|প্রাইজ/g," prize pool "],
     [/স্লট/g," slot "],[/খালি/g," K "],[/হোল্ড/g," HOLD "],
+    /* explicit কিল = kill (separate count, never খালি); অ্যাড = add */
+    [/কিল(?![োম])/g," kill "],[/অ্যাড/g," add "],
     [/টাকা/g," taka "],[/তারিখ/g," tarik "]
   ];
   map.forEach(function(pair){s=s.replace(pair[0],pair[1]);});
@@ -1966,7 +1982,14 @@ function aiExtractCodes(s){
   while((m3=re3.exec(up))!==null){
     if(!bd[m3[2]]){bd[m3[2]]=+m3[3];found=true;}
   }
+  /* K<n> is খালি (empty) — NEVER kill. An explicit "kill <n>" word is
+     handled separately by aiExtractKill and never becomes empty slots. */
   return found?bd:null;
+}
+function aiExtractKill(s){
+  var m=String(s||"").toUpperCase().match(/\bKILL\s*-?\s*(\d+)\b/g);
+  if(!m)return null;
+  return m.reduce(function(a,x){return a+(+x.replace(/\D/g,""));},0);
 }
 function aiExtractAmount(s,labels){
   for(var i=0;i<labels.length;i++){
@@ -2031,7 +2054,8 @@ function aiBuildAccounting(q){
     caster:aiExtractAmount(s,["caster cost","caster pay","caster"]),
     graphics:aiExtractAmount(s,["graphics cost","graphics pay","graphics"]),
     extra:aiExtractAmount(s,["extra cost","extra"]),
-    prizePaid:aiExtractAmount(s,["prize paid","paid prize"])
+    prizePaid:aiExtractAmount(s,["prize paid","paid prize"]),
+    kill:aiExtractKill(s)
   };
   if(draft.category==="BD Drone"&&draft.drone!==null&&entry===null&&prize===null&&!codes){
     /* only a drone cost was dictated, no match */
@@ -2069,6 +2093,7 @@ function aiDraftToParsed(draft,original){
     if(draft.graphics)t.graphicsCost=draft.graphics;
     if(draft.extra)t.extraCost=draft.extra;
     if(draft.prizePaid)t.prizePaid=draft.prizePaid;
+    if(draft.kill)t.note="Kill "+draft.kill+" (slot হিসাবের বাইরে)";
     /* parser warnings about preset fee/prize are stale once the user
        dictated the amounts themselves */
     parsed.warnings=parsed.warnings.filter(function(w){
@@ -2129,7 +2154,11 @@ function aiPreviewText(p,opts){
     var profit=profitOf(t);totalProfit+=profit;
     lines.push("• "+(t.category||"Category?")+" · "+(t.title||"")+" · "+dateLabel(t.date)
       +(t.status==="hold"?" · HOLD (profit-এ ধরা হবে না)":t.status==="cancel"?" · ❌ বাতিল (profit-এ ধরা হবে না)":""));
-    lines.push("  Booked "+booked+(breakdownText(t.breakdown)?" ("+breakdownText(t.breakdown)+")":"")
+    /* booked breakdown excludes K — খালি is shown once, after the +,
+       so it reads "Booked 10 (Sifat 10) + খালি 2 = 12 ✅" */
+    var bookedBd={};
+    Object.keys(t.breakdown||{}).forEach(function(c){if(c!=="K")bookedBd[c]=t.breakdown[c];});
+    lines.push("  Booked "+booked+(breakdownText(bookedBd)?" ("+breakdownText(bookedBd)+")":"")
       +" + খালি "+empty+" = "+tot+(tot===12?" ✅":" ⚠️ ১২ হওয়ার কথা!"));
     lines.push("  Entry "+(isBlank(t.entryFee)?"পরে বসাবেন":fmt(t.entryFee)+" × "+booked+" = "+fmt(num(t.entryFee)*booked))
       +(num(t.sponsorIncome)?" + sponsor "+fmt(t.sponsorIncome):"")
@@ -2140,6 +2169,7 @@ function aiPreviewText(p,opts){
       +(num(t.extraCost)?" · Extra "+fmt(t.extraCost):""));
     lines.push("  Profit = "+fmt(income)+" − "+fmt(num(t.prizePool)+num(t.droneCost)+num(t.casterCost)+num(t.graphicsCost)+num(t.extraCost))
       +" = "+fmt(profit));
+    if(t.note&&/Kill/.test(t.note))lines.push("  "+t.note);
   });
   (p.groupPayments||[]).forEach(function(g){
     lines.push("• 💸 গ্রুপ পেমেন্ট: "+[g.section,g.title].filter(Boolean).join(" · ")
@@ -2710,7 +2740,7 @@ function aiFallback(q,reason){
   if(/(rate|entry fee|prize pool|category|রেট|ফি কত|প্রাইজ কত)/.test(s))
     return aiPick(lang,"Category rate গুলো:\n","Category rates:\n")+aiRatesText(lang);
   if(/(slot code|code|স্লট কোড|কোড|ke kon|kar slot)/.test(s)||/^(s|r|o|m|mex|in|k)\s*(mane|means|=|\?)/.test(s))
-    return aiPick(lang,"Slot booking code:\n• S = Sifat\n• R = Ramin\n• O = Obito\n• M = Maruf\n• MEX = MEX\n• IN = IN\n• PS = PS\n• K = খালি slot\n\nউদাহরণ: 8PM :- S10/MEX2 ✅ মানে Sifat ১০টা, MEX ২টা — মোট ১২টা booked। K থাকলে slot খালি (🔴)।",
+    return aiPick(lang,"Slot booking code:\n• S = Sifat\n• R = Ramin\n• O = Obito\n• M = Maruf\n• MEX = MEX\n• IN = IN\n• PS = PS\n• K = খালি slot (kill নয়!)\n\nউদাহরণ: 8PM :- S10/MEX2 ✅ মানে Sifat ১০টা, MEX ২টা — মোট ১২টা booked। S10 K2 মানে booked ১০টা + খালি ২টা = ১২। K থাকলে slot খালি (🔴)।",
       "Slot booking codes:\n• S = Sifat\n• R = Ramin\n• O = Obito\n• M = Maruf\n• MEX = MEX\n• IN = IN\n• PS = PS\n• K = empty slot\n\nExample: 8PM :- S10/MEX2 ✅ means Sifat booked 10, MEX 2 — 12 booked in total. K means empty slots (🔴).");
   if(/(paste|format|report|submit|joma|পেস্ট|ফরম্যাট|রিপোর্ট|জমা)/.test(s))
     return aiPick(lang,"Admin report এভাবে পাঠান। মুখে বললেও হবে — “Mini Champion Rush বিকেল ৫টা, S10 K2, add করো”। অথবা আমাকে বলুন “paste-এ বসিয়ে parse করো”, আমি নিজে 📋 পেস্ট ট্যাব খুলে report বসিয়ে হিসাব বের করে preview দেখাবো। নাম + PIN বসানো থাকলে হ্যাঁ বললেই owner-এর কাছে submit-ও করে দেবো:\n\n"+TEMPLATE_TEXT
@@ -2774,7 +2804,9 @@ function aiSystemPrompt(){
     +"a Bangladeshi guy naturally talks. Never say 'as an AI', never sound like a manual, and avoid "
     +"robotic lists unless the user really needs a list. Answer ANY topic helpfully; be brief unless "
     +"detail is asked; use \u09f3 for Taka.\n"
-    +"Codes: S=Sifat R=Ramin O=Obito M=Maruf MEX IN PS; K=empty. E.g. '8PM :- S10/MEX2 \u2705'. "
+    +"Codes: S=Sifat R=Ramin O=Obito M=Maruf MEX IN PS; K<n> ALWAYS means khali/empty slots, "
+    +"NEVER kill (booked+K must equal 12); an explicit 'kill <n>' word is a separate kill count, "
+    +"never empty slots. E.g. '8PM :- S10/MEX2 \u2705', 'S10 K2' = booked 10, empty 2. "
     +"HOLD/\u274c excluded from profit. Admins submit name+PIN in Paste tab; owner reviews in Owner panel. "
     +"Never ask/reveal PIN.\n"
     +"The page itself (not you) handles: continuous voice until user says off, adding dictated "
