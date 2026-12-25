@@ -295,11 +295,13 @@ var ADMIN_PIN_HASH="e25f201f9014599e00073db598a2603a9c05766965336d9b9c68c3d4081e
    unregistered preview domain), the popup falls back to its built-in
    accounting answers so the page never breaks. */
 var RECAPTCHA_SITE_KEY="6LdtqlAuAAAAAHgBfdfH-x60kyAL9-wIkLi32qiP";
-/* Tried in order; on a NOT_FOUND / model error the next one is tried
-   silently in the same request, and the first model that works is
-   cached for the rest of the session. */
-var AI_MODELS=["gemini-2.5-flash-lite","gemini-2.0-flash","gemini-flash-latest","gemini-1.5-flash"];
-var aiWorkingModel=null;
+/* Only this model is available on the project (the pinned flash /
+   flash-lite names return NOT_FOUND). "Latest" also keeps working as
+   Google rolls the alias forward. */
+var AI_MODEL="gemini-flash-latest";
+/* Thinking config that worked, cached for the session: "budget0" first,
+   then "minimal", then "none" (see aiAsk). */
+var aiThinkingMode=null;
 
 /*PARSER START — pure logic, no DOM (also used by tests) */
 var BN_DIGITS={"০":"0","১":"1","২":"2","৩":"3","৪":"4","৫":"5","৬":"6","৭":"7","৮":"8","৯":"9"};
@@ -1900,39 +1902,47 @@ function aiAsk(q){
   var history=aiHistory.slice(-12).map(function(m){
     return {role:m.role,parts:[{text:m.text}]};});
   var timeout=new Promise(function(resolve,reject){
-    setTimeout(function(){reject(new Error("timeout"));},90000);});
-  function isModelError(err){
+    setTimeout(function(){reject(new Error("timeout"));},120000);});
+  function isThinkingError(err){
     var s=[err&&err.code,err&&err.status,err&&err.name,err&&err.message,
       err&&err.cause&&err.cause.message,err].join(" ").toLowerCase();
-    return s.indexOf("not_found")>-1||s.indexOf("not found")>-1||s.indexOf("404")>-1
-      ||(s.indexOf("model")>-1&&(s.indexOf("not supported")>-1||s.indexOf("unsupported")>-1
-        ||s.indexOf("not available")>-1||s.indexOf("invalid")>-1||s.indexOf("does not exist")>-1));
+    return s.indexOf("thinking")>-1
+      ||((s.indexOf("invalid")>-1||s.indexOf("400")>-1)
+        &&(s.indexOf("generation")>-1||s.indexOf("budget")>-1||s.indexOf("config")>-1));
   }
   var call=aiLoadBackend().then(function(b){
-    /* cached working model first, then the rest in order */
-    var order=AI_MODELS.slice();
-    if(aiWorkingModel){
-      order=order.filter(function(m){return m!==aiWorkingModel;});
-      order.unshift(aiWorkingModel);
+    /* Thinking tokens made answers take 37s+. Disable thinking
+       (thinkingBudget:0); if the model behind the "latest" alias
+       rejects that, fall back to the minimal thinking level, then to
+       no thinking config — so a question always gets an answer. The
+       mode that works is cached, so later questions go straight to it. */
+    var modes=aiThinkingMode?[aiThinkingMode]:["budget0","minimal","none"];
+    function generationConfig(mode){
+      var cfg={temperature:0.7,maxOutputTokens:800};
+      if(mode==="budget0")cfg.thinkingConfig={thinkingBudget:0};
+      else if(mode==="minimal")cfg.thinkingConfig={
+        thinkingLevel:(b.aiMod.ThinkingLevel&&b.aiMod.ThinkingLevel.MINIMAL)||"minimal"};
+      return cfg;
     }
-    function tryModel(i){
-      if(i>=order.length)throw new Error("no-model");
+    function tryMode(i){
+      if(i>=modes.length)throw new Error("no-thinking-config");
       /* fresh model each ask so the system instruction carries live figures */
       var model=b.aiMod.getGenerativeModel(b.ai,{
-        model:order[i],
+        model:AI_MODEL,
         systemInstruction:aiSystemPrompt(),
-        generationConfig:{temperature:0.7,maxOutputTokens:900}
+        generationConfig:generationConfig(modes[i])
       });
       return model.startChat({history:history}).sendMessage(q).then(function(result){
-        aiWorkingModel=order[i]; /* remember the model that works */
+        aiThinkingMode=modes[i]; /* remember the config that works */
         return result;
       },function(err){
-        if(!isModelError(err))throw err;
-        if(aiWorkingModel===order[i])aiWorkingModel=null;
-        return tryModel(i+1); /* silently try the next model */
+        if(modes[i]==="none"||!isThinkingError(err))throw err;
+        console.warn("AI thinking config '"+modes[i]+"' rejected, retrying:",err);
+        aiThinkingMode=null;
+        return tryMode(i+1);
       });
     }
-    return tryModel(0);
+    return tryMode(0);
   }).then(function(result){
     var resp=result&&result.response;
     var text=resp?(typeof resp.text==="function"?resp.text():resp.text):"";
@@ -1980,7 +1990,8 @@ function aiSend(raw){
     if(aiHistory.length>24)aiHistory=aiHistory.slice(-24);
     aiSpeak(answer);
   }
-  aiAsk(q).then(done,function(){
+  aiAsk(q).then(done,function(err){
+    console.error("MEX Tanim AI error:",err);
     var fb=aiFallback(q,"error");
     done(fb);
   });
