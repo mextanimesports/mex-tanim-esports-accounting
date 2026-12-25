@@ -303,6 +303,11 @@ var RECAPTCHA_SITE_KEY="6LdtqlAuAAAAAHgBfdfH-x60kyAL9-wIkLi32qiP";
    flash-lite names return NOT_FOUND). "Latest" also keeps working as
    Google rolls the alias forward. */
 var AI_MODEL="gemini-flash-latest";
+/* Primary fast AI route: Cloudflare Worker proxy holding the Groq key
+   server-side (no AI key in this page). POST {messages:[{role,content}]}
+   returns a Groq chat.completion JSON. Raced against Firebase AI Logic
+   below — first success wins. */
+var AI_PROXY_URL="https://mex-tanim-ai.optionaltanim.workers.dev/";
 /* Thinking config that worked, cached for the session: "budget0" first,
    then "minimal", then "none" (see aiAsk). */
 var aiThinkingMode=null;
@@ -1927,7 +1932,7 @@ function aiAskFirebase(q,onPartial){
   function attempt(){
     var cancelled=false;
     var timeout=new Promise(function(resolve,reject){
-      setTimeout(function(){cancelled=true;reject(new Error("timeout"));},30000);});
+      setTimeout(function(){cancelled=true;reject(new Error("timeout"));},20000);});
     var call=aiLoadBackend().then(function(b){
       /* Thinking tokens made answers take 37s+. Disable thinking
          (thinkingBudget:0); if the model behind the "latest" alias
@@ -1986,60 +1991,50 @@ function aiAskFirebase(q,onPartial){
     });
     return Promise.race([call,timeout]);
   }
-  /* No retry here: aiAsk races this route against Pollinations, so a
-     slow/failed Gemini (free tier DEADLINE_EXCEEDED) just loses the race
-     instead of making the user wait through a second attempt. */
+  /* No retry here: a slow/failed Gemini (free tier DEADLINE_EXCEEDED)
+     surfaces the local fallback instead of making the user wait
+     through a second attempt. */
   return attempt();
 }
-/* Route B: Pollinations free OpenAI-compatible endpoint, no API key.
-   Response shape varies (OpenAI JSON, other JSON, or plain text), so
-   parse defensively and treat anything unusable as a failure. */
-function aiAskPollinations(q){
+/* Fast AI route: Cloudflare Worker proxy (Groq key held server-side —
+   no AI key ships in this page). POST {messages:[{role,content}]}
+   returns a Groq chat.completion JSON; answer text is
+   choices[0].message.content. 20s timeout. */
+function aiAskWorker(q){
   var messages=[{role:"system",content:aiSystemPrompt()}];
   aiHistory.slice(-12).forEach(function(m){
     messages.push({role:m.role==="model"?"assistant":"user",content:m.text});});
   messages.push({role:"user",content:q});
   var ctrl=(typeof AbortController!=="undefined")?new AbortController():null;
-  var timer=ctrl?setTimeout(function(){try{ctrl.abort();}catch(e){}},30000):null;
-  function done(){if(timer)clearTimeout(timer);}
-  return fetch("https://text.pollinations.ai/openai",{
+  var timer=null;
+  var timeout=new Promise(function(resolve,reject){
+    timer=setTimeout(function(){
+      if(ctrl)ctrl.abort();
+      reject(new Error("timeout"));
+    },20000);});
+  var call=fetch(AI_PROXY_URL,{
     method:"POST",
     headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({model:"openai",messages:messages,temperature:0.7}),
+    body:JSON.stringify({messages:messages}),
     signal:ctrl?ctrl.signal:undefined
   }).then(function(res){
-    return res.text().then(function(body){
-      done();
-      if(!res.ok)throw new Error("pollinations "+res.status);
-      var text="";
-      try{
-        var data=JSON.parse(body);
-        var choice=data&&data.choices&&data.choices[0];
-        var content=choice&&choice.message?choice.message.content
-          :(choice?choice.text:null);
-        if(Array.isArray(content))
-          text=content.map(function(p){return (p&&p.text)||"";}).join("");
-        else if(typeof content==="string")text=content;
-        if(!text&&data){
-          if(typeof data.response==="string")text=data.response;
-          else if(typeof data.text==="string")text=data.text;
-          else if(typeof data.content==="string")text=data.content;
-          else if(typeof data.message==="string")text=data.message;
-        }
-      }catch(e){
-        text=String(body||""); /* plain-text answer */
-        if(/^\s*</.test(text))text=""; /* HTML error page, not an answer */
-      }
-      text=String(text||"").trim();
-      if(!text)throw new Error("pollinations empty");
-      return text;
-    });
-  },function(err){done();throw err;});
+    if(!res.ok)throw new Error("proxy HTTP "+res.status);
+    return res.json();
+  }).then(function(data){
+    var choice=data&&data.choices&&data.choices[0];
+    var text=choice&&((choice.message&&choice.message.content)||choice.text);
+    text=String(text||"").trim();
+    if(!text)throw new Error("empty");
+    return text;
+  });
+  function clear(){clearTimeout(timer);}
+  call.then(clear,clear);
+  return Promise.race([call,timeout]);
 }
-/* Fastest answer wins: local accounting answers are instant; anything
-   else races Firebase AI Logic (streaming) against Pollinations, each
-   with a ~30s timeout. Only if both fail does the caller show the
-   local fallback/error message. */
+/* Local accounting answers are instant. Anything else races the fast
+   Worker proxy (primary) against Firebase AI Logic (streaming), each
+   with a 20s timeout — first success wins, so any kind of question
+   gets a fast, human-like answer. */
 function aiAsk(q,onPartial){
   var local=null;
   try{local=aiFallback(q,"local");}catch(e){local=null;}
@@ -2053,13 +2048,13 @@ function aiAsk(q,onPartial){
       errors.push(err);
       if(--pending===0&&!finished)reject(errors[0]||new Error("ai failed"));
     }
+    aiAskWorker(q).then(win,function(err){
+      console.warn("MEX Tanim AI: fast proxy route failed:",err);fail(err);
+    });
     aiAskFirebase(q,function(text){
       if(!finished&&onPartial)onPartial(text);
     }).then(win,function(err){
       console.warn("MEX Tanim AI: Firebase route failed:",err);fail(err);
-    });
-    aiAskPollinations(q).then(win,function(err){
-      console.warn("MEX Tanim AI: Pollinations route failed:",err);fail(err);
     });
   });
 }
