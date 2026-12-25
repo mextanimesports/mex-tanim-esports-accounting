@@ -114,6 +114,14 @@ h2.sec .sp{flex:1}
 .badge.hold{background:var(--warn-bg);color:var(--warn)}
 .badge.cancel{background:color-mix(in srgb,var(--loss) 12%,var(--surface));color:var(--loss)}
 .badge.blank{background:var(--warn-bg);color:var(--warn)}
+.badge.pending{background:var(--warn-bg);color:var(--warn)}
+.badge.approved{background:var(--surface2);color:var(--profit)}
+.badge.rejected{background:color-mix(in srgb,var(--loss) 12%,var(--surface));color:var(--loss)}
+pre.raw{white-space:pre-wrap;word-break:break-word;background:color-mix(in srgb,var(--surface2) 55%,var(--surface));
+  border:1px solid var(--border);border-radius:12px;padding:11px 13px;font:inherit;font-size:.9rem;margin:8px 0;max-height:300px;overflow:auto}
+textarea.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;min-height:220px}
+details.sub-more summary{cursor:pointer;font-weight:600;color:var(--accent);padding:4px 0}
+.sync-note{font-size:.82rem;color:var(--dim)}
 
 /* lists */
 .item{display:flex;gap:12px;align-items:flex-start;padding:13px 2px;border-bottom:1px dashed color-mix(in srgb,var(--border) 80%,transparent)}
@@ -143,7 +151,10 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent2)
   box-shadow:0 0 0 3px color-mix(in srgb,var(--accent2) 32%,transparent)}
 textarea{min-height:170px;resize:vertical;line-height:1.55}
 .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
-@media(max-width:560px){.fgrid{grid-template-columns:1fr 1fr}.brand p{display:none}}
+@media(max-width:560px){.fgrid{grid-template-columns:1fr 1fr}.brand p{display:none}
+  .top-in{gap:8px}.brand{order:1}#soundBtn{order:2;margin-left:auto}
+  .month-nav{order:3}.month-nav .mlabel{min-width:96px}#ownerBtn{order:4;margin-left:auto}
+  .tab-btn{padding:7px 12px;font-size:.93rem}}
 @media(max-width:400px){.fgrid{grid-template-columns:1fr}}
 .sheet-back{position:fixed;inset:0;background:rgb(6 40 28/.45);z-index:50;display:flex;align-items:flex-end;justify-content:center;
   animation:fade 200ms ease both}
@@ -166,7 +177,58 @@ textarea{min-height:170px;resize:vertical;line-height:1.55}
 .prev-grid input,.prev-grid select{min-height:38px;padding:7px 9px;border-radius:10px}
 .fab{position:fixed;right:16px;z-index:40;border:none;color:var(--on-accent);font-weight:700;border-radius:999px;padding:14px 20px;
   background:linear-gradient(120deg,var(--accent),var(--accent2));box-shadow:0 18px 34px -12px color-mix(in srgb,var(--accent) 80%,transparent);
+  bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+
+/* AI agent popup */
+.ai-fab{position:fixed;right:16px;z-index:60;width:60px;height:60px;border-radius:50%;border:none;
+  color:var(--on-accent);font-size:1.55rem;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  box-shadow:0 18px 36px -12px color-mix(in srgb,var(--accent) 85%,transparent);
   bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.ai-fab .ai-dot{position:absolute;top:3px;right:3px;width:13px;height:13px;border-radius:50%;
+  background:var(--accent2);border:2.5px solid var(--surface)}
+.ai-panel{position:fixed;right:16px;z-index:61;width:min(384px,calc(100vw - 24px));
+  height:min(580px,calc(100dvh - 110px));display:none;flex-direction:column;overflow:hidden;
+  background:var(--surface);border:1px solid color-mix(in srgb,var(--accent) 32%,var(--border));
+  border-radius:24px;box-shadow:0 30px 60px -22px rgb(6 40 28/.45);
+  bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.ai-panel.open{display:flex;animation:ai-in 300ms var(--ease-spring) both;transform-origin:bottom right}
+@keyframes ai-in{from{opacity:0;transform:translateY(24px) scale(.94)}to{opacity:1;transform:none}}
+.ai-head{display:flex;align-items:center;gap:10px;padding:13px 14px;color:var(--on-accent);
+  background:linear-gradient(120deg,var(--accent),var(--accent2))}
+.ai-head .ai-ava{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;
+  font-size:1.25rem;background:rgb(255 255 255/.22)}
+.ai-head h3{margin:0;font-size:1rem;line-height:1.2}
+.ai-head p{margin:0;font-size:.76rem;opacity:.88}
+.ai-head .sp{flex:1}
+.ai-hbtn{width:36px;height:36px;min-height:36px;border-radius:11px;border:none;flex:none;
+  background:rgb(255 255 255/.2);color:var(--on-accent);font-size:1rem;display:grid;place-items:center}
+.ai-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:9px;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--surface2) 55%,var(--surface)),var(--surface))}
+.ai-msg{max-width:86%;padding:10px 13px;border-radius:17px;line-height:1.55;font-size:.94rem;
+  white-space:pre-wrap;word-break:break-word;animation:ai-msg-in 260ms var(--ease) both}
+@keyframes ai-msg-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.ai-msg.bot{align-self:flex-start;background:var(--surface);border:1px solid var(--border);border-bottom-left-radius:6px}
+.ai-msg.me{align-self:flex-end;color:var(--on-accent);border-bottom-right-radius:6px;
+  background:linear-gradient(120deg,var(--accent),var(--accent2))}
+.ai-msg.typing{color:var(--dim)}
+.ai-msg.typing i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent2);
+  margin-right:4px;animation:ai-blink 1s ease-in-out infinite}
+.ai-msg.typing i:nth-child(2){animation-delay:.18s}.ai-msg.typing i:nth-child(3){animation-delay:.36s}
+@keyframes ai-blink{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+.ai-chips{display:flex;gap:7px;flex-wrap:wrap;padding:9px 12px 2px}
+.ai-chips .chip{min-height:34px;padding:5px 12px;font-size:.85rem}
+.ai-bar{display:flex;gap:8px;align-items:center;padding:11px 12px;
+  padding-bottom:max(11px,env(safe-area-inset-bottom,0px));
+  border-top:1px solid color-mix(in srgb,var(--border) 75%,transparent);background:var(--surface)}
+.ai-bar input{flex:1;min-width:0;border-radius:999px;padding:10px 15px}
+.ai-round{width:44px;height:44px;min-height:44px;border-radius:50%;border:1px solid var(--border);
+  background:var(--surface);font-size:1.1rem;flex:none;display:grid;place-items:center}
+.ai-round.send{border:none;color:var(--on-accent);background:linear-gradient(120deg,var(--accent),var(--accent2))}
+.ai-round.listening{border-color:transparent;color:#fff;background:var(--loss);animation:ai-pulse 1.1s ease-in-out infinite}
+@keyframes ai-pulse{0%,100%{box-shadow:0 0 0 0 rgb(217 45 32/.45)}50%{box-shadow:0 0 0 11px rgb(217 45 32/0)}}
+.ai-lang{font-size:.78rem;font-weight:700;width:auto;padding:0 12px;border-radius:999px}
+@media(max-width:480px){.ai-panel{right:12px;left:12px;width:auto;height:min(600px,calc(100dvh - 104px))}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
   html{scroll-behavior:auto}.reveal{opacity:1;transform:none;filter:none}
@@ -182,14 +244,58 @@ textarea{min-height:170px;resize:vertical;line-height:1.55}
     <span class="mlabel" id="mLabel"></span>
     <button id="mNext" aria-label="পরের মাস">›</button>
   </div>
+  <button class="btn sm" id="ownerBtn">🔐 Owner login</button>
   <button class="icon-btn" id="soundBtn" aria-label="সাউন্ড অন/অফ"></button>
 </div></header>
 <nav class="tabs"><div class="tabs-in" id="tabBar" role="tablist"></div></nav>
 <main class="wrap" id="app"></main>
 <div id="sheetRoot"></div>
 <div id="toastRoot"></div>
+<div id="aiRoot"></div>
+<!-- Modular Firebase SDK for the AI agent (Firebase AI Logic). The compat
+     SDKs below still power Auth + Firestore; the AI module is loaded lazily
+     with dynamic import() so the rest of the page never depends on it. -->
+<script type="importmap">
+{"imports":{
+  "firebase/app":"https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js",
+  "firebase/ai":"https://www.gstatic.com/firebasejs/12.6.0/firebase-ai.js",
+  "firebase/app-check":"https://www.gstatic.com/firebasejs/12.6.0/firebase-app-check.js"
+}}
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 "use strict";
+
+/* ===== Firebase + AI config =====
+   Firestore rules: anyone may CREATE a submissions doc
+   {adminName, rawText, entries, createdAt (Timestamp), status:'pending'};
+   only the owner below may read/update/delete submissions and ownerData. */
+var FIREBASE_CONFIG={
+  apiKey:"AIzaSyD7hlAWLPusdFDGYMSCQhfqaW0_zALcmR0",
+  authDomain:"mex-tanim-esports-accounting.firebaseapp.com",
+  projectId:"mex-tanim-esports-accounting",
+  storageBucket:"mex-tanim-esports-accounting.firebasestorage.app",
+  messagingSenderId:"405996261524",
+  appId:"1:405996261524:web:aaf89929f83143377d6481"
+};
+var OWNER_EMAIL="optionaltanim@gmail.com";
+/* Admin PIN check: only the SHA-256 hash of the PIN is kept here, never the
+   plain PIN. To change the PIN, compute the SHA-256 hex of the new PIN
+   (e.g. printf %s NEW_PIN | sha256sum) and replace this hash. */
+var ADMIN_PIN_HASH="e25f201f9014599e00073db598a2603a9c05766965336d9b9c68c3d4081ee9a3";
+/* AI agent: Firebase AI Logic (Gemini Developer API backend, free Spark
+   plan). No AI API key lives in this file — AI Logic is enabled on the
+   Firebase project and App Check protects it from abuse.
+   App Check is registered for this web app with Fraud Defense
+   (reCAPTCHA Enterprise), domain mextanimesports.github.io, enforcement
+   Basic–Enforced for Firebase AI Logic. The site key below is public,
+   safe to ship. If App Check or the AI call fails (e.g. on an
+   unregistered preview domain), the popup falls back to its built-in
+   accounting answers so the page never breaks. */
+var RECAPTCHA_SITE_KEY="6LdtqlAuAAAAAHgBfdfH-x60kyAL9-wIkLi32qiP";
+var AI_MODEL="gemini-2.5-flash";
 
 /*PARSER START — pure logic, no DOM (also used by tests) */
 var BN_DIGITS={"০":"0","১":"1","২":"2","৩":"3","৪":"4","৫":"5","৬":"6","৭":"7","৮":"8","৯":"9"};
@@ -553,7 +659,8 @@ function loadState(){
   }catch(e){return defaultState();}
 }
 var state=loadState();
-function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(state));}catch(e){toast("সেভ করা যায়নি — browser storage ভরে গেছে। Backup নিন।");}}
+function saveLocal(){try{localStorage.setItem(LS_KEY,JSON.stringify(state));}catch(e){toast("সেভ করা যায়নি — browser storage ভরে গেছে। Backup নিন।");}}
+function save(){saveLocal();queueOwnerSync();}
 
 /* ---------- helpers ---------- */
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
@@ -570,8 +677,10 @@ function dateLabel(ds){var d=new Date(ds+"T00:00:00");if(isNaN(d))return ds;
 var $=function(sel,root){return (root||document).querySelector(sel);};
 var $$=function(sel,root){return Array.prototype.slice.call((root||document).querySelectorAll(sel));};
 
-var view={tab:"daily",month:monthOf(todayStr()),date:todayStr(),typeFilter:"all",slideDir:1,preview:null};
-var TABS=[["daily","📅 হিসাব"],["paste","📋 পেস্ট"],["monthly","📊 মাসিক"],["salary","👥 বেতন"],["payments","💸 পেমেন্ট"],["settings","⚙️ সেটিংস"]];
+var view={tab:"daily",month:monthOf(todayStr()),date:todayStr(),typeFilter:"all",slideDir:1,preview:null,
+  adminName:"",adminPin:"",submitMsg:"",ownerUser:null,submissions:null,ownerError:"",syncNote:""};
+var TABS=[["daily","📅 হিসাব"],["paste","📋 পেস্ট"],["monthly","📊 মাসিক"],["salary","👥 বেতন"],["payments","💸 পেমেন্ট"],["owner","🔐 Owner"],["settings","⚙️ সেটিংস"]];
+function isOwner(){return !!(view.ownerUser&&view.ownerUser.email===OWNER_EMAIL);}
 
 /* ---------- sound: click on click, slide on tab/swipe only ---------- */
 var audioCtx=null;
@@ -708,8 +817,13 @@ function viewPaste(){
   var p=view.preview,h="";
   h+='<section class="card reveal"><div class="row"><strong>অ্যাডমিন রিপোর্ট পেস্ট করুন — হিসাব নিজে বের হবে।</strong><span class="sp"></span>'
     +'<button class="btn sm" id="copyTpl">📄 ফরম্যাট কপি</button></div>'
-    +'<textarea id="pasteBox" style="margin-top:12px" placeholder="এখানে রিপোর্ট পেস্ট করুন…" aria-label="রিপোর্ট পেস্ট">'+esc(view.pasteText||"")+"</textarea>"
-    +'<button class="btn primary" id="parseBtn" style="width:100%;margin-top:12px">হিসাব বের করুন</button></section>';
+    +'<div class="fgrid" style="margin-top:12px">'
+    +'<label class="f"><span>অ্যাডমিনের নাম</span><input id="adminName" type="text" maxlength="60" autocomplete="name" placeholder="আপনার নাম" value="'+esc(view.adminName||"")+'"></label>'
+    +'<label class="f"><span>PIN</span><input id="adminPin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN দিন" value="'+esc(view.adminPin||"")+'"></label>'
+    +"</div>"
+    +'<textarea id="pasteBox" placeholder="এখানে রিপোর্ট পেস্ট করুন…" aria-label="রিপোর্ট পেস্ট">'+esc(view.pasteText||"")+"</textarea>"
+    +'<button class="btn primary" id="parseBtn" style="width:100%;margin-top:12px">হিসাব বের করুন</button>'
+    +'<p class="dim small" style="margin:10px 0 0">Preview দেখে <strong>Submit</strong> চাপলেই রিপোর্ট owner-এর কাছে যাবে। নিজের browser-এও সেভ রাখতে পারবেন।</p></section>';
   if(p)h+=previewHtml(p);
   return h;
 }
@@ -762,8 +876,10 @@ function previewHtml(p){
       +'<button class="btn sm danger" data-pv-del-c="'+i+'" aria-label="বাদ দিন">✕</button></div>'
       +'<div class="prev-grid"><label>পরিমাণ ৳<input type="number" inputmode="numeric" data-pvc="'+i+':amount" value="'+num(c.amount)+'"></label></div></div>';
   });
+  if(view.submitMsg)h+='<div class="ok-box" role="status">'+esc(view.submitMsg)+"</div>";
+  h+='<button class="btn primary" id="pvSubmit" style="width:100%;margin-top:6px">📤 Owner-এর কাছে Submit করুন</button>';
   if(p.tournaments.length||p.groupPayments.length||p.receivables.length||p.otherCosts.length)
-    h+='<button class="btn primary" id="pvSave" style="width:100%;margin-top:6px">✅ সব সেভ করুন</button>';
+    h+='<button class="btn" id="pvSave" style="width:100%;margin-top:8px">✅ নিজের browser-এ সেভ করুন</button>';
   return h+"</section>";
 }
 function pvField(i,field,label,val,type,ph){
@@ -882,15 +998,340 @@ function viewSettings(){
     +'<div class="row" style="margin-top:12px"><input id="newPresetName" placeholder="নতুন category নাম" style="flex:1;min-width:160px">'
     +'<button class="btn primary" id="addPreset">+ যোগ</button></div></div>'
     +'<h2 class="sec">💾 Backup</h2><div class="card reveal">'
-    +'<p class="dim small" style="margin-top:0">সব হিসাব এই browser-এই থাকে। মাঝে মাঝে backup ডাউনলোড করে রাখুন — ফোন/Chrome বদলালে import করে ফিরে পাবেন।</p>'
+    +'<p class="dim small" style="margin-top:0">হিসাব এই browser-এ থাকে; Owner login করলে cloud-এও sync হয়। তবু মাঝে মাঝে backup ডাউনলোড করে রাখুন।</p>'
     +'<div class="row"><button class="btn primary" id="backupBtn">⬇️ Backup (JSON)</button>'
     +'<label class="btn" style="cursor:pointer">⬆️ Import<input type="file" id="importFile" accept=".json,application/json" hidden></label>'
     +'<button class="btn" id="csvBtn2">⬇️ CSV ('+monthLabel(view.month)+")</button></div></div>"
     +'<h2 class="sec">🌐 GitHub / Netlify</h2><div class="card reveal">'
-    +'<p class="dim small" style="margin-top:0">এই ওয়েবসাইটের একটাই ফাইল — <strong>index.html</strong> ডাউনলোড করে GitHub Pages বা Netlify-তে আপলোড করলেই public link তৈরি। হিসাবের data ফাইলে থাকে না, প্রত্যেকের নিজের browser-এ থাকে।</p>'
+    +'<p class="dim small" style="margin-top:0">এই ওয়েবসাইটের একটাই ফাইল — <strong>index.html</strong> GitHub Pages-এ আপলোড করলেই public link তৈরি। Admin submit Firebase-এ যায়, owner 🔐 Owner panel থেকে দেখেন।</p>'
     +'<button class="btn primary" id="dlHtml">⬇️ index.html ডাউনলোড</button></div>'
     +'<h2 class="sec">⚠️ সব data মুছুন</h2><div class="card reveal">'
     +'<button class="btn danger" id="wipeBtn">সব হিসাব মুছে ফেলুন</button></div>';
+}
+
+/* ---------- Firebase: admin submit + owner panel ---------- */
+var fbAuth=null,fbDb=null,fbInited=false,unsubSubs=null,ownerDataLoadedFor=null,syncTimer=null,suppressSync=false;
+function fbInit(){
+  if(fbInited)return !!(fbAuth&&fbDb);
+  fbInited=true;
+  try{
+    if(typeof firebase==="undefined")return false;
+    if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);
+    fbAuth=firebase.auth();fbDb=firebase.firestore();
+    fbAuth.onAuthStateChanged(function(user){
+      if(user&&user.email!==OWNER_EMAIL){
+        view.ownerUser=null;
+        toast("দুঃখিত, এই panel শুধু owner-এর জন্য 🙏");
+        fbAuth.signOut().catch(function(){});
+        refreshOwnerChrome();if(view.tab==="owner")render();
+        return;
+      }
+      view.ownerUser=user||null;
+      if(user){
+        startSubmissionsListener();
+        if(ownerDataLoadedFor!==user.uid){ownerDataLoadedFor=user.uid;loadOwnerData();}
+      }else{
+        stopSubmissionsListener();view.submissions=null;ownerDataLoadedFor=null;view.syncNote="";
+      }
+      refreshOwnerChrome();if(view.tab==="owner")render();
+    });
+    return true;
+  }catch(e){fbAuth=null;fbDb=null;return false;}
+}
+function refreshOwnerChrome(){
+  var b=$("#ownerBtn");if(b)b.textContent=isOwner()?"🔐 Owner ✓":"🔐 Owner login";
+}
+function fbFailMsg(){return "ইন্টারনেটে যোগাযোগ হচ্ছে না 🙏 নেট চেক করে আবার চেষ্টা করুন।";}
+function sha256Hex(text){
+  if(!(window.crypto&&crypto.subtle&&crypto.subtle.digest))return Promise.reject(new Error("no-crypto"));
+  return crypto.subtle.digest("SHA-256",new TextEncoder().encode(text)).then(function(buf){
+    return Array.prototype.map.call(new Uint8Array(buf),function(b){
+      return ("0"+b.toString(16)).slice(-2);}).join("");
+  });
+}
+function cloneClean(o){return JSON.parse(JSON.stringify(o));}
+function entriesFromPreview(p){
+  var out=[];
+  p.tournaments.forEach(function(t){var e=cloneClean(t);delete e.id;e.kind="tournament";out.push(e);});
+  p.groupPayments.forEach(function(g){var e=cloneClean(g);delete e.id;e.kind="groupPayment";out.push(e);});
+  p.receivables.forEach(function(r){var e=cloneClean(r);delete e.id;e.kind="receivable";out.push(e);});
+  p.otherCosts.forEach(function(c){var e=cloneClean(c);delete e.id;e.kind="otherCost";out.push(e);});
+  return out;
+}
+function submitSubmission(){
+  var p=view.preview;
+  var nameEl=$("#adminName"),pinEl=$("#adminPin"),box=$("#pasteBox"),btn=$("#pvSubmit");
+  var name=nameEl?nameEl.value.trim():"";
+  var pin=pinEl?pinEl.value.trim():"";
+  var raw=box?box.value:(view.pasteText||"");
+  view.adminName=name;view.adminPin=pin;
+  if(!name){toast("আপনার নাম বসান।");if(nameEl)nameEl.focus();return;}
+  if(name.length>60){toast("নামটা একটু ছোট করে বসান (সর্বোচ্চ ৬০ অক্ষর)।");return;}
+  if(!pin){toast("PIN বসান।");if(pinEl)pinEl.focus();return;}
+  if(!p){toast("আগে “হিসাব বের করুন” চেপে preview দেখুন।");return;}
+  if(raw.trim()!==(view.parsedText||"").trim()){
+    toast("রিপোর্ট বদলেছেন — আবার “হিসাব বের করুন” চাপুন।");return;}
+  if(!raw.trim()){toast("রিপোর্ট পেস্ট করুন।");return;}
+  if(raw.length>20000){toast("রিপোর্টটা অনেক বড় — ছোট করে পাঠান।");return;}
+  if(btn){btn.disabled=true;btn.textContent="পাঠানো হচ্ছে…";}
+  function reenable(){if(btn){btn.disabled=false;btn.textContent="📤 Owner-এর কাছে Submit করুন";}}
+  sha256Hex(pin).then(function(hash){
+    if(hash!==ADMIN_PIN_HASH){reenable();toast("PIN ঠিক নয় ❌ owner-এর দেওয়া PIN বসান।");return null;}
+    if(!fbInit()||!fbDb){reenable();toast(fbFailMsg());return null;}
+    return fbDb.collection("submissions").add({
+      adminName:name,rawText:raw,entries:entriesFromPreview(p),
+      createdAt:firebase.firestore.FieldValue.serverTimestamp(),status:"pending"
+    });
+  }).then(function(ref){
+    if(!ref)return;
+    view.adminPin="";
+    view.submitMsg="✅ Submit হয়েছে, "+name+"! Owner দেখে approve করবেন।";
+    toast("Submit হয়েছে ✅");
+    render();
+    setTimeout(function(){var el=$("#pvSubmit");if(el)el.scrollIntoView({behavior:"smooth",block:"center"});},80);
+  }).catch(function(){
+    reenable();toast("Submit করা যায়নি 🙏 নেট চেক করে আবার চেষ্টা করুন।");
+  });
+}
+function ownerLogin(){
+  if(!fbInit()||!fbAuth){toast(fbFailMsg());return;}
+  var provider=new firebase.auth.GoogleAuthProvider();
+  fbAuth.signInWithPopup(provider).then(function(res){
+    if(res.user&&res.user.email===OWNER_EMAIL){toast("Owner login হয়েছে ✅");switchTab("owner");}
+  }).catch(function(e){
+    var code=e&&e.code||"";
+    if(code==="auth/popup-blocked"){
+      fbAuth.signInWithRedirect(provider).catch(function(){toast(fbFailMsg());});
+    }else if(code==="auth/popup-closed-by-user"||code==="auth/cancelled-popup-request"){
+      toast("Login বাতিল হয়েছে।");
+    }else toast("Login করা যায়নি 🙏 আবার চেষ্টা করুন।");
+  });
+}
+function ownerLogout(){
+  if(fbAuth)fbAuth.signOut().catch(function(){});
+  toast("Owner logout হয়েছে।");
+}
+function startSubmissionsListener(){
+  if(!fbDb||!isOwner()||unsubSubs)return;
+  view.ownerError="";
+  unsubSubs=fbDb.collection("submissions").orderBy("createdAt","desc").onSnapshot(function(snap){
+    view.submissions=snap.docs.map(function(d){
+      var data=d.data()||{};data.id=d.id;return data;});
+    view.ownerError="";
+    if(view.tab==="owner")render();
+  },function(){
+    view.ownerError=fbFailMsg();
+    if(view.tab==="owner")render();
+  });
+}
+function stopSubmissionsListener(){
+  if(unsubSubs){unsubSubs();unsubSubs=null;}
+}
+function queueOwnerSync(){
+  if(suppressSync||!isOwner()||!fbDb)return;
+  if(syncTimer)clearTimeout(syncTimer);
+  syncTimer=setTimeout(syncOwnerDataNow,900);
+}
+function syncOwnerDataNow(){
+  if(!isOwner()||!fbDb)return Promise.resolve(false);
+  view.syncNote="Cloud-এ sync হচ্ছে…";updateSyncNote();
+  return fbDb.collection("ownerData").doc("main").set({
+    json:JSON.stringify(state),version:1,
+    updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+  }).then(function(){
+    view.syncNote="☁️ Cloud-এ sync হয়েছে";updateSyncNote();return true;
+  }).catch(function(){
+    view.syncNote="⚠️ Cloud sync হয়নি — নেট চেক করুন";updateSyncNote();return false;
+  });
+}
+function updateSyncNote(){
+  var el=$("#syncNote");if(el)el.textContent=view.syncNote||"";
+}
+function loadOwnerData(){
+  if(!isOwner()||!fbDb)return;
+  view.syncNote="Cloud থেকে হিসাব আনা হচ্ছে…";updateSyncNote();
+  fbDb.collection("ownerData").doc("main").get().then(function(doc){
+    if(doc.exists&&doc.data()&&doc.data().json){
+      var s=JSON.parse(doc.data().json);
+      if(!s||!Array.isArray(s.tournaments))throw new Error("bad");
+      var d=defaultState();
+      Object.keys(d).forEach(function(k){if(s[k]===undefined)s[k]=d[k];});
+      suppressSync=true;state=s;saveLocal();suppressSync=false;
+      view.syncNote="☁️ Cloud থেকে হিসাব এসেছে";
+      render();toast("Cloud থেকে আপনার হিসাব এসেছে ☁️");
+    }else{
+      syncOwnerDataNow();
+    }
+  }).catch(function(){
+    view.syncNote="⚠️ Cloud থেকে হিসাব আনা যায়নি";updateSyncNote();
+    toast("Cloud থেকে হিসাব আনা যায়নি 🙏 এই browser-এর হিসাবই আছে।");
+  });
+}
+function fmtTimestamp(ts){
+  if(!ts||!ts.toDate)return "এখনই";
+  var d=ts.toDate();
+  return dateLabel(d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"))
+    +" · "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+}
+function subStatusBadge(st){
+  var label={pending:"⏳ Pending",approved:"✅ Approved",rejected:"❌ Rejected"}[st]||st||"pending";
+  return '<span class="badge '+esc(st||"pending")+'">'+esc(label)+"</span>";
+}
+function entrySummary(e){
+  if(!e||typeof e!=="object")return "• —";
+  var kind=e.kind||"tournament";
+  if(kind==="tournament")
+    return "🎮 "+[e.category,e.title].filter(Boolean).join(" · ")
+      +" — স্লট "+num(e.bookedSlots)+", লাভ/লস "+fmt(profitOf(e));
+  if(kind==="groupPayment")
+    return "💸 "+[e.section,e.title].filter(Boolean).join(" · ")+" — payable "+fmt(e.payable);
+  if(kind==="receivable")return "🧾 "+(e.label||"PAIBA")+" — "+fmt(e.amount);
+  if(kind==="otherCost")return "🧮 "+(e.label||"খরচ")+" — −"+fmt(e.amount);
+  return "• "+String(kind);
+}
+function viewOwner(){
+  if(!isOwner()){
+    return '<section class="card hero reveal" style="text-align:center;padding:34px 18px">'
+      +'<div style="font-size:2.6rem">🔐</div>'
+      +"<h2 style='margin:8px 0 6px'>Owner panel</h2>"
+      +'<p class="dim" style="margin:0 0 18px">Admin-দের submit করা হিসাব দেখতে owner Google account দিয়ে login করুন।</p>'
+      +'<button class="btn primary" id="ownerLoginBtn" style="min-width:220px">🔐 Owner login (Google)</button>'
+      +'<p class="dim small" style="margin:16px 0 0">Admin হলে 📋 পেস্ট ট্যাবে নাম + PIN দিয়ে রিপোর্ট submit করুন।</p></section>';
+  }
+  var subs=view.submissions;
+  var pending=subs?subs.filter(function(x){return x.status==="pending";}).length:0;
+  var h='<div class="row" style="margin-bottom:12px"><strong>🔐 Owner panel</strong>'
+    +'<span class="dim small">'+esc(view.ownerUser.email)+'</span><span class="sp"></span>'
+    +'<span class="sync-note" id="syncNote">'+esc(view.syncNote||"")+'</span>'
+    +'<button class="btn sm" id="ownerLogoutBtn">Logout</button></div>'
+    +'<div class="grid stats" style="margin-bottom:14px">'
+    +statCard("⏳ Pending submission",subs?String(pending):"…")
+    +statCard("মোট submission",subs?String(subs.length):"…")
+    +"</div>";
+  if(view.ownerError)h+='<div class="warn-box">'+esc(view.ownerError)+"</div>";
+  if(subs===null)return h+'<div class="card reveal">'+emptyState("⏳","Submission আনা হচ্ছে…")+"</div>";
+  if(!subs.length)return h+'<div class="card reveal">'+emptyState("📭","এখনো কোনো submission আসেনি। Admin-রা 📋 পেস্ট ট্যাব থেকে নাম + PIN দিয়ে submit করলেই এখানে দেখবেন।")+"</div>";
+  h+=subs.map(function(sub){
+    var entries=Array.isArray(sub.entries)?sub.entries:[];
+    return '<section class="card reveal" style="margin-bottom:12px">'
+      +'<div class="row"><strong>👤 '+esc(sub.adminName||"—")+"</strong>"+subStatusBadge(sub.status)
+      +'<span class="sp"></span><span class="dim small">'+esc(fmtTimestamp(sub.createdAt))+"</span></div>"
+      +(entries.length?'<div class="meta dim" style="margin-top:8px;line-height:1.7">'
+        +entries.map(function(e){return esc(entrySummary(e));}).join("<br>")+"</div>"
+        :'<div class="dim small" style="margin-top:8px">কোনো entry নেই।</div>')
+      +'<details class="sub-more"><summary>রিপোর্ট ও entries দেখুন</summary>'
+      +'<pre class="raw">'+esc(sub.rawText||"")+"</pre>"
+      +'<pre class="raw">'+esc(JSON.stringify(entries,null,2))+"</pre></details>"
+      +'<div class="row" style="margin-top:10px">'
+      +'<button class="btn primary sm" data-import-sub="'+esc(sub.id)+'">✅ Import / approve</button>'
+      +'<button class="btn sm" data-edit-sub="'+esc(sub.id)+'">✏️ Edit</button>'
+      +'<button class="btn sm danger" data-del-sub="'+esc(sub.id)+'">🗑 Delete</button>'
+      +"</div></section>";
+  }).join("");
+  return h;
+}
+function sanitizeImported(entries){
+  var added={tournaments:0,groupPayments:0,receivables:0,otherCosts:0},firstDate="";
+  function okDate(d){return /^\d{4}-\d{2}-\d{2}$/.test(String(d||""))?String(d):todayStr();}
+  (entries||[]).forEach(function(e){
+    if(!e||typeof e!=="object")return;
+    var kind=e.kind||"tournament";
+    if(kind==="tournament"){
+      var t={id:uid(),date:okDate(e.date),
+        type:TYPES[e.type]?e.type:typeForCategory(e.category||"",""),
+        category:String(e.category||""),title:String(e.title||""),
+        entryFee:isBlank(e.entryFee)?"":num(e.entryFee),
+        bookedSlots:num(e.bookedSlots),emptySlots:num(e.emptySlots),
+        prizePool:isBlank(e.prizePool)?"":num(e.prizePool),prizePaid:num(e.prizePaid),
+        droneCost:num(e.droneCost),extraCost:num(e.extraCost),sponsorIncome:num(e.sponsorIncome),
+        casterCost:num(e.casterCost),graphicsCost:num(e.graphicsCost),
+        status:["done","hold","cancel"].indexOf(e.status)>-1?e.status:"done",
+        note:String(e.note||""),
+        breakdown:(e.breakdown&&typeof e.breakdown==="object"&&!Array.isArray(e.breakdown))?e.breakdown:{}};
+      state.tournaments.push(t);added.tournaments++;
+      if(!firstDate)firstDate=t.date;
+    }else if(kind==="groupPayment"){
+      state.groupPayments.push({id:uid(),date:okDate(e.date),section:String(e.section||""),
+        title:String(e.title||""),payable:num(e.payable),paid:num(e.paid),note:String(e.note||"")});
+      added.groupPayments++;
+    }else if(kind==="receivable"){
+      state.receivables.push({id:uid(),date:okDate(e.date),label:String(e.label||"PAIBA"),
+        amount:num(e.amount),received:num(e.received),note:String(e.note||"")});
+      added.receivables++;
+    }else if(kind==="otherCost"){
+      state.otherCosts.push({id:uid(),date:okDate(e.date),label:String(e.label||"খরচ"),
+        amount:num(e.amount)});
+      added.otherCosts++;
+    }
+  });
+  return {added:added,firstDate:firstDate};
+}
+function importSubmission(sub,entriesOverride){
+  if(!isOwner()){toast("শুধু owner import করতে পারবেন 🙏");return;}
+  var entries=entriesOverride||(Array.isArray(sub.entries)?sub.entries:[]);
+  if(!entries.length){toast("এই submission-এ কোনো entry নেই।");return;}
+  if(sub.status==="approved"&&!entriesOverride){
+    openSheet("<h3>⚠️ আগেই approved</h3><p class='dim'>এই submission আগেই import/approve করা হয়েছে। আবার import করলে হিসাব double হয়ে যাবে। তবু import করবেন?</p>"
+      +'<div class="row"><button class="btn danger" id="impYes" style="flex:1">হ্যাঁ, আবার import</button>'
+      +'<button class="btn" id="sheetCancel">বাতিল</button></div>');
+    $("#sheetCancel").addEventListener("click",closeSheet);
+    $("#impYes").addEventListener("click",function(){closeSheet();doImport(sub,entries);});
+    return;
+  }
+  doImport(sub,entries);
+}
+function doImport(sub,entries){
+  var res=sanitizeImported(entries);
+  var total=res.added.tournaments+res.added.groupPayments+res.added.receivables+res.added.otherCosts;
+  if(!total){toast("Import করার মতো entry পাওয়া যায়নি।");return;}
+  if(res.firstDate){view.date=res.firstDate;view.month=monthOf(res.firstDate);}
+  save();
+  toast("Import হয়েছে ✅ হিসাব daily/monthly-তে যোগ হয়েছে।");
+  if(fbDb&&isOwner()){
+    fbDb.collection("submissions").doc(sub.id).update({status:"approved"})
+      .catch(function(){toast("Import হয়েছে, কিন্তু status update হয়নি — নেট চেক করুন।");});
+  }
+  render();
+}
+function submissionEditForm(sub){
+  if(!isOwner())return;
+  openSheet("<h3>✏️ Submission edit — "+esc(sub.adminName||"")+"</h3>"
+    +'<div class="fgrid">'
+    +field("অ্যাডমিনের নাম",inp("sub_name",sub.adminName||"","text"))
+    +field("Status",sel("sub_status",[["pending","⏳ Pending"],["approved","✅ Approved"],["rejected","❌ Rejected"]],sub.status||"pending"))
+    +"</div>"
+    +field("রিপোর্ট (raw text)",'<textarea id="sub_raw">'+esc(sub.rawText||"")+"</textarea>")
+    +field("Entries (JSON)",'<textarea id="sub_entries" class="code" spellcheck="false">'
+      +esc(JSON.stringify(Array.isArray(sub.entries)?sub.entries:[],null,2))+"</textarea>")
+    +'<div class="row" style="margin-top:8px;flex-wrap:wrap">'
+    +'<button class="btn primary" id="subSave" style="flex:1">বদল সেভ করুন</button>'
+    +'<button class="btn" id="subImport">✅ Import / approve</button>'
+    +'<button class="btn" id="sheetCancel">বাতিল</button></div>');
+  function readEntries(){
+    try{
+      var arr=JSON.parse($("#sub_entries").value);
+      if(!Array.isArray(arr))throw new Error("not-array");
+      return arr;
+    }catch(e){toast("Entries JSON ঠিক নেই — bracket/comma মিলিয়ে নিন।");return null;}
+  }
+  $("#sheetCancel").addEventListener("click",closeSheet);
+  $("#subSave").addEventListener("click",function(){
+    var entries=readEntries();if(!entries)return;
+    var name=val("sub_name");
+    if(!name||name.length>60){toast("নাম বসান (সর্বোচ্চ ৬০ অক্ষর)।");return;}
+    var raw=$("#sub_raw").value;
+    if(raw.length>20000){toast("রিপোর্টটা অনেক বড় — ছোট করুন।");return;}
+    if(!fbDb){toast(fbFailMsg());return;}
+    var btn=$("#subSave");btn.disabled=true;btn.textContent="সেভ হচ্ছে…";
+    fbDb.collection("submissions").doc(sub.id).update({
+      adminName:name,rawText:raw,entries:entries,status:val("sub_status")
+    }).then(function(){closeSheet();toast("Submission আপডেট হয়েছে ✅");})
+      .catch(function(){btn.disabled=false;btn.textContent="বদল সেভ করুন";toast(fbFailMsg());});
+  });
+  $("#subImport").addEventListener("click",function(){
+    var entries=readEntries();if(!entries)return;
+    closeSheet();doImport(sub,entries);
+  });
 }
 
 /* ---------- sheets / forms ---------- */
@@ -1075,8 +1516,9 @@ function render(){
   $("#soundBtn").textContent=state.sound?"🔊":"🔇";
   $("#tabBar").innerHTML=TABS.map(function(t){
     return '<button class="tab-btn'+(view.tab===t[0]?" active":"")+'" role="tab" data-tab="'+t[0]+'">'+t[1]+"</button>";}).join("");
+  refreshOwnerChrome();
   var html={daily:viewDaily,paste:viewPaste,monthly:viewMonthly,salary:viewSalary,
-    payments:viewPayments,settings:viewSettings}[view.tab]();
+    payments:viewPayments,owner:viewOwner,settings:viewSettings}[view.tab]();
   $("#app").innerHTML='<div class="panel'+(view.slideDir<0?" from-left":"")+'">'+html+"</div>";
   bindView();
   revealInit();
@@ -1125,9 +1567,17 @@ function bindView(){
       ta.remove();
     }
   });
+  var nameInput=$("#adminName");
+  if(nameInput)nameInput.addEventListener("input",function(){view.adminName=nameInput.value;});
+  var pinInput=$("#adminPin");
+  if(pinInput)pinInput.addEventListener("input",function(){view.adminPin=pinInput.value;});
+  var pasteBoxEl=$("#pasteBox");
+  if(pasteBoxEl)pasteBoxEl.addEventListener("input",function(){view.pasteText=pasteBoxEl.value;});
   var parseBtn=$("#parseBtn");
   if(parseBtn)parseBtn.addEventListener("click",function(){
     view.pasteText=$("#pasteBox").value;
+    view.parsedText=view.pasteText;view.submitMsg="";
+    if(nameInput)view.adminName=nameInput.value;
     if(!view.pasteText.trim()){toast("আগে রিপোর্ট পেস্ট করুন।");return;}
     view.preview=parseReport(view.pasteText,state.presets,state.tournaments);
     render();
@@ -1159,6 +1609,8 @@ function bindView(){
       $$("["+pair[0]+"]").forEach(function(b){b.addEventListener("click",function(){
         pair[1].splice(+b.getAttribute(pair[0]),1);render();});});
     });
+    var pvSubmit=$("#pvSubmit");
+    if(pvSubmit)pvSubmit.addEventListener("click",submitSubmission);
     var pvSave=$("#pvSave");
     if(pvSave)pvSave.addEventListener("click",function(){
       pv.tournaments.forEach(function(t){t.id=uid();state.tournaments.push(t);});
@@ -1197,6 +1649,24 @@ function bindView(){
   $$("[data-del-rec]").forEach(function(b){b.addEventListener("click",function(){
     confirmDelete("এই পাওনাটা মুছে যাবে।",function(){
       removeById(state.receivables,b.getAttribute("data-del-rec"));});});});
+
+  /* owner panel */
+  var ownerLoginBtn=$("#ownerLoginBtn");
+  if(ownerLoginBtn)ownerLoginBtn.addEventListener("click",ownerLogin);
+  var ownerLogoutBtn=$("#ownerLogoutBtn");
+  if(ownerLogoutBtn)ownerLogoutBtn.addEventListener("click",ownerLogout);
+  function subById(id){return (view.submissions||[]).filter(function(x){return x.id===id;})[0];}
+  $$("[data-edit-sub]").forEach(function(b){b.addEventListener("click",function(){
+    var sub=subById(b.getAttribute("data-edit-sub"));if(sub)submissionEditForm(sub);});});
+  $$("[data-import-sub]").forEach(function(b){b.addEventListener("click",function(){
+    var sub=subById(b.getAttribute("data-import-sub"));if(sub)importSubmission(sub);});});
+  $$("[data-del-sub]").forEach(function(b){b.addEventListener("click",function(){
+    var sub=subById(b.getAttribute("data-del-sub"));if(!sub)return;
+    confirmDelete((sub.adminName||"Admin")+"-এর submission মুছে যাবে। Import করা হিসাব থাকলে তা মুছবে না।",function(){
+      if(fbDb&&isOwner())fbDb.collection("submissions").doc(sub.id).delete()
+        .then(function(){toast("Submission মুছে ফেলা হয়েছে।");})
+        .catch(function(){toast(fbFailMsg());});
+    });});});
 
   /* settings */
   $$("[data-preset]").forEach(function(el){el.addEventListener("input",function(){
@@ -1245,6 +1715,9 @@ $("#tabBar").addEventListener("click",function(e){
 });
 $("#mPrev").addEventListener("click",function(){view.month=shiftMonth(view.month,-1);playSlide(-1);render();});
 $("#mNext").addEventListener("click",function(){view.month=shiftMonth(view.month,1);playSlide(1);render();});
+$("#ownerBtn").addEventListener("click",function(){
+  if(isOwner())switchTab("owner");else ownerLogin();
+});
 $("#soundBtn").addEventListener("click",function(){
   state.sound=!state.sound;save();render();
   toast(state.sound?"সাউন্ড চালু 🔊":"সাউন্ড বন্ধ 🔇");
@@ -1268,7 +1741,7 @@ document.addEventListener("pointerdown",function(e){
 /* swipe between tabs (not inside sheets / inputs / tables) */
 var touchStart=null;
 document.addEventListener("touchstart",function(e){
-  if(e.target.closest(".sheet,input,textarea,select,table")){touchStart=null;return;}
+  if(e.target.closest(".sheet,.ai-panel,input,textarea,select,table")){touchStart=null;return;}
   var t=e.changedTouches[0];touchStart={x:t.clientX,y:t.clientY};
 },{passive:true});
 document.addEventListener("touchend",function(e){
@@ -1280,8 +1753,319 @@ document.addEventListener("touchend",function(e){
   var next=dx<0?order[i+1]:order[i-1];
   if(next)switchTab(next,dx<0?1:-1);
 },{passive:true});
-document.addEventListener("keydown",function(e){if(e.key==="Escape")closeSheet();});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){closeSheet();aiClose();}});
 
+/* ---------- AI agent popup (chat history: this session only) ---------- */
+var aiHistory=[]; /* {role:"user"|"model", text} */
+var aiVoiceOn=true, aiRecog=null, aiListening=false, aiMicLang="bn-BD", aiBusy=false, aiGreeted=false;
+
+function aiLangOf(text){
+  if(/[\u0980-\u09FF]/.test(text))return "bn";
+  if(/\b(koto|kivabe|kemon|ajke|ajker|labh|taka|hisab|baki|beton|pao|chai|bolo|bolen|koro|korbo|hobe|ase|ache|janina|bujhlam|dhonnobad|valo|bhalo|ki|keno|kothay|kobe|admin|slot|prize|entry|format|paste)\b/i.test(text)
+     &&/\b(koto|kivabe|ajke|labh|taka|hisab|baki|beton|bolo|hobe|dhonnobad|valo|bhalo|keno|kothay|kobe)\b/i.test(text))return "bn";
+  return "en";
+}
+function aiPick(lang,bn,en){return lang==="en"?en:bn;}
+function aiRatesText(lang){
+  var known=state.presets.filter(function(p){return !isBlank(p.entryFee)||!isBlank(p.prizePool);});
+  var blank=state.presets.filter(function(p){return isBlank(p.entryFee)&&isBlank(p.prizePool);});
+  var lines=known.map(function(p){
+    return "• "+p.category+" — entry "+(isBlank(p.entryFee)?aiPick(lang,"পরে বসাবেন","to be set"):fmt(p.entryFee))
+      +", prize "+(isBlank(p.prizePool)?aiPick(lang,"পরে বসাবেন","to be set"):fmt(p.prizePool));});
+  if(blank.length)lines.push(aiPick(lang,"Rate পরে বসাবেন: ","Rate to be set later: ")
+    +blank.map(function(p){return p.category;}).join(", "));
+  return lines.join("\n");
+}
+function aiFallback(q,reason){
+  var lang=aiLangOf(q),s=toAscii(q).toLowerCase();
+  var cat=matchCategory(q);
+  if(/\b(hi|hello|hey|salam|assalamu|হাই|হ্যালো|সালাম)\b/.test(s)&&s.length<30)
+    return aiPick(lang,"আসসালামু আলাইকুম! 👋 আমি MEX Tanim-এর AI সহকারী। হিসাব, rate, slot code, paste format — যা জানতে চান বলুন, voice-এও বলতে পারেন 🎤",
+      "Hello! 👋 I'm the MEX Tanim AI assistant. Ask me about accounting, rates, slot codes or the paste format — voice works too 🎤");
+  if(/ki korte|what can you|help|সাহায্য|কী পারো|কি পারো/.test(s))
+    return aiPick(lang,"আমি পারি:\n• Category rate (entry fee / prize pool)\n• Slot code: S, R, O, M, MEX, IN, K\n• Admin report paste format\n• আজকের / মাসের লাভ, বাকি prize, PAIBA, বেতন\n• Profit হিসাবের নিয়ম\nবাংলা, Banglish বা English — যেভাবে খুশি জিজ্ঞেস করুন।",
+      "I can help with:\n• Category rates (entry fee / prize pool)\n• Slot codes: S, R, O, M, MEX, IN, K\n• Admin report paste format\n• Today's / this month's profit, pending prize, PAIBA, salaries\n• How profit is calculated\nAsk in Bengali, Banglish or English.");
+  if(cat&&/(rate|fee|prize|entry|koto|কত|দাম)/.test(s)){
+    var p=presetFor(state.presets,cat);
+    if(p)return cat+" — entry fee: "+(isBlank(p.entryFee)?aiPick(lang,"পরে বসাবেন (এখনো ঠিক হয়নি)","to be set later"):fmt(p.entryFee))
+      +"\nPrize pool: "+(isBlank(p.prizePool)?aiPick(lang,"পরে বসাবেন (এখনো ঠিক হয়নি)","to be set later"):fmt(p.prizePool));
+  }
+  if(/(rate|entry fee|prize pool|category|রেট|ফি কত|প্রাইজ কত)/.test(s))
+    return aiPick(lang,"Category rate গুলো:\n","Category rates:\n")+aiRatesText(lang);
+  if(/(slot code|code|স্লট কোড|কোড|ke kon|kar slot)/.test(s)||/^(s|r|o|m|mex|in|k)\s*(mane|means|=|\?)/.test(s))
+    return aiPick(lang,"Slot booking code:\n• S = Sifat\n• R = Ramin\n• O = Obito\n• M = Maruf\n• MEX = MEX\n• IN = IN\n• PS = PS\n• K = খালি slot\n\nউদাহরণ: 8PM :- S10/MEX2 ✅ মানে Sifat ১০টা, MEX ২টা — মোট ১২টা booked। K থাকলে slot খালি (🔴)।",
+      "Slot booking codes:\n• S = Sifat\n• R = Ramin\n• O = Obito\n• M = Maruf\n• MEX = MEX\n• IN = IN\n• PS = PS\n• K = empty slot\n\nExample: 8PM :- S10/MEX2 ✅ means Sifat booked 10, MEX 2 — 12 booked in total. K means empty slots (🔴).");
+  if(/(paste|format|report|submit|joma|পেস্ট|ফরম্যাট|রিপোর্ট|জমা)/.test(s))
+    return aiPick(lang,"Admin report এভাবে পাঠান। তারপর 📋 পেস্ট ট্যাবে নিজের নাম + PIN দিয়ে রিপোর্ট বসিয়ে “হিসাব বের করুন” চাপুন, preview দেখে “Owner-এর কাছে Submit করুন” চাপলেই owner পেয়ে যাবেন:\n\n"+TEMPLATE_TEXT
+      +"\n\n✅ = ১২টা booked, 🔴 = slot খালি, HOLD / ❌ = profit-এ ধরা হবে না।",
+      "Send the admin report like this. Then in the 📋 Paste tab enter your name + PIN, paste the report, tap “হিসাব বের করুন”, check the preview and tap Submit — the owner will receive it:\n\n"+TEMPLATE_TEXT
+      +"\n\n✅ = 12 booked, 🔴 = empty slots, HOLD / ❌ = not counted in profit.");
+  if(/(profit formula|formula|labh kivabe|hisab kivabe|profit kivabe|লাভ কীভাবে|হিসাব কীভাবে|নিয়ম)/.test(s))
+    return aiPick(lang,"Profit-এর হিসাব:\nProfit = (Entry fee × Booked slot) + Sponsor income − Prize pool − Drone/Client ID − Extra cost − Caster − Graphics\n\nHOLD আর ❌ ম্যাচ profit-এ ধরা হয় না। মাসের নেট = সব ম্যাচের profit − admin বেতন − অন্য খরচ।",
+      "Profit formula:\nProfit = (Entry fee × Booked slots) + Sponsor income − Prize pool − Drone/Client ID − Extra cost − Caster − Graphics\n\nHOLD and ❌ matches are not counted. Monthly net = match profit − admin salaries − other costs.");
+  if(/(ajke|ajker|today|আজকে|আজকের)/.test(s)&&/(labh|profit|hisab|লাভ|হিসাব|match|ম্যাচ)/.test(s)){
+    var n=state.tournaments.filter(function(t){return t.date===todayStr();}).length;
+    return aiPick(lang,"আজ ("+dateLabel(todayStr())+") ম্যাচ "+n+"টা, লাভ/লস "+fmt(dayProfit(todayStr()))+"।",
+      "Today ("+todayStr()+"): "+n+" match(es), profit/loss "+fmt(dayProfit(todayStr()))+".");
+  }
+  if(/(mas|month|মাস)/.test(s)&&/(labh|profit|hisab|লাভ|হিসাব|net)/.test(s)){
+    var ms=monthSummary(view.month);
+    return aiPick(lang,monthLabel(view.month)+":\n• ম্যাচ "+ms.done+"টা, আয় "+fmt(ms.income)
+      +"\n• ম্যাচ থেকে লাভ "+fmt(ms.tProfit)+"\n• বেতন "+fmt(ms.salary)+", অন্য খরচ "+fmt(ms.other)
+      +"\n• নেট লাভ/লস "+fmt(ms.net)+"\n• Prize বাকি "+fmt(ms.pending),
+      monthLabel(view.month)+":\n• "+ms.done+" matches, income "+fmt(ms.income)
+      +"\n• Match profit "+fmt(ms.tProfit)+"\n• Salaries "+fmt(ms.salary)+", other costs "+fmt(ms.other)
+      +"\n• Net profit/loss "+fmt(ms.net)+"\n• Prize pending "+fmt(ms.pending));
+  }
+  if(/(baki|pending|paiba|paoa|বাকি|পাওনা)/.test(s)){
+    var ms2=monthSummary(view.month);
+    var gd=state.groupPayments.reduce(function(a,g){return a+num(g.payable)-num(g.paid);},0);
+    var rd=state.receivables.reduce(function(a,r){return a+num(r.amount)-num(r.received);},0);
+    return aiPick(lang,"বাকির হিসাব:\n• Prize বাকি ("+monthLabel(view.month)+"): "+fmt(ms2.pending)
+      +"\n• গ্রুপে দিতে বাকি: "+fmt(gd)+"\n• PAIBA পাওনা: "+fmt(rd),
+      "Pending amounts:\n• Prize pending ("+monthLabel(view.month)+"): "+fmt(ms2.pending)
+      +"\n• Group payments due: "+fmt(gd)+"\n• PAIBA receivable: "+fmt(rd));
+  }
+  if(/(beton|salary|salaries|বেতন)/.test(s)){
+    if(!state.staff.length)return aiPick(lang,"এখনো কারো বেতন বসানো নেই। 👥 বেতন ট্যাব থেকে admin যোগ করুন।",
+      "No salaries set yet. Add admins from the 👥 Salary tab.");
+    return aiPick(lang,"মাসিক বেতন মোট "+fmt(salaryTotal())+":\n","Total monthly salaries "+fmt(salaryTotal())+":\n")
+      +state.staff.map(function(x){return "• "+x.name+" ("+(ROLES[x.role]||x.role)+") — "+fmt(x.monthlySalary)
+        +(x.active===false?aiPick(lang," [বন্ধ]"," [inactive]"):"");}).join("\n");
+  }
+  if(/(free fire|tournament|টুর্নামেন্ট)/.test(s))
+    return aiPick(lang,"MEX Tanim Esports-এ প্রতিদিন ১০–১২টা Free Fire tournament হয়, সাধারণত ১২টা করে team slot। Regular, Big, International, Weekly Series আর Friday Special — প্রতিটার হিসাব আলাদা। কোন category-র rate বা হিসাব জানতে চান বলুন।",
+      "MEX Tanim Esports runs about 10–12 Free Fire tournaments a day, usually 12 team slots each — Regular, Big, International, Weekly Series and Friday Special, each accounted separately. Ask me for any category's rate or accounting.");
+  if(reason==="error")
+    return aiPick(lang,"দুঃখিত, AI-এর সাথে এখন যোগাযোগ হচ্ছে না 🙏 একটু পরে আবার চেষ্টা করুন। ততক্ষণে হিসাব, rate, slot code বা paste format নিয়ে জিজ্ঞেস করুন — ওগুলো আমি এখনই বলতে পারি।",
+      "Sorry, I can't reach the AI right now 🙏 Please try again in a bit. Meanwhile ask me about accounting, rates, slot codes or the paste format — I can answer those right away.");
+  return aiPick(lang,"দুঃখিত, এখন উত্তর দিতে পারছি না 🙏 একটু পরে আবার চেষ্টা করুন। হিসাব, rate, slot code বা paste format নিয়ে জিজ্ঞেস করলে এখনই বলতে পারি।",
+    "Sorry, I can't answer right now 🙏 Please try again in a bit. Meanwhile ask me about accounting, rates, slot codes, the paste format or today's profit.");
+}
+function aiSystemPrompt(){
+  var ms=monthSummary(view.month);
+  return "You are the friendly AI assistant of MEX Tanim Esports, a Free Fire esports tournament "
+    +"organisation in Bangladesh (about 10-12 tournaments a day, usually 12 team slots each: Regular, "
+    +"Big, Free, International, Weekly Series, Friday Special). Help the owner and admins with tournament "
+    +"accounting, slot booking, paste/report formats, and general questions on any topic.\n"
+    +"Always reply in the same language and script as the user's message (Bengali script for Bengali, "
+    +"Banglish for Banglish, English for English, likewise any other language). Keep answers clear and "
+    +"concise; use ৳ for Taka amounts.\n"
+    +"Slot booking codes: S=Sifat, R=Ramin, O=Obito, M=Maruf, MEX=MEX, IN=IN, PS=PS, K=empty slot. "
+    +"Example report line: '8PM :- S10/MEX2 ✅' (12 booked), '4PM :- S9/K3 🔴' (3 empty). HOLD and ❌ "
+    +"matches are excluded from profit.\n"
+    +"Admins submit reports in the Paste tab with their name + PIN; the owner reviews, edits and "
+    +"imports/approves submissions in the Owner panel (Google login). Never ask for or reveal the PIN.\n"
+    +"Profit formula: (entry fee × booked slots) + sponsor income − prize pool − drone/client ID cost "
+    +"− extra cost − caster cost − graphics cost. Monthly net = match profit − admin salaries − other costs.\n"
+    +"Known category rates (entry fee / prize pool, Taka). Blank means not decided yet — never invent a rate:\n"
+    +state.presets.map(function(p){return p.category+": entry "+(isBlank(p.entryFee)?"not set":p.entryFee)
+      +", prize "+(isBlank(p.prizePool)?"not set":p.prizePool);}).join("; ")+"\n"
+    +"Current figures: "+monthLabel(view.month)+" net "+ms.net+" Taka, "+ms.done+" matches done, prize pending "
+    +ms.pending+" Taka; today's profit/loss "+dayProfit(todayStr())+" Taka.";
+}
+var aiBackendPromise=null; /* resolves {aiMod, ai}; loaded once, lazily */
+function aiLoadBackend(){
+  if(aiBackendPromise)return aiBackendPromise;
+  aiBackendPromise=Promise.all([import("firebase/app"),import("firebase/ai")]).then(function(mods){
+    var appMod=mods[0],aiMod=mods[1],app;
+    try{app=appMod.getApp("mex-ai");}
+    catch(e){app=appMod.initializeApp(FIREBASE_CONFIG,"mex-ai");}
+    function build(){
+      return {aiMod:aiMod,ai:aiMod.getAI(app,{backend:new aiMod.GoogleAIBackend()})};
+    }
+    var siteKeyOk=RECAPTCHA_SITE_KEY&&RECAPTCHA_SITE_KEY.indexOf("PASTE_")!==0;
+    if(!siteKeyOk)return build(); /* no site key: skip App Check gracefully */
+    /* App Check (reCAPTCHA Enterprise) must be initialised on the modular
+       app BEFORE getAI() so AI Logic calls carry an App Check token. */
+    return import("firebase/app-check").then(function(acMod){
+      try{
+        acMod.initializeAppCheck(app,{
+          provider:new acMod.ReCaptchaEnterpriseProvider(RECAPTCHA_SITE_KEY),
+          isTokenAutoRefreshEnabled:true
+        });
+      }catch(e){/* already initialised / unavailable — let the AI call decide */}
+      return build();
+    },function(){return build();});
+  });
+  /* a failed load (offline, blocked CDN) must not poison later tries */
+  aiBackendPromise=aiBackendPromise.catch(function(err){aiBackendPromise=null;throw err;});
+  return aiBackendPromise;
+}
+function aiAsk(q){
+  var history=aiHistory.slice(-12).map(function(m){
+    return {role:m.role,parts:[{text:m.text}]};});
+  var timeout=new Promise(function(resolve,reject){
+    setTimeout(function(){reject(new Error("timeout"));},30000);});
+  var call=aiLoadBackend().then(function(b){
+    /* fresh model each ask so the system instruction carries live figures */
+    var model=b.aiMod.getGenerativeModel(b.ai,{
+      model:AI_MODEL,
+      systemInstruction:aiSystemPrompt(),
+      generationConfig:{temperature:0.7,maxOutputTokens:900}
+    });
+    return model.startChat({history:history}).sendMessage(q);
+  }).then(function(result){
+    var resp=result&&result.response;
+    var text=resp?(typeof resp.text==="function"?resp.text():resp.text):"";
+    text=String(text||"").trim();
+    if(!text)throw new Error("empty");
+    return text;
+  });
+  return Promise.race([call,timeout]);
+}
+function aiSpeak(text){
+  if(!aiVoiceOn||!("speechSynthesis" in window))return;
+  try{
+    window.speechSynthesis.cancel();
+    var clean=text.replace(/[*#`_>]/g,"").replace(/\n+/g," ").slice(0,600);
+    var u=new SpeechSynthesisUtterance(clean);
+    u.lang=aiLangOf(text)==="bn"?"bn-BD":"en-US";
+    var voices=window.speechSynthesis.getVoices()||[];
+    var v=voices.filter(function(x){return x.lang&&x.lang.toLowerCase().indexOf(u.lang.slice(0,2))===0;})[0];
+    if(v)u.voice=v;
+    u.rate=1;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+function aiStopSpeak(){try{if("speechSynthesis" in window)window.speechSynthesis.cancel();}catch(e){}}
+function aiBubble(text,who){
+  var box=$("#aiMsgs");if(!box)return null;
+  var d=document.createElement("div");
+  d.className="ai-msg "+who;d.textContent=text;
+  box.appendChild(d);box.scrollTop=box.scrollHeight;
+  return d;
+}
+function aiSend(raw){
+  var q=String(raw||"").trim();
+  if(!q||aiBusy)return;
+  aiBusy=true;
+  aiBubble(q,"me");
+  var typing=aiBubble("","bot typing");
+  if(typing)typing.innerHTML="<i></i><i></i><i></i>";
+  function done(answer){
+    aiBusy=false;
+    if(typing)typing.remove();
+    aiBubble(answer,"bot");
+    aiHistory.push({role:"user",text:q});
+    aiHistory.push({role:"model",text:answer});
+    if(aiHistory.length>24)aiHistory=aiHistory.slice(-24);
+    aiSpeak(answer);
+  }
+  aiAsk(q).then(done,function(){
+    var fb=aiFallback(q,"error");
+    done(fb);
+  });
+}
+function aiOpen(){
+  var p=$("#aiPanel");if(!p)return;
+  p.classList.add("open");
+  if(!aiGreeted){
+    aiGreeted=true;
+    aiBubble("আসসালামু আলাইকুম! 👋 আমি MEX Tanim AI সহকারী।\nবাংলা, Banglish বা English-এ যেকোনো প্রশ্ন করুন — 🎤 চেপে voice-এও বলতে পারেন।","bot");
+  }
+  var inp=$("#aiInput");if(inp&&window.innerWidth>640)inp.focus();
+}
+function aiClose(){
+  var p=$("#aiPanel");if(p)p.classList.remove("open");
+  aiStopSpeak();
+  if(aiListening&&aiRecog){try{aiRecog.stop();}catch(e){}}
+}
+function aiInit(){
+  var root=$("#aiRoot");if(!root)return;
+  root.innerHTML=
+    '<button class="ai-fab" id="aiFab" aria-label="AI সহকারী খুলুন">🤖<span class="ai-dot"></span></button>'
+    +'<section class="ai-panel" id="aiPanel" role="dialog" aria-label="MEX Tanim AI সহকারী">'
+    +'<div class="ai-head"><div class="ai-ava" aria-hidden="true">🤖</div>'
+    +'<div><h3>MEX Tanim AI</h3><p>বাংলা · Banglish · English · Voice 🎤</p></div><span class="sp"></span>'
+    +'<button class="ai-hbtn" id="aiMute" aria-label="Voice উত্তর অন/অফ">🔊</button>'
+    +'<button class="ai-hbtn" id="aiMin" aria-label="ছোট করুন">–</button>'
+    +'<button class="ai-hbtn" id="aiX" aria-label="বন্ধ করুন">✕</button></div>'
+    +'<div class="ai-msgs" id="aiMsgs"></div>'
+    +'<div class="ai-chips">'
+    +'<button class="chip" data-ai-q="আজকের লাভ কত?">আজকের লাভ</button>'
+    +'<button class="chip" data-ai-q="Category rate গুলো বলো">Rate</button>'
+    +'<button class="chip" data-ai-q="Slot code গুলো কী কী?">Slot code</button>'
+    +'<button class="chip" data-ai-q="Admin report paste format টা দাও">Paste format</button>'
+    +'</div>'
+    +'<div class="ai-bar">'
+    +'<button class="ai-round ai-lang" id="aiLang" aria-label="Voice ভাষা বদলান">বাং</button>'
+    +'<input id="aiInput" type="text" placeholder="প্রশ্ন লিখুন…" aria-label="AI-কে প্রশ্ন" autocomplete="off">'
+    +'<button class="ai-round" id="aiMic" aria-label="Voice-এ বলুন">🎤</button>'
+    +'<button class="ai-round send" id="aiSendBtn" aria-label="পাঠান">➤</button>'
+    +'</div></section>';
+  $("#aiFab").addEventListener("click",function(){
+    var p=$("#aiPanel");
+    if(p.classList.contains("open"))aiClose();else aiOpen();
+  });
+  $("#aiMin").addEventListener("click",aiClose);
+  $("#aiX").addEventListener("click",aiClose);
+  $("#aiMute").addEventListener("click",function(){
+    aiVoiceOn=!aiVoiceOn;
+    this.textContent=aiVoiceOn?"🔊":"🔇";
+    if(!aiVoiceOn)aiStopSpeak();
+    toast(aiVoiceOn?"Voice উত্তর চালু 🔊":"Voice উত্তর বন্ধ 🔇");
+  });
+  $("#aiLang").addEventListener("click",function(){
+    aiMicLang=aiMicLang==="bn-BD"?"en-US":"bn-BD";
+    this.textContent=aiMicLang==="bn-BD"?"বাং":"EN";
+    toast(aiMicLang==="bn-BD"?"Voice ভাষা: বাংলা 🎤":"Voice language: English 🎤");
+  });
+  $$("[data-ai-q]").forEach(function(b){
+    b.addEventListener("click",function(){aiSend(b.getAttribute("data-ai-q"));});
+  });
+  function submit(){
+    var inp=$("#aiInput"),v=inp.value;inp.value="";aiSend(v);
+  }
+  $("#aiSendBtn").addEventListener("click",submit);
+  $("#aiInput").addEventListener("keydown",function(e){
+    if(e.key==="Enter"){e.preventDefault();submit();}
+  });
+  var mic=$("#aiMic");
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){
+    mic.addEventListener("click",function(){
+      toast("এই browser-এ voice input নেই — Chrome ব্যবহার করুন 🎤");
+    });
+    return;
+  }
+  mic.addEventListener("click",function(){
+    if(aiListening){try{aiRecog.stop();}catch(e){}return;}
+    aiStopSpeak();
+    aiRecog=new SR();
+    aiRecog.lang=aiMicLang;
+    aiRecog.interimResults=true;
+    aiRecog.continuous=false;
+    var finalText="";
+    aiRecog.onstart=function(){
+      aiListening=true;mic.classList.add("listening");mic.textContent="⏹";
+      $("#aiInput").placeholder=aiMicLang==="bn-BD"?"শুনছি… বলুন 🎤":"Listening… speak 🎤";
+    };
+    aiRecog.onresult=function(e){
+      var interim="";
+      for(var i=e.resultIndex;i<e.results.length;i++){
+        if(e.results[i].isFinal)finalText+=e.results[i][0].transcript;
+        else interim+=e.results[i][0].transcript;
+      }
+      $("#aiInput").value=(finalText+interim).trim();
+    };
+    aiRecog.onerror=function(e){
+      if(e.error==="not-allowed"||e.error==="service-not-allowed")
+        toast("Microphone permission দিন 🎤");
+      else if(e.error!=="aborted"&&e.error!=="no-speech")
+        toast("Voice শোনা যায়নি, আবার চেষ্টা করুন 🎤");
+    };
+    aiRecog.onend=function(){
+      aiListening=false;mic.classList.remove("listening");mic.textContent="🎤";
+      $("#aiInput").placeholder="প্রশ্ন লিখুন…";
+      var v=$("#aiInput").value.trim();
+      if(v){$("#aiInput").value="";aiSend(v);}
+    };
+    try{aiRecog.start();}catch(e){toast("Voice শুরু করা যায়নি 🎤");}
+  });
+}
+aiInit();
+fbInit();
 render();
 </script>
 </body>
