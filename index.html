@@ -227,6 +227,8 @@ textarea{min-height:170px;resize:vertical;line-height:1.55}
 .ai-round.send{border:none;color:var(--on-accent);background:linear-gradient(120deg,var(--accent),var(--accent2))}
 .ai-round.listening{border-color:transparent;color:#fff;background:var(--loss);animation:ai-pulse 1.1s ease-in-out infinite}
 .ai-round.starting{border-color:transparent;color:var(--on-accent);background:var(--accent2);animation:ai-pulse 1.1s ease-in-out infinite}
+.ai-round.speaking{border-color:transparent;color:var(--on-accent);background:var(--accent);animation:ai-pulse 1.1s ease-in-out infinite}
+.ai-round.thinking{border-color:transparent;color:var(--on-accent);background:var(--accent2)}
 .ai-status{display:none;padding:8px 14px 0;font-size:.86rem;font-weight:600;color:var(--accent);line-height:1.45}
 .ai-status.show{display:block}
 .ai-status.err{color:var(--loss)}
@@ -692,7 +694,7 @@ function dateLabel(ds){var d=new Date(ds+"T00:00:00");if(isNaN(d))return ds;
 var $=function(sel,root){return (root||document).querySelector(sel);};
 var $$=function(sel,root){return Array.prototype.slice.call((root||document).querySelectorAll(sel));};
 
-var view={tab:"daily",month:monthOf(todayStr()),date:todayStr(),typeFilter:"all",slideDir:1,preview:null,
+var view={tab:"daily",month:monthOf(todayStr()),date:todayStr(),typeFilter:"all",categoryFilter:"",slideDir:1,preview:null,
   adminName:"",adminPin:"",submitMsg:"",ownerUser:null,submissions:null,ownerError:"",syncNote:""};
 var TABS=[["daily","📅 হিসাব"],["paste","📋 পেস্ট"],["monthly","📊 মাসিক"],["salary","👥 বেতন"],["payments","💸 পেমেন্ট"],["owner","🔐 Owner"],["settings","⚙️ সেটিংস"]];
 function isOwner(){return !!(view.ownerUser&&view.ownerUser.email===OWNER_EMAIL);}
@@ -803,9 +805,11 @@ function viewDaily(){
   var ms=monthSummary(view.month);
   var dayTs=state.tournaments.filter(function(t){return t.date===view.date;})
     .filter(function(t){return view.typeFilter==="all"||t.type===view.typeFilter;})
+    .filter(function(t){return !view.categoryFilter||t.category===view.categoryFilter;})
     .sort(function(a,b){return String(a.title).localeCompare(String(b.title));});
   var chips='<button class="chip'+(view.typeFilter==="all"?" active":"")+'" data-type-filter="all">সব</button>'
-    +TYPE_ORDER.map(function(tp){return '<button class="chip'+(view.typeFilter===tp?" active":"")+'" data-type-filter="'+tp+'">'+TYPES[tp]+"</button>";}).join("");
+    +TYPE_ORDER.map(function(tp){return '<button class="chip'+(view.typeFilter===tp?" active":"")+'" data-type-filter="'+tp+'">'+TYPES[tp]+"</button>";}).join("")
+    +(view.categoryFilter?'<button class="chip active" data-clear-cat="1" aria-label="Category filter মুছুন">'+esc(view.categoryFilter)+" ✕</button>":"");
   var groupDue=state.groupPayments.reduce(function(a,g){return a+num(g.payable)-num(g.paid);},0);
   var recDue=state.receivables.reduce(function(a,r){return a+num(r.amount)-num(r.received);},0);
   return '<section class="card hero reveal"><span class="float-ico">🏆</span>'
@@ -1100,6 +1104,7 @@ function submitSubmission(){
   }).then(function(ref){
     if(!ref)return;
     view.adminPin="";
+    aiPending=null;aiPendingAction=null;
     view.submitMsg="✅ Submit হয়েছে, "+name+"! Owner দেখে approve করবেন।";
     toast("Submit হয়েছে ✅");
     render();
@@ -1559,6 +1564,8 @@ function removeById(arr,id){var i=arr.findIndex(function(x){return String(x.id)=
 function bindView(){
   $$("[data-type-filter]").forEach(function(b){b.addEventListener("click",function(){
     view.typeFilter=b.getAttribute("data-type-filter");render();});});
+  $$("[data-clear-cat]").forEach(function(b){b.addEventListener("click",function(){
+    view.categoryFilter="";render();});});
   var dp=$("#dayPick");if(dp)dp.addEventListener("change",function(){
     view.date=dp.value||todayStr();view.month=monthOf(view.date);render();});
   var fab=$("#fabAdd");if(fab)fab.addEventListener("click",function(){tournamentForm(null);});
@@ -1595,6 +1602,7 @@ function bindView(){
     if(nameInput)view.adminName=nameInput.value;
     if(!view.pasteText.trim()){toast("আগে রিপোর্ট পেস্ট করুন।");return;}
     view.preview=parseReport(view.pasteText,state.presets,state.tournaments);
+    aiPending=null;aiPendingAction=null; /* manual parse replaces any voice preview */
     render();
     setTimeout(function(){var el=$("#pvSave");if(el)el.scrollIntoView({behavior:"smooth",block:"center"});},80);
   });
@@ -1633,6 +1641,7 @@ function bindView(){
       pv.receivables.forEach(function(r){r.id=uid();state.receivables.push(r);});
       pv.otherCosts.forEach(function(c){c.id=uid();state.otherCosts.push(c);});
       view.date=pv.date;view.month=monthOf(pv.date);view.preview=null;view.pasteText="";
+      aiPending=null;aiPendingAction=null;
       save();toast("হিসাব সেভ হয়েছে ✅");switchTab("daily",-1);
     });
   }
@@ -1773,6 +1782,77 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"){closeSheet(
 /* ---------- AI agent popup (chat history: this session only) ---------- */
 var aiHistory=[]; /* {role:"user"|"model", text} */
 var aiVoiceOn=true, aiRecog=null, aiListening=false, aiMicLang="bn-BD", aiBusy=false, aiGreeted=false;
+/* Continuous voice conversation: once the mic is tapped the agent keeps
+   listening -> answering -> listening until the user says an off command
+   ("off হয়ে যাও" / "বন্ধ হয়ে যাও" / "off" / "stop" / "থামো") or taps the
+   mic/stop button. Recognition is paused while the agent speaks so it
+   never hears its own TTS, and transient recognition errors restart it. */
+var aiContinuous=false, aiSpeaking=false, aiStarting=false, aiMicOk=false;
+var aiRestartTimer=null, aiRestartDelay=500, aiRecogGen=0, aiTurnGen=0;
+var aiPending=null;      /* accounting preview awaiting confirm / missing info */
+var aiPendingAction=null;/* destructive or save/submit click awaiting confirm */
+var MIC_DENIED_MSG="🎤 মাইক permission বন্ধ আছে। Browser-এর address bar-এর 🔒/ⓘ চেপে Microphone → Allow করুন, তারপর আবার 🎤 চাপুন। Facebook/Messenger-এর ভিতরে খুললে voice চলবে না — link-টা Chrome-এ খুলুন।";
+function aiSetStatus(msg,isErr){
+  var s=$("#aiStatus");if(!s)return;
+  s.textContent=msg||"";
+  s.className="ai-status"+(msg?" show":"")+(isErr?" err":"");
+}
+function aiMicUi(){
+  var mic=$("#aiMic");if(!mic)return;
+  mic.classList.remove("listening");mic.classList.remove("starting");
+  mic.classList.remove("speaking");mic.classList.remove("thinking");
+  var inp=$("#aiInput");
+  if(!aiContinuous){
+    mic.textContent="🎤";mic.setAttribute("aria-pressed","false");
+    mic.setAttribute("aria-label","Voice conversation শুরু করুন");
+    if(inp)inp.placeholder="প্রশ্ন লিখুন… অথবা 🎤 চেপে বলুন";
+    return;
+  }
+  mic.setAttribute("aria-pressed","true");
+  mic.setAttribute("aria-label","Voice conversation বন্ধ করুন");
+  if(aiSpeaking){mic.classList.add("speaking");mic.textContent="⏹";
+    if(inp)inp.placeholder="বলছি… বন্ধ করতে ⏹ চাপুন";}
+  else if(aiBusy){mic.classList.add("thinking");mic.textContent="⏹";
+    if(inp)inp.placeholder="ভাবছি…";}
+  else if(aiStarting){mic.classList.add("starting");mic.textContent="⏳";
+    if(inp)inp.placeholder="মাইক চালু হচ্ছে…";}
+  else if(aiListening){mic.classList.add("listening");mic.textContent="⏹";
+    if(inp)inp.placeholder="শুনছি… বলুন 🎤";}
+  else{mic.classList.add("starting");mic.textContent="⏹";
+    if(inp)inp.placeholder="আবার শুনছি…";}
+}
+function aiVoiceStatus(){
+  if(!aiContinuous){aiSetStatus("⏹ Voice বন্ধ। আবার কথা বলতে 🎤 চাপুন।");return;}
+  if(aiSpeaking)aiSetStatus("🔊 বলছি… শেষ হলেই আবার শুনবো। বন্ধ করতে “off হয়ে যাও” বলুন বা ⏹ চাপুন।");
+  else if(aiBusy)aiSetStatus("🤔 ভাবছি… একটু অপেক্ষা করুন।");
+  else if(aiListening)aiSetStatus("🔴 শুনছি… বলুন। যতক্ষণ ইচ্ছা কথা বলুন — বন্ধ করতে “off হয়ে যাও” বলুন।");
+  else aiSetStatus("🎤 মাইক চালু হচ্ছে… permission চাইলে Allow চাপুন।");
+}
+function aiIsOffCommand(q){
+  var s=toAscii(q).toLowerCase().replace(/[।.!?]+$/,"").trim();
+  if(/^(off|stop|thamo|bondho|বন্ধ|থামো|অফ)$/.test(s))return true;
+  if(/(off|অফ)\s*(হয়ে|হয়ে|হও|করে|করো|hoye|hye|koro|kor|jao|যাও)/.test(s))return true;
+  if(/বন্ধ\s*(হয়ে|হয়ে|হও|করে|করো|যাও)/.test(s))return true;
+  if(/\b(bondho|bondha)\s*(hoye|hye|koro|kor|jao)\b/.test(s))return true;
+  if(/^(তুমি\s*)?(off|stop|বন্ধ|থামো)\b/.test(s)&&s.length<40)return true;
+  if(/(কথা|voice|ভয়েস|mic|মাইক)\s*(বন্ধ|off|stop|থামাও)/.test(s))return true;
+  return false;
+}
+function aiIsYes(q){
+  var s=toAscii(q).toLowerCase().trim();
+  if(/^(হ্যাঁ|হ্যা|হুম|yes|ok|okay|oke|ঠিক আছে|thik ache|thik ase|confirm|কনফার্ম)[।.! ]*$/.test(s))return true;
+  if(/^(add|সেভ|save|submit|জমা)\s*(করো|কর|koro|kor|করে দাও|dao|দাও)?[।.! ]*$/.test(s))return true;
+  if(/^(করো|করে দাও|দাও|koro|kor|dao)[।.! ]*$/.test(s))return true;
+  if(/\b(হ্যাঁ|yes)\b/.test(s)&&/(add|সেভ|save|submit|করো|কর|koro|ঠিক)/.test(s))return true;
+  return false;
+}
+function aiIsNo(q){
+  var s=toAscii(q).toLowerCase().trim();
+  if(/^(না|no|বাতিল|cancel|বাদ দাও|বাদ|থাক|lagbe na|লাগবে না)[।.! ]*$/.test(s))return true;
+  if(/(বাতিল|cancel)\s*(করো|কর|koro|kor)?/.test(s)&&s.length<30)return true;
+  if(/^না[ ,]/.test(s)&&/(add|সেভ|save|submit|করো|করিও না|করবেন না)/.test(s))return true;
+  return false;
+}
 
 function aiLangOf(text){
   if(/[\u0980-\u09FF]/.test(text))return "bn";
@@ -1791,15 +1871,837 @@ function aiRatesText(lang){
     +blank.map(function(p){return p.category;}).join(", "));
   return lines.join("\n");
 }
+/* ---- dictated accounting: Bangla/Banglish speech -> report text ----
+   Speech recognition returns things like "মিনি চ্যাম্পিয়ন রাশ বিকেল পাঁচটা
+   সিফাত দশটা খালি দুইটা add করো". We normalise that into the same report
+   format the paste parser already understands, then run parseReport() so
+   voice, text and paste all verify identically. Nothing is guessed:
+   unknown category/fee/prize/time is asked back, one item at a time. */
+var AI_BN_NUM={"শূন্য":0,"এক":1,"দুই":2,"তিন":3,"চার":4,"পাঁচ":5,"ছয়":6,"সাত":7,"আট":8,"নয়":9,"দশ":10,
+  "এগারো":11,"বারো":12,"তেরো":13,"চৌদ্দ":14,"পনেরো":15,"ষোলো":16,"সতেরো":17,"আঠারো":18,"উনিশ":19,"বিশ":20,
+  "ত্রিশ":30,"চল্লিশ":40,"পঞ্চাশ":50,"ষাট":60,"সত্তর":70,"আশি":80,"নব্বই":90,"একশো":100,"একশ":100};
+var AI_EN_NUM={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12};
+function aiWordsToDigits(s){
+  s=String(s||"");
+  Object.keys(AI_BN_NUM).sort(function(a,b){return b.length-a.length;}).forEach(function(w){
+    s=s.split(w+"টা").join(" "+AI_BN_NUM[w]+"টা").split(w+"টি").join(" "+AI_BN_NUM[w]+"টি")
+       .split(w+"টায়").join(" "+AI_BN_NUM[w]+"টায়");
+  });
+  s=s.replace(/(^|[\s,])(শূন্য|এক|দুই|তিন|চার|পাঁচ|ছয়|সাত|আট|নয়|দশ|এগারো|বারো|তেরো|চৌদ্দ|পনেরো|ষোলো|সতেরো|আঠারো|উনিশ|বিশ|ত্রিশ|চল্লিশ|পঞ্চাশ|ষাট|সত্তর|আশি|নব্বই|একশো|একশ)(?=$|[\s,])/g,
+    function(m,p,w){return p+AI_BN_NUM[w];});
+  s=s.replace(/\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b/gi,
+    function(m){return String(AI_EN_NUM[m.toLowerCase()]);});
+  return s;
+}
+function aiNormalizeSpeech(q){
+  var s=aiWordsToDigits(toAscii(q));
+  var map=[
+    [/মিনি\s*চ্যাম্পিয়ন\s*রাশ|মিনি\s*সি\s*আর/g," Mini Champion Rush "],
+    [/ভি\s*ব্যাজ\s*চ্যাম্পিয়ন\s*রাশ|ভি\s*ব্যাজ\s*সি\s*আর/g," V Badge Champion Rush "],
+    [/বিগ\s*চ্যাম্পিয়ন\s*রাশ|বিগ\s*সি\s*আর/g," Big Champion Rush "],
+    [/স্পেশাল\s*ব্লাস্ট/g," Special Blast "],[/মিনি\s*ব্লাস্ট/g," Mini Blast "],
+    [/বিগ\s*ব্লাস্ট/g," Big Blast "],[/ওনলি\s*ভি\s*ব্যাজ/g," Only V Badge "],
+    [/ভি\s*ব্যাজ\s*লাইভ\s*স্ক্রিম/g," V Badge Live Scrim "],
+    [/লাইভ\s*ম্যাচ\s*স্ক্রিম/g," Live Match Scrim "],
+    [/ডেইলি\s*স্ক্রিম|ডেলি\s*স্ক্রিম/g," Daily Scrim "],
+    [/বিডি\s*ড্রোন/g," BD Drone "],
+    [/সিক্স\s*কে\s*ফাস্ট|6\s*কে\s*ফাস্ট/g," 6K Fast "],
+    [/প্রো\s*স্লট/g," Pro Slot "],[/কোয়ালিফাই|কোয়ালিফাই/g," Qualify "],
+    [/ইন্টারন্যাশনাল/g," International "],[/উইকলি\s*সিরিজ|উইকলি/g," Weekly Series "],
+    [/ফ্রাইডে\s*স্পেশাল|ফ্রাইডে/g," Friday Special "],
+    [/ব্লাস্ট/g," Blast "],[/স্ক্রিম/g," Scrim "],
+    [/সিফাত/g," Sifat "],[/রামিন/g," Ramin "],[/ওবিতো|অবিতো/g," Obito "],
+    [/মারুফ/g," Maruf "],[/মেক্স/g," MEX "],
+    [/এন্ট্রি\s*ফি|এন্ট্রি/g," entry fee "],[/প্রাইজ\s*পুল|প্রাইজ/g," prize pool "],
+    [/স্লট/g," slot "],[/খালি/g," K "],[/হোল্ড/g," HOLD "],
+    [/টাকা/g," taka "],[/তারিখ/g," tarik "]
+  ];
+  map.forEach(function(pair){s=s.replace(pair[0],pair[1]);});
+  /* spoken code letters: এস ১০ / কে ২ / এম ৩ (only directly before a number) */
+  s=s.replace(/(^|\s)এস\s*-?\s*(\d+)/g,"$1S$2")
+     .replace(/(^|\s)কে\s*-?\s*(\d+)/g,"$1K$2")
+     .replace(/(^|\s)এম\s*-?\s*(\d+)/g,"$1M$2")
+     .replace(/(^|\s)ও(\d+)/g,"$1O$2")
+     .replace(/(^|\s)আর(\d+)/g,"$1R$2");
+  return s.replace(/\s+/g," ").trim();
+}
+function aiExtractTime(s){
+  var m=s.match(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/i);
+  if(m)return {hour:+m[1],ampm:m[3].toUpperCase(),explicit:true};
+  m=s.match(/(সকাল|দুপুর|বিকেল|বিকাল|সন্ধ্যা|রাত|shokal|dupur|bikel|bikal|shondha|rat)\s*(\d{1,2})\s*(টা|টায়|tay|ta)?/i);
+  if(m){
+    var period=m[1].toLowerCase(),h=+m[2];
+    var pm=/বিকেল|বিকাল|সন্ধ্যা|রাত|bikel|bikal|shondha|rat/.test(period);
+    if(/দুপুর|dupur/.test(period))pm=true;
+    if(h===12&&/রাত|rat/.test(period))return {hour:12,ampm:"AM",explicit:true};
+    if(h===12)return {hour:12,ampm:pm?"PM":"AM",explicit:true};
+    return {hour:h,ampm:pm?"PM":"AM",explicit:true};
+  }
+  m=s.match(/\b(\d{1,2}):(\d{2})\b/);
+  if(m){var hh=+m[1];return {hour:hh%12===0?12:hh%12,ampm:hh>=12?"PM":"AM",explicit:true};}
+  m=s.match(/\b(\d{1,2})\s*(টা|টায়)\b/);
+  if(m){var bh=+m[1];
+    if(bh>12&&bh<=23)return {hour:bh-12,ampm:"PM",explicit:true};
+    return {hour:bh,ampm:"",explicit:false};}
+  return null;
+}
+function aiExtractCodes(s){
+  var up=s.toUpperCase(),bd={},found=false;
+  var nameMap={SIFAT:"S",RAMIN:"R",OBITO:"O",MARUF:"M"};
+  Object.keys(nameMap).forEach(function(name){
+    var re=new RegExp("\\b"+name+"\\s*-?\\s*(\\d+)","g"),m;
+    while((m=re.exec(up))!==null){bd[nameMap[name]]=(bd[nameMap[name]]||0)+(+m[1]);found=true;}
+  });
+  var re2=/(MEX|PS|IN|S|R|O|M|K)\s*-\s*(\d+)|(^|[^A-Z])(MEX|PS|IN|S|R|O|M|K)(\d+)\b/g,m2;
+  while((m2=re2.exec(up))!==null){
+    var code=m2[1]||m2[4],cnt=+(m2[2]||m2[5]);
+    /* "6K" of 6K Fast and the K of "K2" after a category are told apart by
+       the digit coming after the letter; a bare category name has none. */
+    bd[code]=(bd[code]||0)+cnt;found=true;
+  }
+  /* spaced codes: "S 10 K 2" — speech often separates letter and number
+     ("খালি দুইটা" -> "K 2"). The preceding-char guard keeps words like
+     "5 PM" or "CR 5" from being read as codes. */
+  var re3=/(^|[^A-Z])(S|R|O|M|K)\s+(\d{1,2})\b/g,m3;
+  while((m3=re3.exec(up))!==null){
+    if(!bd[m3[2]]){bd[m3[2]]=+m3[3];found=true;}
+  }
+  return found?bd:null;
+}
+function aiExtractAmount(s,labels){
+  for(var i=0;i<labels.length;i++){
+    var m=s.match(new RegExp(labels[i]+"\\s*[:=]?\\s*(\\d[\\d,]*)","i"));
+    if(m)return num(m[1]);
+    m=s.match(new RegExp("(\\d[\\d,]*)\\s*(?:taka|tk)?\\s*"+labels[i],"i"));
+    if(m)return num(m[1]);
+  }
+  return null;
+}
+function aiShiftDate(days){
+  var d=new Date();d.setDate(d.getDate()+days);
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function aiDateLine(s,original){
+  if(/গতকাল|গত কাল|kalke chilo|yesterday/i.test(original))return aiShiftDate(-1);
+  if(/আগামীকাল|agamikal|tomorrow/i.test(original))return aiShiftDate(1);
+  var m=toAscii(original).match(/\b(\d{1,2})[\-\/.](\d{1,2})[\-\/.](\d{2,4})\b/);
+  if(m)return m[0];
+  m=s.match(/\b(\d{1,2})\s*tarik\b/i);
+  if(m)return m[1]+" tarik";
+  return "";
+}
+/* Build a parsed accounting preview from dictated/typed text.
+   Returns {parsed, rawText, draft} — draft holds what is still missing. */
+function aiBuildAccounting(q){
+  var original=String(q||"");
+  var s=aiNormalizeSpeech(original);
+  var isReport=/\n/.test(original.trim())&&/(TOTAL\s*SLOT|AM|PM|S\d|R\d|K\d|PAIBA|BLAST|SCRIM|CHAMPION)/i.test(s);
+  var aggM=s.match(/(.+?)\s*(\d+)\s*(?:slot)?\s*[×x*]\s*(\d+)\s*=\s*(\d[\d,]*)/i);
+  if(isReport||aggM){
+    var raw=isReport?original.trim():s;
+    /* a pasted report keeps its own words for the owner; a dictated
+       aggregated line is sent in the canonical format */
+    var parsed=parseReport(raw,state.presets,state.tournaments);
+    return {parsed:parsed,rawText:raw,draft:null};
+  }
+  if(/PAIBA|পাইবা/i.test(s)){
+    var pa=aiExtractAmount(s,["paiba","পাইবা"]);
+    if(pa!==null){
+      var pRaw=(matchCategory(s)||"Qualify").toUpperCase()+"\nTOTAL AMOUNT PAIBA "+pa;
+      return {parsed:parseReport(pRaw,state.presets,state.tournaments),rawText:pRaw,draft:null};
+    }
+  }
+  var cat=matchCategory(s);
+  /* "drone cost 100" is a cost, not the BD Drone category */
+  if(cat==="BD Drone"&&/(drone|ড্রোন)\s*(cost|pay|খরচ)/i.test(s)&&!/slot|S\d|K\d/i.test(s))cat="";
+  var time=aiExtractTime(s);
+  var codes=aiExtractCodes(s);
+  var bookedM=s.match(/(\d+)\s*slot\s*(booked|বুক|হয়েছে|hoise|hoyeche)?/i)
+    ||s.match(/booked\s*(\d+)/i);
+  var entry=aiExtractAmount(s,["entry fee","entry","fee"]);
+  var prize=aiExtractAmount(s,["prize pool","prize"]);
+  var draft={
+    category:cat,time:time,codes:codes,
+    bookedOnly:(!codes&&bookedM)?+bookedM[1]:null,
+    entryFee:entry,prizePool:prize,
+    status:/\bHOLD\b/i.test(s)?"hold":(/(match|ম্যাচ)\s*(cancel|বাতিল)|cancel\s*(match|ম্যাচ)/i.test(s)?"cancel":"done"),
+    dateLine:aiDateLine(s,original),
+    sponsor:aiExtractAmount(s,["sponsor"]),
+    drone:aiExtractAmount(s,["drone cost","drone pay","drone"]),
+    caster:aiExtractAmount(s,["caster cost","caster pay","caster"]),
+    graphics:aiExtractAmount(s,["graphics cost","graphics pay","graphics"]),
+    extra:aiExtractAmount(s,["extra cost","extra"]),
+    prizePaid:aiExtractAmount(s,["prize paid","paid prize"])
+  };
+  if(draft.category==="BD Drone"&&draft.drone!==null&&entry===null&&prize===null&&!codes){
+    /* only a drone cost was dictated, no match */
+  }
+  return aiDraftToParsed(draft,original);
+}
+function aiDraftToParsed(draft,original){
+  var missing=[];
+  if(!draft.category)missing.push("category");
+  if(!draft.time||!draft.time.ampm)missing.push("time");
+  if(!draft.codes&&draft.bookedOnly===null)missing.push("slots");
+  if(missing.length)return {parsed:null,rawText:"",draft:draft,missing:missing,original:original||""};
+  var codes=draft.codes||{};
+  if(!draft.codes&&draft.bookedOnly!==null){
+    codes={};
+    if(draft.bookedOnly<12)codes.K=12-draft.bookedOnly;
+  }
+  var codeText=Object.keys(codes).map(function(c){return c+codes[c];}).join("/");
+  var lines=[];
+  if(draft.dateLine)lines.push("DATE: "+draft.dateLine);
+  lines.push(draft.category.toUpperCase());
+  lines.push(draft.time.hour+draft.time.ampm+" :- "+codeText
+    +(draft.status==="hold"?" HOLD":draft.status==="cancel"?" ❌":""));
+  var raw=lines.join("\n");
+  var parsed=parseReport(raw,state.presets,state.tournaments);
+  var t=parsed.tournaments[0];
+  if(t){
+    if(draft.entryFee!==null&&draft.entryFee!==undefined)t.entryFee=draft.entryFee;
+    if(draft.prizePool!==null&&draft.prizePool!==undefined)t.prizePool=draft.prizePool;
+    if(!draft.codes&&draft.bookedOnly!==null){t.bookedSlots=draft.bookedOnly;
+      t.emptySlots=Math.max(0,12-draft.bookedOnly);t.breakdown=codes;}
+    if(draft.sponsor)t.sponsorIncome=draft.sponsor;
+    if(draft.drone)t.droneCost=draft.drone;
+    if(draft.caster)t.casterCost=draft.caster;
+    if(draft.graphics)t.graphicsCost=draft.graphics;
+    if(draft.extra)t.extraCost=draft.extra;
+    if(draft.prizePaid)t.prizePaid=draft.prizePaid;
+    /* parser warnings about preset fee/prize are stale once the user
+       dictated the amounts themselves */
+    parsed.warnings=parsed.warnings.filter(function(w){
+      if(draft.entryFee!==null&&/entry fee জানা নেই/.test(w))return false;
+      if(draft.prizePool!==null&&/prize pool জানা নেই/.test(w))return false;
+      /* dictated accounting defaults to today; the preview shows the
+         date and the user confirms it, so this warning is noise here */
+      if(!draft.dateLine&&/রিপোর্টে তারিখ পাওয়া যায়নি/.test(w))return false;
+      return true;
+    });
+  }
+  return {parsed:parsed,rawText:raw,draft:draft,original:original||""};
+}
+function aiLooksAccounting(q){
+  var s=aiNormalizeSpeech(q);
+  var low=s.toLowerCase();
+  var cat=matchCategory(s);
+  var codes=aiExtractCodes(s);
+  var time=aiExtractTime(s);
+  var addWord=/(add|যোগ|জমা|বসাও|বসিয়ে|hisab|হিসাব|entry kor|save|সেভ|submit)/i.test(q+" "+s);
+  var question=/(koto|কত|rate|রেট|kivabe|কীভাবে|কিভাবে|keno|কেন|\?)/i.test(q);
+  if(/\n/.test(q.trim())&&/(TOTAL\s*SLOT|PAIBA|S\d|K\d|\d\s*(AM|PM))/i.test(s))return true;
+  if(/PAIBA|পাইবা/i.test(s)&&/\d/.test(s))return true;
+  if(/\d+\s*[×x*]\s*\d+\s*=\s*\d+/.test(s))return true;
+  if(codes&&(time||cat))return true;
+  if(cat&&time&&/\d+\s*slot/i.test(s))return true;
+  if(addWord&&(cat||codes||time))return true;
+  if(addWord&&/(hisab|হিসাব)/i.test(q)&&!question)return true;
+  if(cat&&/(entry|prize)/i.test(s)&&/\d/.test(s)&&addWord)return true;
+  return false;
+}
+/* ---- accounting preview / verify / confirm / save ---- */
+function aiAdminCreds(){
+  var nameEl=$("#adminName"),pinEl=$("#adminPin");
+  return {
+    name:(nameEl?nameEl.value:view.adminName||"").trim(),
+    pin:(pinEl?pinEl.value:view.adminPin||"").trim()
+  };
+}
+function aiPreviewWarnings(p){
+  var warns=(p.warnings||[]).slice();
+  (p.tournaments||[]).forEach(function(t){
+    var dup=state.tournaments.some(function(x){
+      return x.date===t.date&&x.category===t.category&&x.title===t.title&&x.status===t.status;});
+    if(dup)warns.push("⚠️ Double-count হতে পারে: "+t.category+" "+t.title+" ("+dateLabel(t.date)
+      +") আগেই সেভ করা আছে। তবু add করতে চাইলে হ্যাঁ বলুন।");
+  });
+  return warns.filter(function(w,i){return warns.indexOf(w)===i;});
+}
+function aiPreviewText(p,opts){
+  opts=opts||{};
+  var lines=[];
+  lines.push(opts.title||"বুঝেছি, verify করলাম 👇");
+  var totalProfit=0;
+  (p.tournaments||[]).forEach(function(t){
+    var booked=num(t.bookedSlots),empty=num(t.emptySlots),tot=booked+empty;
+    var income=num(t.entryFee)*booked+num(t.sponsorIncome);
+    var profit=profitOf(t);totalProfit+=profit;
+    lines.push("• "+(t.category||"Category?")+" · "+(t.title||"")+" · "+dateLabel(t.date)
+      +(t.status==="hold"?" · HOLD (profit-এ ধরা হবে না)":t.status==="cancel"?" · ❌ বাতিল (profit-এ ধরা হবে না)":""));
+    lines.push("  Booked "+booked+(breakdownText(t.breakdown)?" ("+breakdownText(t.breakdown)+")":"")
+      +" + খালি "+empty+" = "+tot+(tot===12?" ✅":" ⚠️ ১২ হওয়ার কথা!"));
+    lines.push("  Entry "+(isBlank(t.entryFee)?"পরে বসাবেন":fmt(t.entryFee)+" × "+booked+" = "+fmt(num(t.entryFee)*booked))
+      +(num(t.sponsorIncome)?" + sponsor "+fmt(t.sponsorIncome):"")
+      +" · Prize "+(isBlank(t.prizePool)?"পরে বসাবেন":fmt(t.prizePool))
+      +(num(t.droneCost)?" · Drone "+fmt(t.droneCost):"")
+      +(num(t.casterCost)?" · Caster "+fmt(t.casterCost):"")
+      +(num(t.graphicsCost)?" · Graphics "+fmt(t.graphicsCost):"")
+      +(num(t.extraCost)?" · Extra "+fmt(t.extraCost):""));
+    lines.push("  Profit = "+fmt(income)+" − "+fmt(num(t.prizePool)+num(t.droneCost)+num(t.casterCost)+num(t.graphicsCost)+num(t.extraCost))
+      +" = "+fmt(profit));
+  });
+  (p.groupPayments||[]).forEach(function(g){
+    lines.push("• 💸 গ্রুপ পেমেন্ট: "+[g.section,g.title].filter(Boolean).join(" · ")
+      +" · payable "+fmt(g.payable)+" · paid "+fmt(g.paid));});
+  (p.receivables||[]).forEach(function(r){
+    lines.push("• 🧾 পাওনা: "+r.label+" · "+fmt(r.amount));});
+  (p.otherCosts||[]).forEach(function(c){
+    lines.push("• 🧮 খরচ: "+c.label+" · "+fmt(c.amount));});
+  if((p.tournaments||[]).length>1)lines.push("মোট profit: "+fmt(totalProfit));
+  (p.checks||[]).forEach(function(c){lines.push("✅ "+c);});
+  aiPreviewWarnings(p).forEach(function(w){lines.push("⚠️ "+w.replace(/^⚠️\s*/,""));});
+  if(opts.askConfirm!==false){
+    var creds=aiAdminCreds();
+    lines.push("ঠিক আছে? “হ্যাঁ / add করো” বললেই সেভ করবো"
+      +(creds.name&&creds.pin?" আর owner-এর কাছে submit-ও করে দেবো।":".")
+      +" বদলাতে চাইলে বলুন (যেমন “prize ৬০০”), বাতিল হলে “না” বলুন।");
+  }
+  return lines.join("\n");
+}
+function aiPreviewSpeak(p){
+  var ts=p.tournaments||[];
+  if(ts.length===1){
+    var t=ts[0];
+    return t.category+", "+t.title+". Booked "+num(t.bookedSlots)+"টা, খালি "+num(t.emptySlots)
+      +"টা. Entry "+(isBlank(t.entryFee)?"পরে বসাবেন":num(t.entryFee)+" টাকা")
+      +", prize "+(isBlank(t.prizePool)?"পরে বসাবেন":num(t.prizePool)+" টাকা")
+      +", profit "+profitOf(t)+" টাকা. ঠিক আছে? Add করবো?";
+  }
+  var total=ts.reduce(function(a,t){return a+profitOf(t);},0);
+  return ts.length+"টা ম্যাচ বুঝেছি, মোট profit "+total+" টাকা. ঠিক আছে? Add করবো?";
+}
+function aiMissingFields(p,skipped){
+  var out=[];
+  (p.tournaments||[]).forEach(function(t,i){
+    if(t.status!=="done")return;
+    if(!t.category&&!skipped[i+":category"])out.push({i:i,field:"category"});
+    if(isBlank(t.entryFee)&&!skipped[i+":entryFee"])out.push({i:i,field:"entryFee"});
+    if(isBlank(t.prizePool)&&!skipped[i+":prizePool"])out.push({i:i,field:"prizePool"});
+  });
+  return out;
+}
+function aiAskMissing(pend){
+  var miss=pend.draftMissing&&pend.draftMissing.length
+    ?{field:pend.draftMissing[0],draft:true}
+    :aiMissingFields(pend.parsed,pend.skipped)[0];
+  if(!miss)return null;
+  pend.asking=miss;
+  var t=pend.parsed&&pend.parsed.tournaments[miss.i];
+  var who=t?(" ("+(t.category||"ম্যাচ")+" "+(t.title||"")+")"):"";
+  var q={
+    category:"কোন category-র ম্যাচ? যেমন Mini Champion Rush, Special Blast, Daily Scrim…",
+    time:"ম্যাচটা কয়টায়? সকাল/বিকেল/রাতসহ বলুন, যেমন “বিকেল ৫টা” বা “8PM”।",
+    slots:"Slot কয়টা booked, কার কার? যেমন “S10 K2” বা “সিফাত ১০টা, খালি ২টা”।",
+    entryFee:"Entry fee কত টাকা"+who+"? জানা না থাকলে “পরে বসাবো” বলুন, আমি guess করবো না।",
+    prizePool:"Prize pool কত টাকা"+who+"? জানা না থাকলে “পরে বসাবো” বলুন, আমি guess করবো না।"
+  }[miss.field];
+  return {text:"একটা জিনিস বাকি আছে — "+q,speak:q};
+}
+function aiStartAccounting(q,opts){
+  opts=opts||{};
+  var built=opts.built||aiBuildAccounting(q);
+  var pend={parsed:built.parsed,rawText:built.rawText||"",original:q,
+    draft:built.draft||null,draftMissing:built.missing||[],skipped:{},asking:null,
+    steps:opts.steps||[]};
+  aiPending=pend;aiPendingAction=null;
+  if(pend.draftMissing.length){
+    var ask=aiAskMissing(pend);
+    return {text:(pend.steps.length?"✅ "+pend.steps.join(" → ")+"\n":"")
+      +"হিসাবটা নিচ্ছি, শুধু একটা জিনিস জানতে হবে।\n"+ask.text,speak:ask.speak};
+  }
+  if(!pend.parsed||(!pend.parsed.tournaments.length&&!pend.parsed.groupPayments.length
+      &&!pend.parsed.receivables.length&&!pend.parsed.otherCosts.length)){
+    aiPending=null;
+    return {text:"হিসাবটা ঠিক বুঝতে পারলাম না 🙏 এভাবে বলুন: “Mini Champion Rush বিকেল ৫টা, S10 K2, add করো” — category, সময় আর slot code বললেই আমি verify করে preview দেখাবো।",
+      speak:"হিসাবটা বুঝতে পারলাম না। Category, সময় আর slot code বলে আবার বলুন।"};
+  }
+  var ask2=aiAskMissing(pend);
+  if(ask2){
+    return {text:(pend.steps.length?"✅ "+pend.steps.join(" → ")+"\n":"")
+      +aiPreviewText(pend.parsed,{askConfirm:false})+"\n"+ask2.text,
+      speak:aiPreviewSpeak(pend.parsed)+" "+ask2.speak};
+  }
+  return {text:(pend.steps.length?"✅ "+pend.steps.join(" → ")+"\n":"")
+    +aiPreviewText(pend.parsed),speak:aiPreviewSpeak(pend.parsed)};
+}
+function aiApplyMissingAnswer(pend,q){
+  var miss=pend.asking;if(!miss)return null;
+  var s=aiNormalizeSpeech(q);
+  if(/(পরে বসাবো|পরে বসাব|জানি না|blank|খালি রাখো|skip|বাদ দাও)/i.test(q)){
+    if(miss.draft){
+      return {text:"এটা ছাড়া হিসাবটা সেভ করা যাবে না 🙏 "+(aiAskMissing(pend)||{}).text,
+        speak:"এটা ছাড়া সেভ করা যাবে না।"};
+    }
+    pend.skipped[miss.i+":"+miss.field]=true;pend.asking=null;
+  }else if(miss.draft){
+    if(miss.field==="category"){
+      var cat=matchCategory(s)||q.replace(/(add|করো|কর|হিসাব|ম্যাচ)/gi,"").trim();
+      if(!cat)return {text:"Category-র নামটা আবার বলুন তো?",speak:"Category-র নামটা আবার বলুন।"};
+      pend.draft.category=cat;
+    }else if(miss.field==="time"){
+      var time=aiExtractTime(s);
+      if(!time||!time.ampm)
+        return {text:"সময়টা সকাল/বিকেল/রাতসহ বলুন, যেমন “বিকেল ৫টা” বা “রাত ৮টা”।",
+          speak:"সময়টা বিকেল না রাত, সেটাসহ বলুন।"};
+      pend.draft.time=time;
+    }else if(miss.field==="slots"){
+      var codes=aiExtractCodes(s);
+      var bookedM=s.match(/(\d+)\s*slot/i);
+      if(codes)pend.draft.codes=codes;
+      else if(bookedM)pend.draft.bookedOnly=+bookedM[1];
+      else return {text:"Slot-টা এভাবে বলুন: “S10 K2” বা “সিফাত ১০টা, খালি ২টা”।",
+        speak:"Slot code-টা আবার বলুন, যেমন S10 K2।"};
+    }
+    var built=aiDraftToParsed(pend.draft,pend.original);
+    pend.parsed=built.parsed;pend.rawText=built.rawText||"";
+    pend.draftMissing=built.missing||[];pend.asking=null;
+    if(pend.draftMissing.length){
+      var ask=aiAskMissing(pend);
+      return {text:ask.text,speak:ask.speak};
+    }
+  }else{
+    var t=pend.parsed.tournaments[miss.i];
+    if(miss.field==="category"){
+      var cat2=matchCategory(s)||q.trim();
+      t.category=cat2;t.type=typeForCategory(cat2,"");
+      var preset=presetFor(state.presets,cat2);
+      if(preset){
+        if(isBlank(t.entryFee)&&!isBlank(preset.entryFee))t.entryFee=preset.entryFee;
+        if(isBlank(t.prizePool)&&!isBlank(preset.prizePool))t.prizePool=preset.prizePool;
+      }
+    }else{
+      var amtM=s.match(/(\d[\d,]*)/);
+      if(!amtM)return {text:"টাকার পরিমাণটা শুধু সংখ্যায় বলুন, যেমন “৬০” বা “৫২০ টাকা”।",
+        speak:"টাকার পরিমাণটা সংখ্যায় বলুন।"};
+      t[miss.field]=num(amtM[1]);
+    }
+    pend.asking=null;
+  }
+  var ask2=aiAskMissing(pend);
+  if(ask2)return {text:aiPreviewText(pend.parsed,{askConfirm:false})+"\n"+ask2.text,
+    speak:ask2.speak};
+  return {text:aiPreviewText(pend.parsed),speak:aiPreviewSpeak(pend.parsed)};
+}
+function aiSubmitPendingToOwner(pend,creds){
+  return sha256Hex(creds.pin).then(function(hash){
+    if(hash!==ADMIN_PIN_HASH)throw new Error("pin");
+    if(!fbInit()||!fbDb)throw new Error("net");
+    return fbDb.collection("submissions").add({
+      adminName:creds.name,rawText:pend.rawText||pend.original,
+      entries:entriesFromPreview(pend.parsed),
+      createdAt:firebase.firestore.FieldValue.serverTimestamp(),status:"pending"
+    });
+  });
+}
+function aiConfirmAccounting(pend){
+  var p=pend.parsed;
+  var creds=aiAdminCreds();
+  var counts={t:p.tournaments.length,g:p.groupPayments.length,
+    r:p.receivables.length,c:p.otherCosts.length};
+  p.tournaments.forEach(function(t){var e=cloneClean(t);e.id=uid();state.tournaments.push(e);});
+  p.groupPayments.forEach(function(g){var e=cloneClean(g);e.id=uid();state.groupPayments.push(e);});
+  p.receivables.forEach(function(r){var e=cloneClean(r);e.id=uid();state.receivables.push(e);});
+  p.otherCosts.forEach(function(c){var e=cloneClean(c);e.id=uid();state.otherCosts.push(e);});
+  view.date=p.date;view.month=monthOf(p.date);
+  if(view.preview===p)view.preview=null;
+  aiPending=null;
+  save();render();
+  var totalProfit=p.tournaments.reduce(function(a,t){return a+profitOf(t);},0);
+  var base="✅ হিসাব add হয়ে গেছে! "
+    +(counts.t?counts.t+"টা ম্যাচ":"")
+    +(counts.g?" · "+counts.g+"টা গ্রুপ পেমেন্ট":"")
+    +(counts.r?" · "+counts.r+"টা পাওনা":"")
+    +(counts.c?" · "+counts.c+"টা খরচ":"")
+    +(counts.t?" · মোট profit "+fmt(totalProfit):"")
+    +"। "+dateLabel(p.date)+"-এর হিসাবে দেখতে পাবেন।";
+  if(!(creds.name&&creds.pin)){
+    return Promise.resolve({text:base+"\nনাম + PIN বসানো ছিল না, তাই owner-এর কাছে submit হয়নি — এই browser-এ সেভ হয়েছে। Admin হলে 📋 পেস্ট ট্যাবে নাম + PIN বসিয়ে রাখলে পরেরবার submit-ও হয়ে যাবে।",
+      speak:"হিসাব add হয়ে গেছে। নাম আর PIN ছিল না, তাই owner-এর কাছে submit হয়নি।"});
+  }
+  return aiSubmitPendingToOwner(pend,creds).then(function(){
+    view.adminName=creds.name;view.adminPin="";
+    var pinEl=$("#adminPin");if(pinEl)pinEl.value="";
+    return {text:base+"\n📤 Owner-এর কাছেও submit হয়ে গেছে, "+creds.name+"! Owner দেখে approve করবেন।",
+      speak:"হিসাব add হয়ে গেছে, owner-এর কাছেও submit হয়ে গেছে।"};
+  },function(err){
+    var why=err&&err.message==="pin"
+      ?"PIN ঠিক ছিল না, তাই owner-এর কাছে submit হয়নি ❌"
+      :"নেটের সমস্যায় owner-এর কাছে submit হয়নি 🙏";
+    return {text:base+"\n"+why+" হিসাবটা এই browser-এ সেভ আছে — 📋 পেস্ট ট্যাব থেকে আবার submit করতে পারবেন।",
+      speak:"হিসাব সেভ হয়েছে, কিন্তু owner-এর কাছে submit হয়নি।"};
+  });
+}
+/* ---- agent page actions: the agent really clicks/fills the page ---- */
+function aiGoTab(tab,steps){
+  var names={daily:"হিসাব (dashboard)",paste:"Paste",monthly:"মাসিক",salary:"বেতন",
+    payments:"পেমেন্ট",owner:"Owner",settings:"সেটিংস"};
+  if(view.tab===tab){steps.push(names[tab]+" tab-এই আছি");return;}
+  switchTab(tab);
+  steps.push(names[tab]+" tab খুললাম");
+}
+function aiFillPaste(text,steps){
+  aiGoTab("paste",steps);
+  view.pasteText=text;
+  var box=$("#pasteBox");
+  if(box){
+    box.value=text;
+    try{box.dispatchEvent(new Event("input",{bubbles:true}));}catch(e){}
+  }
+  steps.push("report paste box-এ বসালাম");
+}
+function aiClickParse(steps){
+  aiGoTab("paste",steps);
+  var box=$("#pasteBox");
+  if(box)view.pasteText=box.value;
+  var btn=$("#parseBtn");
+  if(btn)btn.click();
+  steps.push("“হিসাব বের করুন” click করে parse করলাম");
+  return view.preview;
+}
+function aiScrollTo(el,label,steps){
+  if(el&&el.scrollIntoView){try{el.scrollIntoView({behavior:"smooth",block:"center"});}catch(e){}}
+  steps.push(label+"-এ scroll করলাম");
+}
+function aiDictateHelp(){
+  return {text:"মুখে হিসাব add করা খুব সহজ 🎤\n"
+    +"১) 🎤 একবার চাপুন — আমি শুনতে থাকবো, যতক্ষণ ইচ্ছা কথা বলুন। বন্ধ করতে শুধু বলুন “off হয়ে যাও”।\n"
+    +"২) হিসাবটা এভাবে বলুন:\n"
+    +"   “Mini Champion Rush বিকেল ৫টা, S10 K2, add করো”\n"
+    +"   বা “স্পেশাল ব্লাস্ট রাত ৮টা, সিফাত ৯টা, খালি ৩টা”\n"
+    +"   বা পুরো admin report-এর মতো: category, তারপর “8PM :- S10/MEX2 ✅”\n"
+    +"৩) আমি slot যোগ করে ১২ হলো কিনা, entry × booked, prize আর profit — সব verify করে preview বলবো।\n"
+    +"৪) ঠিক থাকলে “হ্যাঁ” বললেই add করে দেবো। 📋 পেস্ট ট্যাবে নাম + PIN বসানো থাকলে owner-এর কাছে submit-ও করে দেবো।\n"
+    +"কিছু বাদ গেলে (category / সময় / entry fee / prize) আমি শুধু সেটাই জিজ্ঞেস করবো — guess করবো না।\n"
+    +"আর page-এর কাজও বলতে পারেন: “Paste tab খোলো”, “report বসিয়ে parse করো”, “মাসিক হিসাব দেখাও”, “CSV download করো”, “template copy করো” — আমি নিজে click করে করে দেবো।",
+    speak:"মাইক একবার চেপে বলুন, Mini Champion Rush বিকেল পাঁচটা, S10 K2, add করো। আমি verify করে preview বলবো, হ্যাঁ বললেই add করে দেবো। বন্ধ করতে বলুন, off হয়ে যাও।"};
+}
+var AI_MONTH_NAMES={"জানুয়ারি":1,"ফেব্রুয়ারি":2,"মার্চ":3,"এপ্রিল":4,"মে":5,"জুন":6,"জুলাই":7,
+  "আগস্ট":8,"সেপ্টেম্বর":9,"অক্টোবর":10,"নভেম্বর":11,"ডিসেম্বর":12,
+  january:1,february:2,march:3,april:4,may:5,june:6,july:7,august:8,september:9,october:10,november:11,december:12};
+function aiActionIntent(q){
+  var s=aiNormalizeSpeech(q),low=s.toLowerCase(),orig=q.toLowerCase();
+  var steps=[];
+  function done(text,speak){
+    return {text:"✅ "+steps.join(" → ")+(text?"\n"+text:""),speak:speak||steps.join(", ")};
+  }
+  /* close / open the AI itself */
+  if(/(ai|এআই|agent|সহকারী).*(বন্ধ|close|off|লুকাও)|(বন্ধ|close).*(ai|এআই|agent|সহকারী)/i.test(q)){
+    setTimeout(function(){aiClose();},500);
+    return {text:"ঠিক আছে, AI বন্ধ করছি 👋 আবার দরকার হলে 🤖 চাপুন।",speak:"",noSpeak:true};
+  }
+  if(/(ai|এআই|agent|সহকারী).*(খোলো|খুলো|open|চালু)/i.test(q)){
+    aiOpen();steps.push("AI খুললাম");return done("বলুন, কী করবো?");
+  }
+  /* delete (destructive — always confirm first) */
+  if(/(delete|মুছে|মুছো|মুছুন|বাদ দিয়ে দাও)/i.test(q)&&/(ম্যাচ|হিসাব|match|entry|শেষ)/i.test(q)){
+    var ts=state.tournaments.slice().sort(function(a,b){return a.date<b.date?-1:1;});
+    var last=ts[ts.length-1];
+    if(!last)return {text:"মুছার মতো কোনো ম্যাচ সেভ করা নেই।",speak:"মুছার মতো ম্যাচ নেই।"};
+    aiPendingAction={type:"delete",id:last.id,
+      label:(last.category||"")+" "+(last.title||"")+" ("+dateLabel(last.date)+")"};
+    return {text:"⚠️ শেষ ম্যাচটা মুছতে চান?\n• "+aiPendingAction.label+" · profit "+fmt(profitOf(last))
+      +"\nনিশ্চিত হলে “হ্যাঁ” বলুন, না হলে “না”।",
+      speak:"শেষ ম্যাচটা মুছবো? নিশ্চিত হলে হ্যাঁ বলুন।"};
+  }
+  /* copy admin template (real click) */
+  if(/(template|format|ফরম্যাট).*(copy|কপি)|(copy|কপি).*(template|format|ফরম্যাট)/i.test(q)){
+    aiGoTab("paste",steps);
+    var cb=$("#copyTpl");if(cb)cb.click();
+    steps.push("“ফরম্যাট কপি” click করলাম");
+    return done("Admin report format copy হয়েছে 📋 অ্যাডমিনদের পাঠিয়ে দিন।","Format copy হয়েছে।");
+  }
+  /* download CSV / report (real click) */
+  if(/(csv|download|ডাউনলোড)/i.test(q)){
+    aiGoTab("monthly",steps);
+    var db=$("#csvBtn");if(db)db.click();
+    steps.push("CSV download click করলাম");
+    return done(monthLabel(view.month)+"-এর CSV download হচ্ছে ⬇️","CSV download হচ্ছে।");
+  }
+  /* owner login / logout (real click) */
+  if(/owner.*(login|লগইন)|(login|লগইন).*owner/i.test(q)){
+    var ob=$("#ownerBtn");if(ob)ob.click();
+    steps.push("Owner login click করলাম");
+    return done(isOwner()?"আপনি আগেই owner হিসেবে login করা আছেন ✅":"Google login-এর window খুলছে 🔐",
+      "Owner login খুলছি।");
+  }
+  if(/owner.*(logout|লগআউট)|(logout|লগআউট)/i.test(q)){
+    aiGoTab("owner",steps);
+    var lb=$("#ownerLogoutBtn");if(lb)lb.click();
+    steps.push("Logout click করলাম");
+    return done("Owner logout হয়েছে।","Logout হয়েছে।");
+  }
+  /* fill paste box (+ optionally parse) with a dictated report */
+  var fillWord=/(paste|পেস্ট).*(বসাও|বসিয়ে|লিখো|fill|bosao)|(বসাও|বসিয়ে দাও).*(paste|পেস্ট)/i.test(q);
+  var parseWord=/(parse|হিসাব বের|preview)/i.test(q);
+  if(fillWord||(parseWord&&aiLooksAccounting(q))){
+    var content=q;
+    var colon=q.indexOf(":");
+    if(colon>-1&&colon<48&&q.length-colon>12)content=q.slice(colon+1).trim();
+    else content=q.replace(/(paste|পেস্ট)\s*(tab|ট্যাব)?\s*(এ|তে)?\s*(বসিয়ে|বসাও|লিখো|দাও)?/gi,"")
+      .replace(/(parse|preview)\s*(করে|করো|কর|দেখাও)?/gi,"")
+      .replace(/হিসাব বের\s*(করে|করো|কর)?/g,"").trim();
+    var built=aiBuildAccounting(content);
+    var raw=built.rawText||content;
+    aiFillPaste(raw,steps);
+    if(!parseWord){
+      return done("Report paste box-এ বসানো হয়েছে 📋 এখন “parse করো” বললেই হিসাব বের করে preview দেখাবো।",
+        "Report বসিয়েছি। Parse করতে বলুন।");
+    }
+    if(parseWord){
+      var parsed=aiClickParse(steps);
+      if(parsed&&(parsed.tournaments.length||parsed.groupPayments.length
+          ||parsed.receivables.length||parsed.otherCosts.length)){
+        aiPending={parsed:parsed,rawText:view.parsedText||raw,original:content,
+          draft:null,draftMissing:[],skipped:{},asking:null,steps:[]};
+        var ask=aiAskMissing(aiPending);
+        aiScrollTo($("#pvSubmit")||$("#pvSave"),"Preview",steps);
+        if(ask)return {text:"✅ "+steps.join(" → ")+"\n"+aiPreviewText(parsed,{askConfirm:false})+"\n"+ask.text,
+          speak:ask.speak};
+        return {text:"✅ "+steps.join(" → ")+"\n"+aiPreviewText(parsed),speak:aiPreviewSpeak(parsed)};
+      }
+      return done("Preview-তে কিছু বোঝা যায়নি 🙏 report-টা format মিলিয়ে আবার বলুন/পেস্ট করুন।",
+        "Preview-তে কিছু বোঝা যায়নি।");
+    }
+  }
+  /* parse whatever is already in the paste box */
+  if(parseWord&&/(করো|কর|দেখাও|বের)/.test(q)){
+    var box0=$("#pasteBox");
+    var existing=(box0?box0.value:view.pasteText||"").trim();
+    if(!existing&&aiPending&&aiPending.rawText)existing=aiPending.rawText;
+    if(!existing){
+      aiGoTab("paste",steps);
+      return done("Paste box খালি আছে — আগে report-টা পেস্ট করুন বা মুখে বলুন, আমি বসিয়ে parse করে দেবো।",
+        "Paste box খালি আছে।");
+    }
+    if(!box0||box0.value.trim()!==existing)aiFillPaste(existing,steps);
+    var parsed2=aiClickParse(steps);
+    if(parsed2&&(parsed2.tournaments.length||parsed2.groupPayments.length
+        ||parsed2.receivables.length||parsed2.otherCosts.length)){
+      aiPending={parsed:parsed2,rawText:view.parsedText||existing,original:existing,
+        draft:null,draftMissing:[],skipped:{},asking:null,steps:[]};
+      var ask2=aiAskMissing(aiPending);
+      aiScrollTo($("#pvSubmit")||$("#pvSave"),"Preview",steps);
+      if(ask2)return {text:"✅ "+steps.join(" → ")+"\n"+aiPreviewText(parsed2,{askConfirm:false})+"\n"+ask2.text,
+        speak:ask2.speak};
+      return {text:"✅ "+steps.join(" → ")+"\n"+aiPreviewText(parsed2),speak:aiPreviewSpeak(parsed2)};
+    }
+    return done("Preview-তে কিছু বোঝা যায়নি 🙏 format মিলিয়ে আবার পেস্ট করুন।","কিছু বোঝা যায়নি।");
+  }
+  /* save / submit button click (confirm first) */
+  if(/(submit|জমা)/i.test(q)&&/(করো|কর|দাও|click|চাপো|পাঠাও)/i.test(q)){
+    if(aiPending&&!aiPending.asking)return null; /* accounting confirm handles it */
+    if(!view.preview){
+      aiGoTab("paste",steps);
+      return done("Submit করার মতো preview নেই — আগে report পেস্ট করে “হিসাব বের করুন” চাপুন, বা মুখে হিসাব বলুন।",
+        "আগে preview বের করতে হবে।");
+    }
+    aiPendingAction={type:"domSubmit",label:"Owner-এর কাছে submit"};
+    return {text:"📤 Preview-টা owner-এর কাছে submit করবো?\nনিশ্চিত হলে “হ্যাঁ” বলুন।",
+      speak:"Submit করবো? হ্যাঁ বলুন।"};
+  }
+  if(/(save|সেভ)/i.test(q)&&/(করো|কর|দাও|click|চাপো)/i.test(q)&&view.preview&&!aiPending){
+    aiPendingAction={type:"domSave",label:"নিজের browser-এ সেভ"};
+    return {text:"✅ Preview-টা নিজের browser-এ সেভ করবো?\nনিশ্চিত হলে “হ্যাঁ” বলুন।",
+      speak:"সেভ করবো? হ্যাঁ বলুন।"};
+  }
+  /* month navigation / filter */
+  if(/(আগের মাস|previous month|prev month)/i.test(q)){
+    var mp=$("#mPrev");if(mp)mp.click();else{view.month=shiftMonth(view.month,-1);render();}
+    steps.push("আগের মাসে গেলাম");
+    return done(monthLabel(view.month)+"-এর হিসাব দেখাচ্ছি 📅",monthLabel(view.month)+" দেখাচ্ছি।");
+  }
+  if(/(পরের মাস|next month)/i.test(q)){
+    var mn=$("#mNext");if(mn)mn.click();else{view.month=shiftMonth(view.month,1);render();}
+    steps.push("পরের মাসে গেলাম");
+    return done(monthLabel(view.month)+"-এর হিসাব দেখাচ্ছি 📅",monthLabel(view.month)+" দেখাচ্ছি।");
+  }
+  var monthHit=null;
+  Object.keys(AI_MONTH_NAMES).forEach(function(name){
+    if(orig.indexOf(name)>-1||low.indexOf(name)>-1)monthHit=AI_MONTH_NAMES[name];});
+  if(monthHit&&/(মাস|month|হিসাব|দেখাও|যাও|খোলো|filter|ফিল্টার)/i.test(q)){
+    var yearM=s.match(/\b(20\d{2})\b/);
+    var year=yearM?+yearM[1]:+view.month.slice(0,4);
+    view.month=year+"-"+String(monthHit).padStart(2,"0");
+    if(/(মাসিক|monthly)/i.test(q))aiGoTab("monthly",steps);else render();
+    steps.push(monthLabel(view.month)+" filter করলাম");
+    var ms=monthSummary(view.month);
+    return done(monthLabel(view.month)+": ম্যাচ "+ms.done+"টা, নেট লাভ/লস "+fmt(ms.net)
+      +", prize বাকি "+fmt(ms.pending)+"।",monthLabel(view.month)+"-এর নেট "+ms.net+" টাকা।");
+  }
+  /* category / type filter on the daily tab */
+  if(/(filter|ফিল্টার|শুধু)/i.test(q)){
+    var catF=matchCategory(s);
+    var typeMap=[[/international|ইন্টারন্যাশনাল/i,"international"],[/weekly|উইকলি/i,"weekly"],
+      [/friday|ফ্রাইডে/i,"friday"],[/\bfree\b|ফ্রি/i,"free"],[/\bbig\b|বড়/i,"big"],[/regular|রেগুলার/i,"regular"]];
+    var typeHit=null;
+    typeMap.forEach(function(pair){if(pair[0].test(q+" "+s))typeHit=pair[1];});
+    if(catF){
+      view.categoryFilter=catF;view.typeFilter="all";
+      aiGoTab("daily",steps);render();
+      steps.push("শুধু "+catF+" filter করলাম");
+      return done("আজকের শুধু "+catF+" ম্যাচ দেখাচ্ছি 🎯 filter মুছতে “filter মুছো” বলুন।",
+        "শুধু "+catF+" দেখাচ্ছি।");
+    }
+    if(typeHit){
+      view.categoryFilter="";
+      aiGoTab("daily",steps);
+      var chip=$('[data-type-filter="'+typeHit+'"]');
+      if(chip)chip.click();else{view.typeFilter=typeHit;render();}
+      steps.push(TYPES[typeHit]+" filter click করলাম");
+      return done("শুধু "+TYPES[typeHit]+" ম্যাচ দেখাচ্ছি 🎯","শুধু "+TYPES[typeHit]+" দেখাচ্ছি।");
+    }
+  }
+  if(/(filter|ফিল্টার)\s*(মুছো|মুছে|clear|বাদ)/i.test(q)){
+    view.categoryFilter="";view.typeFilter="all";
+    aiGoTab("daily",steps);render();
+    steps.push("filter মুছে সব দেখালাম");
+    return done("সব ম্যাচ দেখাচ্ছি 📅","সব ম্যাচ দেখাচ্ছি।");
+  }
+  /* new match form */
+  if(/(নতুন ম্যাচ|ম্যাচ যোগ|add match)/i.test(q)&&/(form|ফর্ম|খোলো|করো|দাও)/i.test(q)){
+    aiGoTab("daily",steps);
+    var fab=$("#fabAdd");if(fab)fab.click();
+    steps.push("“+ ম্যাচ যোগ” click করলাম");
+    return done("ম্যাচ যোগের form খুলেছে ✍️","Form খুলেছে।");
+  }
+  /* tab navigation */
+  var tabMap=[
+    [/paste|পেস্ট/i,"paste"],[/monthly|মাসিক/i,"monthly"],
+    [/owner|অনার/i,"owner"],[/settings|সেটিংস|preset/i,"settings"],
+    [/salary|বেতন/i,"salary"],[/payments|পেমেন্ট/i,"payments"],
+    [/dashboard|home|daily|হিসাব/i,"daily"]
+  ];
+  var verb=/(খোলো|খুলো|যাও|দেখাও|নাও|open|go|show|tab|ট্যাব|page|পেজ|panel|প্যানেল)/i.test(q);
+  if(verb){
+    for(var i=0;i<tabMap.length;i++){
+      if(tabMap[i][0].test(q)){
+        /* plain questions like "বেতন কত?" / "মাসের লাভ কত?" are not navigation */
+        if(/(কত|koto|\?)/i.test(q)&&!/(tab|ট্যাব|page|পেজ|panel|খোলো|খুলো|যাও)/i.test(q))break;
+        var tab=tabMap[i][1];
+        aiGoTab(tab,steps);
+        var extra="";
+        if(tab==="monthly"){var ms2=monthSummary(view.month);
+          extra=monthLabel(view.month)+": নেট লাভ/লস "+fmt(ms2.net)+", ম্যাচ "+ms2.done+"টা।";}
+        if(tab==="daily")extra="আজকের লাভ/লস "+fmt(dayProfit(todayStr()))+"।";
+        if(tab==="salary")extra="মাসিক বেতন মোট "+fmt(salaryTotal())+"।";
+        return done(extra,steps[0]+"।");
+      }
+    }
+  }
+  /* scroll */
+  if(/(scroll|স্ক্রল|উপরে যাও|নিচে যাও|top|bottom)/i.test(q)){
+    if(/(উপরে|top)/i.test(q)){window.scrollTo({top:0,behavior:"smooth"});steps.push("পেজের উপরে scroll করলাম");}
+    else{window.scrollTo({top:document.body?document.body.scrollHeight:99999,behavior:"smooth"});
+      steps.push("পেজের নিচে scroll করলাম");}
+    return done("","Scroll করলাম।");
+  }
+  return null;
+}
+function aiExecutePendingAction(act){
+  var steps=[];
+  if(act.type==="delete"){
+    var t=byId(state.tournaments,act.id);
+    if(t){removeById(state.tournaments,act.id);save();render();}
+    return {text:"🗑 মুছে ফেলেছি: "+act.label,speak:"মুছে ফেলেছি।"};
+  }
+  if(act.type==="domSave"){
+    aiGoTab("paste",steps);
+    var sb=$("#pvSave");
+    if(!sb)return {text:"সেভ করার মতো preview আর নেই 🙏 আবার report parse করুন।",speak:"Preview নেই।"};
+    sb.click();aiPending=null;
+    steps.push("“নিজের browser-এ সেভ করুন” click করলাম");
+    return {text:"✅ "+steps.join(" → ")+"\nহিসাব সেভ হয়ে গেছে ✅",speak:"হিসাব সেভ হয়ে গেছে।"};
+  }
+  if(act.type==="domSubmit"){
+    var creds=aiAdminCreds();
+    aiGoTab("paste",steps);
+    if(!creds.name||!creds.pin){
+      var focusEl=!creds.name?$("#adminName"):$("#adminPin");
+      if(focusEl)focusEl.focus();
+      return {text:"✅ "+steps.join(" → ")
+        +"\nSubmit করতে আগে নিজের নাম আর PIN বসান — cursor-টা সেখানেই রেখেছি। বসিয়ে “submit করো” বললেই আমি click করে দেবো।",
+        speak:"আগে নাম আর PIN বসান।"};
+    }
+    var ub=$("#pvSubmit");
+    if(!ub)return {text:"Submit করার মতো preview আর নেই 🙏 আবার report parse করুন।",speak:"Preview নেই।"};
+    ub.click();aiPending=null;
+    steps.push("“Owner-এর কাছে Submit করুন” click করলাম");
+    return {text:"✅ "+steps.join(" → ")+"\n📤 Submit হচ্ছে — page-এর message-টা দেখুন, সফল হলে ওখানেই লেখা উঠবে।",
+      speak:"Submit click করেছি।"};
+  }
+  return {text:"ঠিক আছে।",speak:"ঠিক আছে।"};
+}
+function aiHandleLocal(q){
+  /* pending confirm for a page action / destructive action */
+  if(aiPendingAction){
+    if(aiIsYes(q)){var act=aiPendingAction;aiPendingAction=null;return aiExecutePendingAction(act);}
+    if(aiIsNo(q)){aiPendingAction=null;
+      return {text:"ঠিক আছে, বাতিল করলাম — কিছুই বদলাইনি।",speak:"বাতিল করলাম।"};}
+    aiPendingAction=null; /* a new instruction replaces the pending confirm */
+  }
+  if(aiPending){
+    var pend=aiPending;
+    if(pend.asking){
+      if(aiIsNo(q)&&!/(পরে বসাবো|জানি না)/.test(q)){
+        aiPending=null;
+        return {text:"ঠিক আছে, হিসাবটা বাতিল করলাম — add হয়নি।",speak:"হিসাব বাতিল করলাম।"};
+      }
+      return aiApplyMissingAnswer(pend,q);
+    }
+    if(aiIsYes(q))return aiConfirmAccounting(pend);
+    if(aiIsNo(q)){
+      aiPending=null;
+      return {text:"ঠিক আছে, হিসাবটা বাতিল করলাম — add হয়নি। আবার বলতে চাইলে category, সময়, slot বলে বলুন।",
+        speak:"হিসাব বাতিল করলাম।"};
+    }
+    /* correction to the preview, e.g. "prize ৬০০" / "entry ৮৫ টাকা" */
+    var s=aiNormalizeSpeech(q);
+    var corrField=null,corrAmt=null;
+    [["prizePool",["prize pool","prize"]],["entryFee",["entry fee","entry","fee"]],
+     ["droneCost",["drone cost","drone"]],["casterCost",["caster cost","caster"]],
+     ["sponsorIncome",["sponsor"]],["extraCost",["extra cost","extra"]]].forEach(function(pair){
+      if(corrField)return;
+      var amt=aiExtractAmount(s,pair[1]);
+      if(amt!==null){corrField=pair[0];corrAmt=amt;}
+    });
+    if(corrField&&pend.parsed.tournaments.length&&!aiLooksAccounting(q)){
+      pend.parsed.tournaments.forEach(function(t){t[corrField]=corrAmt;});
+      return {text:"বদলে দিলাম ✏️\n"+aiPreviewText(pend.parsed),speak:aiPreviewSpeak(pend.parsed)};
+    }
+    if(aiLooksAccounting(q))return aiStartAccounting(q);
+    var actRes=aiActionIntent(q);
+    if(actRes){
+      if(aiPending===pend&&!aiPendingAction)
+        actRes.text+="\n(আগের হিসাবটা এখনো add হয়নি — “হ্যাঁ” বললেই add করবো, “না” বললে বাতিল।)";
+      return actRes;
+    }
+    var fb=null;
+    try{fb=aiFallback(q,"local");}catch(e){fb=null;}
+    if(fb)return {text:fb+"\n(আগের হিসাবটা এখনো add হয়নি — “হ্যাঁ” বললেই add করবো, “না” বললে বাতিল।)",
+      speak:fb};
+    return null;
+  }
+  if(/(মুখে হিসাব|voice.*হিসাব|হিসাব.*(কীভাবে|কিভাবে|কেমনে).*(add|যোগ|দেবো|দিবো|বলবো)|কীভাবে হিসাব (add|যোগ)|how to add|dictate)/i.test(q))
+    return aiDictateHelp();
+  var action=aiActionIntent(q);
+  if(action)return action;
+  if(aiLooksAccounting(q))return aiStartAccounting(q);
+  if(/^(add|যোগ|জমা)\s*(করো|কর|koro|kor)?[।.! ]*$/i.test(q.trim())
+     ||/হিসাব\s*(add|যোগ)\s*(করো|কর)/i.test(q))
+    return {text:"অবশ্যই! হিসাবটা বলুন — category, সময় আর slot। যেমন: “Mini Champion Rush বিকেল ৫টা, S10 K2, add করো”। আমি verify করে preview দেখাবো, আপনি হ্যাঁ বললেই add করে দেবো।",
+      speak:"হিসাবটা বলুন, category, সময় আর slot।"};
+  return null;
+}
 function aiFallback(q,reason){
   var lang=aiLangOf(q),s=toAscii(q).toLowerCase();
   var cat=matchCategory(q);
   if(/\b(hi|hello|hey|salam|assalamu|হাই|হ্যালো|সালাম)\b/.test(s)&&s.length<30)
-    return aiPick(lang,"আসসালামু আলাইকুম! 👋 আমি MEX Tanim-এর AI সহকারী। হিসাব, rate, slot code, paste format — যা জানতে চান বলুন, voice-এও বলতে পারেন 🎤",
-      "Hello! 👋 I'm the MEX Tanim AI assistant. Ask me about accounting, rates, slot codes or the paste format — voice works too 🎤");
+    return aiPick(lang,"আসসালামু আলাইকুম! 👋 আমি MEX Tanim-এর AI সহকারী। 🎤 একবার চাপলেই আমি শুনতে থাকবো — যতক্ষণ ইচ্ছা কথা বলুন, বন্ধ করতে “off হয়ে যাও” বলুন। মুখে হিসাব বললেই verify করে add করে দেবো, যেমন: “Mini Champion Rush বিকেল ৫টা, S10 K2, add করো”।",
+      "Hello! 👋 I'm the MEX Tanim AI assistant. Tap 🎤 once and I'll keep listening as long as you talk — say “off” to stop. Dictate accounting like “Mini Champion Rush 5pm, S10 K2, add” and I'll verify and add it.");
   if(/ki korte|what can you|help|সাহায্য|কী পারো|কি পারো/.test(s))
-    return aiPick(lang,"আমি পারি:\n• Category rate (entry fee / prize pool)\n• Slot code: S, R, O, M, MEX, IN, K\n• Admin report paste format\n• আজকের / মাসের লাভ, বাকি prize, PAIBA, বেতন\n• Profit হিসাবের নিয়ম\nবাংলা, Banglish বা English — যেভাবে খুশি জিজ্ঞেস করুন।",
-      "I can help with:\n• Category rates (entry fee / prize pool)\n• Slot codes: S, R, O, M, MEX, IN, K\n• Admin report paste format\n• Today's / this month's profit, pending prize, PAIBA, salaries\n• How profit is calculated\nAsk in Bengali, Banglish or English.");
+    return aiPick(lang,"আমি পারি:\n• 🎤 Continuous voice — একবার mic চাপলে শুনতেই থাকবো, “off হয়ে যাও” না বললে বন্ধ হবো না\n• মুখে/লিখে হিসাব add — “Mini Champion Rush বিকেল ৫টা, S10 K2, add করো” বললেই verify করে preview, হ্যাঁ বললে সেভ (+ নাম/PIN থাকলে owner submit)\n• Page-এর কাজ নিজে করা — tab খোলা, paste-এ report বসিয়ে parse, preview, save/submit click, filter, CSV download, template copy\n• Category rate, slot code, paste format, আজকের/মাসের লাভ, বাকি prize, PAIBA, বেতন\nবাংলা, Banglish বা English — যেভাবে খুশি বলুন।",
+      "I can:\n• 🎤 Continuous voice — tap the mic once, I keep listening until you say “off”\n• Add accounting by voice/text — say “Mini Champion Rush 5pm, S10 K2, add”, I verify, preview, and save on your yes (plus owner submit if name+PIN are filled)\n• Act on the page myself — open tabs, fill paste + parse, preview, save/submit clicks, filters, CSV download, copy template\n• Rates, slot codes, paste format, profit, pending prize, PAIBA, salaries\nAsk in Bengali, Banglish or English.");
   if(cat&&/(rate|fee|prize|entry|koto|কত|দাম)/.test(s)){
     var p=presetFor(state.presets,cat);
     if(p)return cat+" — entry fee: "+(isBlank(p.entryFee)?aiPick(lang,"পরে বসাবেন (এখনো ঠিক হয়নি)","to be set later"):fmt(p.entryFee))
@@ -1811,7 +2713,7 @@ function aiFallback(q,reason){
     return aiPick(lang,"Slot booking code:\n• S = Sifat\n• R = Ramin\n• O = Obito\n• M = Maruf\n• MEX = MEX\n• IN = IN\n• PS = PS\n• K = খালি slot\n\nউদাহরণ: 8PM :- S10/MEX2 ✅ মানে Sifat ১০টা, MEX ২টা — মোট ১২টা booked। K থাকলে slot খালি (🔴)।",
       "Slot booking codes:\n• S = Sifat\n• R = Ramin\n• O = Obito\n• M = Maruf\n• MEX = MEX\n• IN = IN\n• PS = PS\n• K = empty slot\n\nExample: 8PM :- S10/MEX2 ✅ means Sifat booked 10, MEX 2 — 12 booked in total. K means empty slots (🔴).");
   if(/(paste|format|report|submit|joma|পেস্ট|ফরম্যাট|রিপোর্ট|জমা)/.test(s))
-    return aiPick(lang,"Admin report এভাবে পাঠান। তারপর 📋 পেস্ট ট্যাবে নিজের নাম + PIN দিয়ে রিপোর্ট বসিয়ে “হিসাব বের করুন” চাপুন, preview দেখে “Owner-এর কাছে Submit করুন” চাপলেই owner পেয়ে যাবেন:\n\n"+TEMPLATE_TEXT
+    return aiPick(lang,"Admin report এভাবে পাঠান। মুখে বললেও হবে — “Mini Champion Rush বিকেল ৫টা, S10 K2, add করো”। অথবা আমাকে বলুন “paste-এ বসিয়ে parse করো”, আমি নিজে 📋 পেস্ট ট্যাব খুলে report বসিয়ে হিসাব বের করে preview দেখাবো। নাম + PIN বসানো থাকলে হ্যাঁ বললেই owner-এর কাছে submit-ও করে দেবো:\n\n"+TEMPLATE_TEXT
       +"\n\n✅ = ১২টা booked, 🔴 = slot খালি, HOLD / ❌ = profit-এ ধরা হবে না।",
       "Send the admin report like this. Then in the 📋 Paste tab enter your name + PIN, paste the report, tap “হিসাব বের করুন”, check the preview and tap Submit — the owner will receive it:\n\n"+TEMPLATE_TEXT
       +"\n\n✅ = 12 booked, 🔴 = empty slots, HOLD / ❌ = not counted in profit.");
@@ -1875,6 +2777,11 @@ function aiSystemPrompt(){
     +"Codes: S=Sifat R=Ramin O=Obito M=Maruf MEX IN PS; K=empty. E.g. '8PM :- S10/MEX2 \u2705'. "
     +"HOLD/\u274c excluded from profit. Admins submit name+PIN in Paste tab; owner reviews in Owner panel. "
     +"Never ask/reveal PIN.\n"
+    +"The page itself (not you) handles: continuous voice until user says off, adding dictated "
+    +"accounting after a verified preview + user confirmation, and clicking page actions "
+    +"(tabs, paste fill/parse, save/submit, filters, CSV, template copy). Never claim you "
+    +"saved/submitted/clicked anything yourself; if asked how, give the example: "
+    +"'Mini Champion Rush \u09ac\u09bf\u0995\u09c7\u09b2 \u09eb\u099f\u09be, S10 K2, add \u0995\u09b0\u09cb' then confirm with yes.\n"
     +"Profit=(entry\u00d7booked)+sponsor\u2212prize\u2212drone/ID\u2212extra\u2212caster\u2212graphics; "
     +"monthly net also minus salaries/other costs.\n"
     +"Rates entry/prize: "+known.join("; ")+". Other rates unset \u2014 never invent.\n"
@@ -2058,8 +2965,25 @@ function aiAsk(q,onPartial){
     });
   });
 }
-function aiSpeak(text){
-  if(!aiVoiceOn||!("speechSynthesis" in window))return;
+var aiSpeakDone=null,aiSpeakTimer=null;
+function aiSpeak(text,onEnd){
+  text=String(text||"").trim();
+  if(!text||!aiVoiceOn||!("speechSynthesis" in window)){
+    if(onEnd)onEnd();
+    return;
+  }
+  /* Pause recognition while speaking so the agent never hears itself;
+     onEnd (utterance end/error, or a safety timeout) resumes listening. */
+  aiPauseRecog();
+  aiSpeaking=true;aiVoiceStatus();aiMicUi();
+  var finished=false;
+  function finish(){
+    if(finished)return;finished=true;
+    if(aiSpeakTimer){clearTimeout(aiSpeakTimer);aiSpeakTimer=null;}
+    aiSpeaking=false;aiSpeakDone=null;
+    if(onEnd)onEnd();
+  }
+  aiSpeakDone=finish;
   try{
     if(window.speechSynthesis.paused)window.speechSynthesis.resume();
     window.speechSynthesis.cancel();
@@ -2077,10 +3001,182 @@ function aiSpeak(text){
       ||sameLang[0];
     if(v)u.voice=v;
     u.rate=1.05;u.pitch=0.95;
+    u.onend=finish;u.onerror=finish;
+    /* Some phone browsers never fire onend; never leave the mic dead. */
+    aiSpeakTimer=setTimeout(function(){
+      try{window.speechSynthesis.cancel();}catch(e){}
+      finish();
+    },Math.min(75000,Math.max(5000,clean.length*110+3000)));
     window.speechSynthesis.speak(u);
-  }catch(e){}
+  }catch(e){finish();}
 }
-function aiStopSpeak(){try{if("speechSynthesis" in window)window.speechSynthesis.cancel();}catch(e){}}
+function aiStopSpeak(suppressCallback){
+  var done=aiSpeakDone;
+  if(aiSpeakTimer){clearTimeout(aiSpeakTimer);aiSpeakTimer=null;}
+  aiSpeakDone=null;aiSpeaking=false;
+  try{if("speechSynthesis" in window)window.speechSynthesis.cancel();}catch(e){}
+  if(done&&!suppressCallback)done();
+}
+/* ---- continuous recognition engine ---- */
+function aiPauseRecog(){
+  aiRecogGen++; /* invalidate callbacks from the instance being stopped */
+  if(aiRecog){try{aiRecog.abort();}catch(e){try{aiRecog.stop();}catch(e2){}}}
+  aiRecog=null;aiListening=false;aiStarting=false;
+}
+function aiScheduleRestart(delay){
+  if(!aiContinuous)return;
+  if(aiRestartTimer)clearTimeout(aiRestartTimer);
+  aiRestartTimer=setTimeout(function(){
+    aiRestartTimer=null;
+    if(!aiContinuous)return;
+    if(aiBusy||aiSpeaking){aiScheduleRestart(700);return;}
+    if(aiListening||aiStarting)return;
+    aiStartRecogOnce();
+  },delay===undefined?aiRestartDelay:delay);
+}
+function aiStopContinuous(msg,isErr){
+  aiContinuous=false;
+  if(aiRestartTimer){clearTimeout(aiRestartTimer);aiRestartTimer=null;}
+  aiPauseRecog();
+  aiStopSpeak(true);
+  aiMicUi();
+  aiSetStatus(msg||"⏹ Voice বন্ধ। আবার কথা বলতে 🎤 চাপুন।",isErr);
+  if(isErr&&msg)toast(msg);
+}
+function aiStartRecogOnce(langOverride){
+  if(!aiContinuous||aiBusy||aiSpeaking||aiListening)return;
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){
+    aiStopContinuous("এই browser-এ voice input নেই 🎤 Link-টা Chrome-এ খুলুন, তারপর 🎤 চাপুন।",true);
+    return;
+  }
+  var gen=++aiRecogGen;
+  var finalText="",errored=false,started=false;
+  var recog;
+  try{recog=new SR();}catch(e){
+    aiRestartDelay=Math.min(5000,aiRestartDelay*2);
+    aiScheduleRestart();
+    return;
+  }
+  aiRecog=recog;aiStarting=true;aiVoiceStatus();aiMicUi();
+  recog.lang=langOverride||aiMicLang;
+  recog.interimResults=true;
+  recog.continuous=false; /* one utterance per instance; we restart it */
+  recog.maxAlternatives=1;
+  var startTimer=setTimeout(function(){
+    if(gen!==aiRecogGen||started||errored)return;
+    errored=true;aiListening=false;aiStarting=false;
+    try{recog.abort();}catch(e){}
+    if(!aiContinuous)return;
+    aiSetStatus("🎤 মাইক আবার চালু করছি…");
+    aiRestartDelay=Math.min(5000,Math.max(900,aiRestartDelay*2));
+    aiScheduleRestart();
+  },6000);
+  function listeningUi(){
+    if(gen!==aiRecogGen||started)return;
+    started=true;clearTimeout(startTimer);
+    aiListening=true;aiStarting=false;aiRestartDelay=500;
+    aiVoiceStatus();aiMicUi();
+  }
+  recog.onstart=listeningUi;
+  recog.onaudiostart=listeningUi;
+  recog.onresult=function(e){
+    if(gen!==aiRecogGen)return;
+    var interim="";
+    for(var i=e.resultIndex;i<e.results.length;i++){
+      if(e.results[i].isFinal)finalText+=e.results[i][0].transcript;
+      else interim+=e.results[i][0].transcript;
+    }
+    var inp=$("#aiInput");
+    if(inp)inp.value=(finalText+interim).trim();
+  };
+  recog.onerror=function(e){
+    if(gen!==aiRecogGen)return;
+    clearTimeout(startTimer);
+    var code=e&&e.error?e.error:"";
+    aiListening=false;aiStarting=false;
+    if(code==="not-allowed"||code==="service-not-allowed"){
+      aiMicOk=false;
+      aiStopContinuous(MIC_DENIED_MSG,true);
+      return;
+    }
+    errored=true;
+    if(!aiContinuous)return;
+    if(code==="language-not-supported"&&(langOverride||aiMicLang)!=="en-US"){
+      aiSetStatus("বাংলা voice এই ফোনে নেই — English-এ শুনছি… বলুন 🎤");
+      setTimeout(function(){if(aiContinuous&&!aiBusy&&!aiSpeaking)aiStartRecogOnce("en-US");},350);
+      return;
+    }
+    /* no-speech / network / audio-capture / aborted: transient — the
+       conversation must not die, so restart with a small backoff. */
+    aiSetStatus(code==="network"
+      ?"🎤 নেটের সমস্যায় শোনা যায়নি — আবার শুনছি…"
+      :"🎤 শুনছি… বলুন। বন্ধ করতে “off হয়ে যাও” বলুন।");
+    aiMicUi();
+    aiRestartDelay=code==="no-speech"?450:Math.min(5000,Math.max(800,aiRestartDelay*2));
+    aiScheduleRestart();
+  };
+  recog.onend=function(){
+    if(gen!==aiRecogGen)return;
+    clearTimeout(startTimer);
+    aiListening=false;aiStarting=false;
+    if(errored||!aiContinuous)return; /* error path already restarted/stopped */
+    var v=finalText.trim();
+    var inp=$("#aiInput");
+    if(inp)inp.value="";
+    if(v){
+      aiRestartDelay=500;
+      aiSend(v,{voice:true}); /* resumes listening after the spoken answer */
+    }else{
+      aiScheduleRestart(450); /* silence: keep listening indefinitely */
+    }
+  };
+  try{recog.start();}
+  catch(e){
+    clearTimeout(startTimer);
+    aiListening=false;aiStarting=false;
+    aiRestartDelay=Math.min(5000,Math.max(800,aiRestartDelay*2));
+    aiScheduleRestart();
+  }
+}
+function aiStartContinuous(){
+  if(aiContinuous)return;
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){
+    aiSetStatus("এই browser-এ voice input নেই 🎤 Link-টা Chrome-এ খুলুন, তারপর 🎤 চাপুন।",true);
+    toast("এই browser-এ voice input নেই 🎤 Chrome-এ খুলুন।");
+    return;
+  }
+  if(window.isSecureContext===false){
+    aiSetStatus("Voice-এর জন্য নিরাপদ (https) link লাগবে 🎤 Chrome-এ https link-টা খুলুন।",true);
+    toast("Voice-এর জন্য https link লাগবে 🎤");
+    return;
+  }
+  aiContinuous=true;aiRestartDelay=500;
+  aiStopSpeak(true);
+  aiStarting=true;aiVoiceStatus();aiMicUi();
+  if(aiMicOk){aiStarting=false;aiStartRecogOnce();return;}
+  /* getUserMedia first is what makes the phone show the Allow prompt;
+     recognition alone often fails silently without it. */
+  var gum=navigator.mediaDevices&&navigator.mediaDevices.getUserMedia
+    ?navigator.mediaDevices.getUserMedia({audio:true}):null;
+  if(!gum){aiStarting=false;aiStartRecogOnce();return;}
+  gum.then(function(stream){
+    try{stream.getTracks().forEach(function(t){t.stop();});}catch(e){}
+    aiMicOk=true;aiStarting=false;
+    if(aiContinuous)aiStartRecogOnce();
+  },function(err){
+    aiStarting=false;
+    var name=err&&err.name?err.name:"";
+    if(name==="NotAllowedError"||name==="SecurityError"){
+      aiMicOk=false;aiStopContinuous(MIC_DENIED_MSG,true);
+    }else if(name==="NotFoundError"||name==="OverconstrainedError"){
+      aiStopContinuous("এই ফোনে মাইক পাওয়া যাচ্ছে না 🎤",true);
+    }else if(aiContinuous){
+      aiStartRecogOnce(); /* unknown: let recognition try itself */
+    }
+  });
+}
 function aiBubble(text,who){
   var box=$("#aiMsgs");if(!box)return null;
   var d=document.createElement("div");
@@ -2088,18 +3184,35 @@ function aiBubble(text,who){
   box.appendChild(d);box.scrollTop=box.scrollHeight;
   return d;
 }
-function aiSend(raw){
+function aiSend(raw,opts){
   var q=String(raw||"").trim();
-  if(!q||aiBusy)return;
+  if(!q)return;
+  if(aiIsOffCommand(q)){
+    aiTurnGen++; /* any answer still in flight must not speak or restart */
+    aiBusy=false;
+    aiBubble(q,"me");
+    var note=aiPending
+      ?"\nহিসাবটা এখনো add হয়নি — চাইলে লিখে “হ্যাঁ” বলুন, বা 🎤 চেপে আবার শুরু করুন।":"";
+    aiStopContinuous("⏹ ঠিক আছে, voice বন্ধ করলাম। আবার কথা বলতে 🎤 চাপুন।");
+    aiBubble("ঠিক আছে, বন্ধ হয়ে গেলাম 👋"+note,"bot");
+    aiHistory.push({role:"user",text:q});
+    aiHistory.push({role:"model",text:"ঠিক আছে, বন্ধ হয়ে গেলাম।"});
+    if(aiHistory.length>24)aiHistory=aiHistory.slice(-24);
+    return;
+  }
+  if(aiBusy){aiSetStatus("🤔 ভাবছি… একটু অপেক্ষা করুন।");return;}
+  var turn=++aiTurnGen;
   aiBusy=true;
+  aiPauseRecog();      /* never listen to our own answer */
+  aiStopSpeak(true);
   aiBubble(q,"me");
-  var typing=null,streamBubble=null;
+  aiVoiceStatus();aiMicUi();
+  var typing=null,streamBubble=null,finished=false;
   function showTyping(){
     if(typing||streamBubble)return;
     typing=aiBubble("","bot typing");
     if(typing)typing.innerHTML="<i></i><i></i><i></i> \u09ad\u09be\u09ac\u099b\u09bf\u2026 \u098f\u0995\u099f\u09c1 \u0985\u09aa\u09c7\u0995\u09cd\u09b7\u09be \u0995\u09b0\u09c1\u09a8";
   }
-  showTyping();
   function onPartial(text){
     var box=$("#aiMsgs");
     if(!text){ /* auto-retry: drop partial, show typing again */
@@ -2112,7 +3225,8 @@ function aiSend(raw){
     else streamBubble.textContent=text;
     if(box)box.scrollTop=box.scrollHeight;
   }
-  function done(answer){
+  function done(answer,speakText,noSpeak){
+    if(finished)return;finished=true;
     aiBusy=false;
     if(typing){typing.remove();typing=null;}
     if(streamBubble)streamBubble.textContent=answer;
@@ -2121,9 +3235,30 @@ function aiSend(raw){
     aiHistory.push({role:"user",text:q});
     aiHistory.push({role:"model",text:answer});
     if(aiHistory.length>24)aiHistory=aiHistory.slice(-24);
-    aiSpeak(answer); /* speak only the final text, never partials */
+    if(turn!==aiTurnGen||noSpeak){aiMicUi();return;}
+    /* Speak only the final text, never partials; when the voice ends,
+       continuous listening resumes by itself. */
+    aiSpeak(speakText===undefined?answer:speakText,function(){
+      aiVoiceStatus();aiMicUi();aiScheduleRestart(350);
+    });
+    aiMicUi();
   }
-  aiAsk(q,onPartial).then(done,function(err){
+  /* 1) Page actions + dictated accounting run locally and for real. */
+  var local=null;
+  try{local=aiHandleLocal(q);}catch(err){console.error("MEX Tanim AI local error:",err);local=null;}
+  if(local){
+    if(local&&typeof local.then==="function"){
+      showTyping();
+      local.then(function(res){done(res.text,res.speak,res.noSpeak);},
+        function(err){console.error("MEX Tanim AI error:",err);done(aiFallback(q,"error"));});
+    }else{
+      done(local.text,local.speak,local.noSpeak);
+    }
+    return;
+  }
+  /* 2) Everything else: instant accounting answers, else fast AI race. */
+  showTyping();
+  aiAsk(q,onPartial).then(function(answer){done(answer);},function(err){
     console.error("MEX Tanim AI error:",err);
     done(aiFallback(q,"error"));
   });
@@ -2133,14 +3268,14 @@ function aiOpen(){
   p.classList.add("open");
   if(!aiGreeted){
     aiGreeted=true;
-    aiBubble("আসসালামু আলাইকুম! 👋 আমি MEX Tanim AI সহকারী।\nবাংলা, Banglish বা English-এ যেকোনো প্রশ্ন করুন — 🎤 চেপে voice-এও বলতে পারেন।","bot");
+    aiBubble("আসসালামু আলাইকুম! 👋 আমি MEX Tanim AI সহকারী।\n🎤 একবার চাপলেই আমি শুনতে থাকবো — যতক্ষণ ইচ্ছা কথা বলুন, বন্ধ করতে বলুন “off হয়ে যাও”।\nমুখে হিসাব বললেই verify করে add করে দেবো, যেমন: “Mini Champion Rush বিকেল ৫টা, S10 K2, add করো”।\nPage-এর কাজও বলতে পারেন: “Paste tab খোলো”, “report বসিয়ে parse করো”, “CSV download করো” — আমি নিজে click করে করে দেবো।","bot");
+    aiSetStatus("🎤 Mic একবার চাপুন — তারপর শুধু বলুন, আমি শুনতেই থাকবো।");
   }
   var inp=$("#aiInput");if(inp&&window.innerWidth>640)inp.focus();
 }
 function aiClose(){
   var p=$("#aiPanel");if(p)p.classList.remove("open");
-  aiStopSpeak();
-  if(aiListening&&aiRecog){try{aiRecog.stop();}catch(e){}}
+  aiStopContinuous();
 }
 function aiInit(){
   var root=$("#aiRoot");if(!root)return;
@@ -2148,12 +3283,13 @@ function aiInit(){
     '<button type="button" class="ai-fab" id="aiFab" aria-label="AI সহকারী খুলুন">🤖<span class="ai-dot"></span></button>'
     +'<section class="ai-panel" id="aiPanel" role="dialog" aria-label="MEX Tanim AI সহকারী">'
     +'<div class="ai-head"><div class="ai-ava" aria-hidden="true">🤖</div>'
-    +'<div><h3>MEX Tanim AI</h3><p>বাংলা · Banglish · English · Voice 🎤</p></div><span class="sp"></span>'
+    +'<div><h3>MEX Tanim AI</h3><p>🎤 একবার চাপুন · শুনতেই থাকবো · “off হয়ে যাও” বললে বন্ধ</p></div><span class="sp"></span>'
     +'<button type="button" class="ai-hbtn" id="aiMute" aria-label="Voice উত্তর অন/অফ" aria-pressed="true">🔊</button>'
     +'<button type="button" class="ai-hbtn" id="aiMin" aria-label="ছোট করুন">–</button>'
     +'<button type="button" class="ai-hbtn" id="aiX" aria-label="বন্ধ করুন">✕</button></div>'
     +'<div class="ai-msgs" id="aiMsgs"></div>'
     +'<div class="ai-chips">'
+    +'<button type="button" class="chip" data-ai-q="মুখে হিসাব কিভাবে add করবো?">🎤 মুখে হিসাব</button>'
     +'<button type="button" class="chip" data-ai-q="আজকের লাভ কত?">আজকের লাভ</button>'
     +'<button type="button" class="chip" data-ai-q="Category rate গুলো বলো">Rate</button>'
     +'<button type="button" class="chip" data-ai-q="Slot code গুলো কী কী?">Slot code</button>'
@@ -2162,8 +3298,8 @@ function aiInit(){
     +'<div class="ai-status" id="aiStatus" role="status" aria-live="polite"></div>'
     +'<div class="ai-bar">'
     +'<button type="button" class="ai-round ai-lang" id="aiLang" aria-label="Voice ভাষা বদলান">বাং</button>'
-    +'<input id="aiInput" type="text" placeholder="প্রশ্ন লিখুন…" aria-label="AI-কে প্রশ্ন" autocomplete="off">'
-    +'<button type="button" class="ai-round" id="aiMic" aria-label="Voice-এ বলুন" aria-pressed="false">🎤</button>'
+    +'<input id="aiInput" type="text" placeholder="প্রশ্ন লিখুন… অথবা 🎤 চেপে বলুন" aria-label="AI-কে প্রশ্ন" autocomplete="off">'
+    +'<button type="button" class="ai-round" id="aiMic" aria-label="Voice conversation শুরু করুন" aria-pressed="false">🎤</button>'
     +'<button type="button" class="ai-round send" id="aiSendBtn" aria-label="পাঠান">➤</button>'
     +'</div></section>';
   $("#aiFab").addEventListener("click",function(){
@@ -2176,15 +3312,17 @@ function aiInit(){
     aiVoiceOn=!aiVoiceOn;
     this.textContent=aiVoiceOn?"🔊":"🔇";
     this.setAttribute("aria-pressed",aiVoiceOn?"true":"false");
-    if(!aiVoiceOn)aiStopSpeak();
+    if(!aiVoiceOn)aiStopSpeak(); /* callback resumes listening if continuous */
     toast(aiVoiceOn?"Voice উত্তর চালু 🔊":"Voice উত্তর বন্ধ 🔇");
     /* Speak inside this tap so phone browsers unlock speechSynthesis. */
-    if(aiVoiceOn)aiSpeak("Voice উত্তর চালু হয়েছে");
+    if(aiVoiceOn)aiSpeak("Voice উত্তর চালু হয়েছে",function(){
+      aiVoiceStatus();aiMicUi();aiScheduleRestart(350);});
   });
   $("#aiLang").addEventListener("click",function(){
     aiMicLang=aiMicLang==="bn-BD"?"en-US":"bn-BD";
     this.textContent=aiMicLang==="bn-BD"?"বাং":"EN";
     toast(aiMicLang==="bn-BD"?"Voice ভাষা: বাংলা 🎤":"Voice language: English 🎤");
+    if(aiContinuous&&!aiBusy&&!aiSpeaking){aiPauseRecog();aiScheduleRestart(250);}
   });
   $$("[data-ai-q]").forEach(function(b){
     b.addEventListener("click",function(){aiSend(b.getAttribute("data-ai-q"));});
@@ -2196,130 +3334,24 @@ function aiInit(){
   $("#aiInput").addEventListener("keydown",function(e){
     if(e.key==="Enter"){e.preventDefault();submit();}
   });
-  /* ---- voice input ----
-     On phones SpeechRecognition alone often fails silently: the browser
-     never shows a mic permission prompt, or permission was blocked once
-     and every later start() dies with not-allowed and no visible change.
-     So: show status immediately on tap, explicitly request mic permission
-     with getUserMedia first (that is what makes the Allow prompt appear),
-     release the stream, then start recognition. Every failure path puts
-     a clear Bengali message in the status line + toast and resets the
-     button, so a tap never looks like "nothing happened". */
-  var mic=$("#aiMic");
-  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  var aiStarting=false;
-  function aiStatus(msg,isErr){
-    var s=$("#aiStatus");if(!s)return;
-    s.textContent=msg||"";
-    s.className="ai-status"+(msg?" show":"")+(isErr?" err":"");
-  }
-  function aiMicReset(){
-    aiListening=false;aiStarting=false;
-    mic.classList.remove("listening");mic.classList.remove("starting");
-    mic.textContent="🎤";mic.setAttribute("aria-pressed","false");
-    var inp=$("#aiInput");if(inp)inp.placeholder="প্রশ্ন লিখুন…";
-  }
-  function aiVoiceFail(msg){
-    aiMicReset();aiStatus(msg,true);toast(msg);
-  }
-  var MIC_DENIED="🎤 মাইক permission বন্ধ আছে। Browser-এর address bar-এর 🔒/ⓘ চেপে Microphone → Allow করুন, তারপর আবার 🎤 চাপুন। Facebook/Messenger-এর ভিতরে খুললে voice চলবে না — link-টা Chrome-এ খুলুন।";
-  function aiStartRecog(langOverride,retried){
-    var finalText="",heard=false,errored=false,started=false;
-    try{aiRecog=new SR();}catch(e){
-      aiVoiceFail("এই browser-এ voice input চালু করা গেল না — Chrome ব্যবহার করুন 🎤");return;
-    }
-    aiRecog.lang=langOverride||aiMicLang;
-    aiRecog.interimResults=true;
-    aiRecog.continuous=false;
-    aiRecog.maxAlternatives=1;
-    var startTimer=setTimeout(function(){
-      if(!started&&!errored){
-        errored=true;
-        try{aiRecog.abort();}catch(e){}
-        aiVoiceFail("Voice চালু হলো না 🎤 Chrome-এ link খুলে mic Allow করে আবার চেষ্টা করুন।");
-      }
-    },6000);
-    function listeningUi(){
-      if(started)return;started=true;clearTimeout(startTimer);
-      aiListening=true;aiStarting=false;
-      mic.classList.remove("starting");mic.classList.add("listening");
-      mic.textContent="⏹";mic.setAttribute("aria-pressed","true");
-      $("#aiInput").placeholder=aiMicLang==="bn-BD"?"শুনছি… বলুন 🎤":"Listening… speak 🎤";
-      aiStatus(aiMicLang==="bn-BD"?"🔴 শুনছি… বলুন":"🔴 Listening… speak now");
-    }
-    aiRecog.onstart=listeningUi;
-    aiRecog.onaudiostart=listeningUi;
-    aiRecog.onresult=function(e){
-      heard=true;
-      var interim="";
-      for(var i=e.resultIndex;i<e.results.length;i++){
-        if(e.results[i].isFinal)finalText+=e.results[i][0].transcript;
-        else interim+=e.results[i][0].transcript;
-      }
-      $("#aiInput").value=(finalText+interim).trim();
-    };
-    aiRecog.onerror=function(e){
-      clearTimeout(startTimer);
-      var code=e&&e.error?e.error:"";
-      if(code==="aborted")return; /* user stopped / our own abort */
-      errored=true;
-      if(code==="not-allowed"||code==="service-not-allowed")aiVoiceFail(MIC_DENIED);
-      else if(code==="no-speech")aiVoiceFail("কিছু শোনা যায়নি 🎤 আবার 🎤 চেপে একটু জোরে বলুন।");
-      else if(code==="network")aiVoiceFail("ইন্টারনেট সমস্যার জন্য voice শোনা যায়নি 🎤 Net চালু করে আবার চেষ্টা করুন।");
-      else if(code==="audio-capture")aiVoiceFail("মাইক পাওয়া যাচ্ছে না 🎤 অন্য app mic ব্যবহার করলে বন্ধ করে আবার চেষ্টা করুন।");
-      else if(code==="language-not-supported"&&!retried){
-        aiStatus("বাংলা voice এই ফোনে নেই — English-এ শুনছি… বলুন 🎤");
-        aiStartRecog("en-US",true);
-      }
-      else aiVoiceFail("Voice শোনা যায়নি 🎤 আবার চেষ্টা করুন, না হলে লিখে পাঠান।");
-    };
-    aiRecog.onend=function(){
-      clearTimeout(startTimer);
-      if(errored)return; /* error path already reset + messaged */
-      aiMicReset();
-      var v=$("#aiInput").value.trim();
-      if(v){aiStatus("");$("#aiInput").value="";aiSend(v);}
-      else if(!heard)aiStatus("কিছু শোনা যায়নি 🎤 আবার 🎤 চেপে বলুন।",true);
-    };
-    try{aiRecog.start();}
-    catch(e){
-      clearTimeout(startTimer);
-      aiVoiceFail("Voice শুরু করা যায়নি 🎤 একটু পরে আবার 🎤 চাপুন।");
-    }
-  }
-  mic.addEventListener("click",function(){
-    if(aiListening){try{aiRecog.stop();}catch(e){aiMicReset();}return;}
-    if(aiStarting)return;
-    aiStopSpeak();
-    if(!SR){
-      aiVoiceFail("এই browser-এ voice input নেই 🎤 Link-টা Chrome-এ খুলুন, তারপর 🎤 চাপুন।");
+  /* ---- continuous voice conversation ----
+     Tap the mic once: the agent listens, answers out loud, then listens
+     again — indefinitely. It only stops when the user says an off
+     command ("off হয়ে যাও" / "বন্ধ হয়ে যাও" / "off" / "stop" / "থামো"),
+     taps this button again, or closes the panel. See aiStartContinuous /
+     aiStartRecogOnce for the restart engine (permission is requested
+     with getUserMedia first so phones actually show the Allow prompt). */
+  $("#aiMic").addEventListener("click",function(){
+    if(aiContinuous){
+      aiTurnGen++;
+      aiStopContinuous("⏹ Voice বন্ধ করলাম। আবার কথা বলতে 🎤 চাপুন।");
       return;
     }
-    if(window.isSecureContext===false){
-      aiVoiceFail("Voice-এর জন্য নিরাপদ (https) link লাগবে 🎤 Chrome-এ https link-টা খুলুন।");
-      return;
-    }
-    /* Immediate visible feedback, before any permission prompt. */
-    aiStarting=true;
-    mic.classList.add("starting");mic.textContent="⏳";
-    mic.setAttribute("aria-pressed","true");
-    $("#aiInput").placeholder="মাইক চালু হচ্ছে…";
-    aiStatus("মাইক চালু হচ্ছে… permission চাইলে Allow চাপুন 🎤");
-    var gum=navigator.mediaDevices&&navigator.mediaDevices.getUserMedia
-      ?navigator.mediaDevices.getUserMedia({audio:true}):null;
-    if(!gum){aiStartRecog();return;} /* older browser: recognition asks itself */
-    gum.then(function(stream){
-      /* Permission granted — release the mic, recognition re-acquires it. */
-      try{stream.getTracks().forEach(function(t){t.stop();});}catch(e){}
-      aiStartRecog();
-    },function(err){
-      var name=err&&err.name?err.name:"";
-      if(name==="NotAllowedError"||name==="SecurityError")aiVoiceFail(MIC_DENIED);
-      else if(name==="NotFoundError"||name==="OverconstrainedError")
-        aiVoiceFail("এই ফোনে মাইক পাওয়া যাচ্ছে না 🎤");
-      else aiStartRecog(); /* unknown: still try recognition itself */
-    });
+    aiOpen();
+    aiStartContinuous();
   });
+  aiSetStatus("🎤 Mic একবার চাপুন — তারপর শুধু বলুন, আমি শুনতেই থাকবো।");
+  aiMicUi();
 }
 aiInit();
 fbInit();
