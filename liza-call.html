@@ -5249,4 +5249,15 @@ html body #call:disabled{opacity:1!important;filter:none!important}
  },true);
 })();
 </script>
+<!-- Call button a bit up — owner 2026-12-28 00:52 +06 -->
+<style>
+/* Small single Call/End toggle lifted a bit up, perfect centre.
+   Home: row up 18px, gap to Trusted dock grows, nothing else moves.
+   Speaking page: same button slot up 14px from page foot. */
+html body .btns{transform:translateY(-18px)!important}
+html body #lisaSpeakPage .spCallSlot{transform:translateY(-14px)!important}
+@media(max-height:700px){
+ html body .btns{transform:translateY(-14px)!important}
+ html body #lisaSpeakPage .spCallSlot{transform:translateY(-10px)!important}}
+</style>
 </body></html>
