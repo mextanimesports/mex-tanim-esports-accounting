@@ -68,11 +68,31 @@ button:active{transform:scale(.93)}
 @keyframes connectSpin{0%,100%{transform:scale(1) rotate(-1.5deg)}50%{transform:scale(1.09) rotate(1.5deg)}}
 #end{background:linear-gradient(135deg,#ff6b6b,#e03131);box-shadow:0 18px 40px rgba(224,49,49,.45);display:none}
 .note{opacity:.72;font-size:13px;margin-top:20px;text-align:center;max-width:440px;line-height:1.6;animation-delay:.8s}
+.stage{width:min(330px,84vw);margin-top:18px}
+.ring{inset:6% -4% 18%;border-radius:50%}
+.avatar{width:100%;height:auto;aspect-ratio:620/691;border-radius:0;background:none;box-shadow:none;font-size:0;animation:breathe 4.6s ease-in-out infinite;transform-origin:50% 78%}
+.avatar img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 28px 42px rgba(0,0,0,.48));pointer-events:none;user-select:none}
+@keyframes breathe{0%,100%{transform:translateY(0) rotate(-.7deg) scale(1)}50%{transform:translateY(-7px) rotate(.7deg) scale(1.012)}}
+body.speaking .avatar{animation:talkBody 1.15s ease-in-out infinite}
+@keyframes talkBody{0%,100%{transform:translateY(0) rotate(-1.1deg)}28%{transform:translateY(-5px) rotate(.8deg)}55%{transform:translateY(-2px) rotate(1.3deg)}78%{transform:translateY(-6px) rotate(-.5deg)}}
+body.listening .avatar{animation:listenTilt 3.4s ease-in-out infinite}
+@keyframes listenTilt{0%,100%{transform:rotate(1.4deg) translateY(0)}50%{transform:rotate(-1deg) translateY(-4px)}}
+body.thinking .avatar{animation:breathe 2.4s ease-in-out infinite}
+.lid{position:absolute;width:8.5%;height:2.6%;border-radius:50%;background:linear-gradient(#f3c6ae,#e8a98d);opacity:0;transform:scaleY(.15);transform-origin:center;filter:blur(.4px);animation:blink 4.8s infinite;z-index:3}
+.lid.l{left:38.3%;top:22.9%}.lid.r{left:51.6%;top:22.9%;animation-delay:.02s}
+@keyframes blink{0%,91%,100%{opacity:0;transform:scaleY(.15)}93%,95%{opacity:.92;transform:scaleY(1)}97%{opacity:0;transform:scaleY(.2)}}
+.pupilGlow{position:absolute;width:3.2%;height:1.5%;border-radius:50%;background:rgba(255,255,255,.55);filter:blur(2px);z-index:2;animation:eyeMove 6s ease-in-out infinite}
+.pupilGlow.l{left:41.2%;top:23.4%}.pupilGlow.r{left:54.5%;top:23.4%}
+@keyframes eyeMove{0%,100%{transform:translate(0,0)}25%{transform:translate(2px,-1px)}55%{transform:translate(-2px,0)}80%{transform:translate(1px,1px)}}
+.mouth{position:absolute;left:43.7%;top:35.2%;width:11%;height:3.4%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(122,35,55,.88) 0 38%,rgba(214,92,116,.72) 62%,transparent 76%);opacity:0;transform:scaleY(.18);transform-origin:center;filter:blur(.5px);z-index:3}
+body.speaking .mouth{opacity:.9;animation:lipTalk .34s ease-in-out infinite alternate}
+@keyframes lipTalk{0%{transform:scaleY(.18) scaleX(.92)}45%{transform:scaleY(.78) scaleX(1)}75%{transform:scaleY(.38) scaleX(.96)}100%{transform:scaleY(.95) scaleX(1.03)}}
+h1{margin-top:2px}
 </style></head><body>
 <div class="bg"></div><div class="orb a"></div><div class="orb b"></div>
 <main class="wrap">
 <div class="logo rise">MEX TANIM ESPORTS</div>
-<div class="stage rise"><div class="ring"></div><div class="ring r2"></div><div class="avatar" id="av">🌸</div></div>
+<div class="stage rise"><div class="ring"></div><div class="ring r2"></div><div class="avatar" id="av"><img src="liza.png" alt="Liza"><span class="pupilGlow l"></span><span class="pupilGlow r"></span><span class="lid l"></span><span class="lid r"></span><span class="mouth"></span></div></div>
 <h1 class="rise">Liza</h1>
 <p class="sub rise">আপনারই লিজা — মিষ্টি করে, সবসময় আপনার পাশে আছি প্রিয় স্যার 💗🌸</p>
 <div class="wave rise" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
