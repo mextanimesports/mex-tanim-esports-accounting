@@ -4143,4 +4143,47 @@ body.pageOpen .wave i,body.pageOpen .stage::before,body.pageOpen .stage::after{
  }
 })();
 </script>
+
+<!-- Icons beside Lisa restored like before, Tools top sliver still hidden — owner 2026-12-27 21:19 +06 -->
+<style>
+/* Root cause of missing side icons: the stronger sliver fix put a
+   mask-image + clip-path on .lisaSocialOrbit/.arcWires. A mask paints
+   only inside the element's own box, so every black icon orbiting
+   OUTSIDE the stage box (beside Lisa) was masked/clipped away.
+   Fix: no mask, no clip — orbit + connectors fully visible beside
+   Lisa again, pushed slightly down so the top icon stays below the
+   Tools/Ready band. The script guard below hides only an icon that
+   actually enters that top band, nothing else. */
+.lisaSocialOrbit,.arcWires{
+ transform:translateY(12px) scaleY(.97)!important;
+ transform-origin:50% 42%!important;
+ clip-path:none!important;
+ -webkit-clip-path:none!important;
+ mask-image:none!important;
+ -webkit-mask-image:none!important;
+ overflow:visible!important;
+ visibility:visible!important;
+ opacity:1!important}
+.lisaSocialOrbit{z-index:2!important}
+.arcWires{z-index:0!important}
+#archerToolsBtn,#archerHud{z-index:120!important}
+</style>
+<script>
+(function(){
+ /* All 8 black icons beside Lisa stay visible; only an icon whose box
+    rises into the Tools/Ready top band (top < 48px, pill bottom ~44px)
+    is hidden until it orbits back below it — no sliver beside Tools,
+    and no side icon is ever removed. Runs after the earlier guard in
+    the same frame, so this visibility decision is the final one. */
+ var icons=[].slice.call(document.querySelectorAll('.lisaSocialOrbit a'));
+ function restore(){
+  icons.forEach(function(a){
+   var r=a.getBoundingClientRect();
+   a.style.visibility=(r.top<48)?'hidden':'visible';
+  });
+  requestAnimationFrame(restore);
+ }
+ if(icons.length)requestAnimationFrame(restore);
+})();
+</script>
 </body></html>
