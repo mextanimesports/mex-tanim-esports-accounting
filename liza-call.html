@@ -77,7 +77,6 @@ body.speaking .avatar{animation:talkBody 2.6s ease-in-out infinite}
 body.listening .avatar{animation:listenTilt 3.4s ease-in-out infinite}
 @keyframes listenTilt{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-3px) scale(1.005)}}
 body.thinking .avatar{animation:breathe 2.4s ease-in-out infinite}
-.lid.l{left:38.3%;top:22.9%}.lid.r{left:51.6%;top:22.9%;animation-delay:.02s}
 body.speaking h1{margin-top:2px}
 
 .sparkle{position:fixed;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle,#fff,#8ff5c8 55%,transparent 72%);opacity:0;animation:spark 5s ease-in-out infinite;pointer-events:none;z-index:1}
@@ -119,6 +118,25 @@ button{padding:15px 30px;font-size:17px}
 @keyframes ringPulse{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(1.035);opacity:1}}
 body.speaking .ring{border-color:rgba(255,111,174,.7);box-shadow:0 0 54px rgba(255,111,174,.55)}
 body.listening .ring{border-color:rgba(34,229,154,.75);box-shadow:0 0 54px rgba(34,229,154,.5)}
+
+/* New full-body PNG Liza (owner 2026-12-27) — elegant, no face overlays */
+.logoImg{width:min(178px,52vw)}
+.stage{width:min(300px,80vw,32dvh);margin-top:2px}
+.avatar{aspect-ratio:620/1021;animation:lizaFloat 5.2s ease-in-out infinite;transform-origin:50% 88%}
+.avatar img{filter:drop-shadow(0 30px 44px rgba(0,0,0,.52)) drop-shadow(0 0 26px rgba(0,190,255,.22))}
+@keyframes lizaFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-7px) scale(1.006)}}
+body.speaking .avatar{animation:lizaSpeak 2.8s ease-in-out infinite}
+@keyframes lizaSpeak{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-5px) scale(1.01)}}
+body.listening .avatar{animation:lizaListen 3.6s ease-in-out infinite}
+@keyframes lizaListen{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-4px) scale(1.004)}}
+body.thinking .avatar{animation:lizaFloat 2.6s ease-in-out infinite}
+.ring{inset:2% -6% 58%}
+.ring.r2{inset:7% -1% 63%}
+.stage::after{content:"";position:absolute;left:8%;right:8%;bottom:-4px;height:34px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(34,229,154,.42),rgba(255,111,174,.18) 52%,transparent 72%);filter:blur(7px);animation:groundGlow 3.6s ease-in-out infinite;pointer-events:none;z-index:-1}
+@keyframes groundGlow{0%,100%{opacity:.65;transform:scaleX(1)}50%{opacity:1;transform:scaleX(1.08)}}
+body.speaking .stage::after{background:radial-gradient(ellipse at center,rgba(255,111,174,.5),rgba(34,229,154,.2) 52%,transparent 72%)}
+h1{margin-top:8px}
+@media(max-height:740px){.logoImg{width:min(150px,46vw)}.stage{width:min(260px,74vw,30dvh)}}
 </style></head><body>
 <div class="bg"></div><div class="orb a"></div><div class="orb b"></div><span class="sparkle" style="left:12%;top:18%;animation-delay:0s"></span><span class="sparkle" style="left:84%;top:14%;animation-delay:1.2s"></span><span class="sparkle" style="left:70%;top:38%;animation-delay:2.1s"></span><span class="sparkle" style="left:18%;top:62%;animation-delay:2.8s"></span><span class="sparkle" style="left:90%;top:72%;animation-delay:0.6s"></span><span class="sparkle" style="left:38%;top:8%;animation-delay:1.7s"></span>
 <main class="wrap">
