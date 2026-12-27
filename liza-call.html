@@ -3536,4 +3536,111 @@ body.listening .arcWires path.wire{animation-duration:.8s}
 })();
 </script>
 
+<!-- Telegram + Discord arc connected, brain removed, clean magical behind-Lisa connectors — owner 2026-12-27 20:47 +06 -->
+<style>
+/* Brain + labels + extra floating tools removed; Lisa character stays clear */
+.neuralBrain,.neuralLabel,.premiumIcons,.orbitWires,#arcModeToggle,.aiOrbSystem,#jarvisDock,.jarvisNode,.orbPanel{display:none!important}
+.lisaClouds{opacity:.26}
+.avatar{position:relative;z-index:3}
+.lisaSocialOrbit{z-index:4}
+.arcWires{z-index:0!important}
+.lisaSocialOrbit a{width:44px;height:44px;border-radius:15px;font-size:19px}
+.lisaSocialOrbit a::before{content:"✦";position:absolute;right:-5px;top:-8px;font-size:11px;color:#fff;text-shadow:0 0 7px var(--glow,rgba(168,85,247,.9)),0 0 14px var(--glow,rgba(168,85,247,.7));animation:arcSparkle 2.2s ease-in-out infinite;pointer-events:none}
+@keyframes arcSparkle{0%,100%{transform:scale(.65) rotate(0deg);opacity:.35}50%{transform:scale(1.25) rotate(45deg);opacity:1}}
+/* Perfect 8-icon arc: left FB/YT/WhatsApp/Telegram, right IG/TikTok/Store/Discord */
+.lisaSocialOrbit .soc-facebook{left:-44px;right:auto;top:2%;animation-delay:0s}
+.lisaSocialOrbit .soc-youtube{left:-54px;right:auto;top:26%;animation-delay:.35s}
+.lisaSocialOrbit .soc-whatsapp{left:-54px;right:auto;top:50%;animation-delay:.7s}
+.lisaSocialOrbit .soc-telegram{left:-44px;right:auto;top:74%;--glow:rgba(42,171,238,.8);background:linear-gradient(145deg,#37aee2,#1e96c8);animation-delay:1.05s}
+.lisaSocialOrbit .soc-instagram{right:-44px;left:auto;top:2%;animation-delay:.18s}
+.lisaSocialOrbit .soc-tiktok{right:-54px;left:auto;top:26%;animation-delay:.53s}
+.lisaSocialOrbit .soc-store{right:-54px;left:auto;top:50%;animation-delay:.88s}
+.lisaSocialOrbit .soc-discord{right:-44px;left:auto;top:74%;--glow:rgba(88,101,242,.85);background:linear-gradient(145deg,#7289ff,#404eed);animation-delay:1.23s}
+.lisaSocialOrbit .tgGlyph{display:block;transform:rotate(8deg);font-size:20px;line-height:1}
+.lisaSocialOrbit .dcGlyph{font-size:19px;line-height:1;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
+.arcWires path.wire{stroke-width:1.25;opacity:.88}
+.arcWires path.wireGlow{fill:none;stroke-width:3.4;stroke-linecap:round;opacity:.16;filter:blur(2px)}
+body.speaking .lisaSocialOrbit a{animation-duration:2s}
+body.speaking .arcWires path.wire{animation-duration:.42s;opacity:1}
+@media(max-width:380px){.lisaSocialOrbit a{width:40px;height:40px;border-radius:14px;font-size:17px}
+ .lisaSocialOrbit .soc-facebook,.lisaSocialOrbit .soc-telegram{left:-40px}.lisaSocialOrbit .soc-youtube,.lisaSocialOrbit .soc-whatsapp{left:-49px}
+ .lisaSocialOrbit .soc-instagram,.lisaSocialOrbit .soc-discord{right:-40px}.lisaSocialOrbit .soc-tiktok,.lisaSocialOrbit .soc-store{right:-49px}}
+@media(max-height:700px){.lisaSocialOrbit a{width:38px;height:38px}.stage{margin-bottom:18px}}
+@media(prefers-reduced-motion:reduce){.lisaSocialOrbit a,.lisaSocialOrbit a::before,.lisaSocialOrbit a::after,.arcWires path.wire,.arcWires .hubRing{animation:none!important}}
+</style>
+<script>
+(function(){
+ var stage=document.querySelector('.stage'),orbit=document.querySelector('.lisaSocialOrbit');
+ if(!stage||!orbit)return;
+ /* Remove brain behind Lisa + labels + every extra floating tool layer */
+ document.querySelectorAll('.neuralBrain,.neuralLabel,.premiumIcons,.orbitWires,#arcModeToggle,.aiOrbSystem,#jarvisDock,.jarvisNode,.orbPanel').forEach(function(el){el.remove()});
+ var LINKS={
+  facebook:'https://www.facebook.com/share/1EG7j6hYqr/',
+  instagram:'https://www.instagram.com/',
+  youtube:'https://youtube.com/@mextanimesports?si=EINK6Db0qi8-J3Jk',
+  tiktok:'https://www.tiktok.com/@mextanimgaming?_r=1&_t=ZS-9AZT1zlT6FV',
+  whatsapp:'https://whatsapp.com/channel/0029Vb6F0j54Y9lssQHIcv0s',
+  store:'https://mextanimstore.com/',
+  telegram:'https://t.me/mextanimesports',
+  discord:'https://discord.gg/HCcsKvFh9d'};
+ /* 8 connected arc icons around Lisa, exact MEX links, click opens */
+ orbit.innerHTML=
+  '<a class="soc-facebook" href="'+LINKS.facebook+'" target="_blank" rel="noopener" aria-label="Facebook খুলুন">f<small>Facebook</small></a>'
+ +'<a class="soc-youtube" href="'+LINKS.youtube+'" target="_blank" rel="noopener" aria-label="YouTube খুলুন">▶<small>YouTube</small></a>'
+ +'<a class="soc-whatsapp" href="'+LINKS.whatsapp+'" target="_blank" rel="noopener" aria-label="WhatsApp Channel খুলুন"><span class="waGlyph">✆</span><small>WhatsApp</small></a>'
+ +'<a class="soc-telegram" href="'+LINKS.telegram+'" target="_blank" rel="noopener" aria-label="Telegram খুলুন"><span class="tgGlyph">✈</span><small>Telegram</small></a>'
+ +'<a class="soc-instagram" href="'+LINKS.instagram+'" target="_blank" rel="noopener" aria-label="Instagram খুলুন"><span class="igCam"></span><small>Instagram</small></a>'
+ +'<a class="soc-tiktok" href="'+LINKS.tiktok+'" target="_blank" rel="noopener" aria-label="TikTok খুলুন"><span class="ttGlyph">♪</span><small>TikTok</small></a>'
+ +'<a class="soc-store" href="'+LINKS.store+'" target="_blank" rel="noopener" aria-label="MEX Tanim Store খুলুন">🛍<small>Store</small></a>'
+ +'<a class="soc-discord" href="'+LINKS.discord+'" target="_blank" rel="noopener" aria-label="Discord খুলুন"><span class="dcGlyph">🎮</span><small>Discord</small></a>';
+ orbit.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){try{clickSound()}catch(e){}})});
+ /* Magical dashed connector lines + travelling pulses BEHIND Lisa only:
+    first stage child, z-index 0, avatar z-index 3, icons z-index 4 */
+ stage.querySelectorAll('.arcWires').forEach(function(el){el.remove()});
+ var HUB=[50,42];
+ var PTS=[[-8,7,'#3b82f6'],[-11,31,'#ff2d2d'],[-11,55,'#25d366'],[-8,79,'#2aabee'],
+          [108,7,'#d62976'],[111,31,'#25f4ee'],[111,55,'#f59e0b'],[108,79,'#5865f2']];
+ function curve(p){
+  var cx=(p[0]+HUB[0])/2,cy=p[1]+(HUB[1]-p[1])*.18;
+  return 'M '+p[0]+' '+p[1]+' Q '+cx+' '+cy+' '+HUB[0]+' '+HUB[1];}
+ var s='<svg class="arcWires" viewBox="-24 0 148 100" preserveAspectRatio="none" aria-hidden="true">';
+ PTS.forEach(function(p){s+='<path class="wireGlow" d="'+curve(p)+'" stroke="'+p[2]+'"/>'
+  +'<path class="wire" d="'+curve(p)+'" stroke="'+p[2]+'"/>';});
+ s+='<circle class="hubRing" cx="'+HUB[0]+'" cy="'+HUB[1]+'" r="7.5"/>'
+   +'<circle class="hubCore" cx="'+HUB[0]+'" cy="'+HUB[1]+'" r="1.7"/>';
+ PTS.forEach(function(p,i){
+  s+='<circle class="pulse" r="1.55" fill="'+p[2]+'" color="'+p[2]+'">'
+   +'<animateMotion dur="2.6s" begin="'+(i*.34)+'s" repeatCount="indefinite" path="'+curve(p)+'"/></circle>'
+   +'<circle class="pulse" r=".95" fill="#ffffff" color="'+p[2]+'" opacity=".85">'
+   +'<animateMotion dur="2.6s" begin="'+(i*.34+1.3)+'s" repeatCount="indefinite" path="'+curve(p)+'"/></circle>';});
+ s+='</svg>';
+ var holder=document.createElement('div');holder.innerHTML=s;
+ stage.insertBefore(holder.firstChild,stage.firstChild);
+ /* Below duplicates removed: arc socials (incl. Telegram/Discord) never repeat
+    below; only Trusted Arena row stays, empty MEX title/row cleaned */
+ var dock=document.querySelector('.socialDock');
+ if(dock){var dup=Object.values(LINKS);
+  dock.querySelectorAll('a').forEach(function(a){if(dup.indexOf(a.getAttribute('href'))>-1)a.remove()});
+  dock.querySelectorAll('.socialRow').forEach(function(row){
+   if(!row.querySelector('a')){var t=row.previousElementSibling;
+    if(t&&t.classList.contains('dockTitle'))t.remove();row.remove();}});}
+ /* Voice: Telegram/Discord সহ সব arc social বললেই খুলবে */
+ if(typeof handle==='function'){
+  var prevHandle=handle;
+  handle=async function(q,conf){
+   var x=String(q||'').toLowerCase();
+   if(/(খোল|খুল|open|যাও|নিয়ে যাও|নিয়ে যাও|চালাও)/.test(x)&&!/link|লিংক|লিঙ্ক|number|নম্বর|music|গান|song|search|খুঁজ/.test(x)){
+    var map=[[/telegram|টেলিগ্রাম/,'telegram','Telegram'],[/discord|ডিসকর্ড/,'discord','Discord'],
+             [/facebook|ফেসবুক/,'facebook','Facebook'],[/instagram|ইনস্টাগ্রাম/,'instagram','Instagram'],
+             [/youtube|ইউটিউব/,'youtube','YouTube'],[/tiktok|টিকটক/,'tiktok','TikTok'],
+             [/whatsapp|হোয়াটসঅ্যাপ|হোয়াটসঅ্যাপ/,'whatsapp','WhatsApp'],[/store|স্টোর|shop|দোকান/,'store','MEX Tanim Store']];
+    for(var i=0;i<map.length;i++){if(map[i][0].test(x)){
+     window.open(LINKS[map[i][1]],'_blank','noopener');
+     try{await speak('স্যার, '+map[i][2]+' খুলে দিলাম।',{noContact:true})}catch(e){}
+     return;}}
+   }
+   return prevHandle(q,conf)};}
+ window.lisaArcLinks=LINKS;
+})();
+</script>
 </body></html>
