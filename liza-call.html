@@ -637,7 +637,7 @@ body.speaking .lisaClouds i{animation-duration:5.2s}
 </main>
 <script>
 const $=id=>document.getElementById(id);
-let rec=null,on=false,busy=false,queue=[],history=[],conversation=[],speakGen=0,currentSpeech='',currentSentence='',recentSpeech=[],speakStartedAt=0,lastSpeakEndAt=0,barged=false,audioEl=null,actx=null,lastUserNorm='',lastUserAt=0,salamAnswered=false,greetingSpeaking=false,greetingEndedAt=0;
+let audioResolve=null,rec=null,on=false,busy=false,queue=[],history=[],conversation=[],speakGen=0,currentSpeech='',currentSentence='',recentSpeech=[],speakStartedAt=0,lastSpeakEndAt=0,barged=false,audioEl=null,actx=null,lastUserNorm='',lastUserAt=0,salamAnswered=false,greetingSpeaking=false,greetingEndedAt=0;
 function log(who,t){/* invisible internal transcript only — never shown as text */history.push(who+': '+t)}
 function clickSound(){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.setValueAtTime(720,t);o.frequency.exponentialRampToValueAtTime(880,t+.05);g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+.07);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+.08)}catch(e){}}
 function setMode(m){document.body.classList.toggle('speaking',m==='speaking');document.body.classList.toggle('listening',m==='listening');document.body.classList.toggle('thinking',m==='thinking')}
@@ -663,8 +663,8 @@ const COMMON=['ওয়ালাইকুম আসসালাম প্রিয
 async function playEdgeDemo(sentence,gen,onStart){
  const url=await fetchDemoVoice(sentence);
  if(gen!==speakGen)return false;
- return new Promise((resolve,reject)=>{const a=new Audio(url);audioEl=a;
-  a.onended=()=>resolve(gen===speakGen);a.onerror=()=>reject(new Error('demo play'));if(onStart)onStart();
+ return new Promise((resolve,reject)=>{const a=new Audio(url);audioEl=a;audioResolve=()=>resolve(false);
+  a.onended=()=>{audioResolve=null;resolve(gen===speakGen)};a.onerror=()=>{audioResolve=null;reject(new Error('demo play'))};if(onStart)onStart();
   a.play().catch(reject)})}
 
 
@@ -699,7 +699,7 @@ async function speakSentence(sentence,gen,showLine=true){
    if(gen===speakGen)$('status').textContent='স্যার, voice এখন আসছে না। একটু পর আবার বলুন, আমি শুনছি…';
    return false}}}
 function stopSpeech(){clearAnswer();speakGen++;if(greetingSpeaking){greetingSpeaking=false;greetingEndedAt=Date.now()}currentSpeech='';currentSentence='';lastSpeakEndAt=Date.now();
- if(audioEl){try{audioEl.pause();audioEl.src=''}catch(e){}audioEl=null}
+ if(audioResolve){const r=audioResolve;audioResolve=null;r()} if(audioEl){try{audioEl.pause();audioEl.removeAttribute('src');audioEl.load()}catch(e){}audioEl=null}
  setMode(on?'listening':'')}
 async function speak(t,opts){opts=opts||{};const gen=++speakGen;currentSpeech=t;if(t===GREETING)greetingSpeaking=true;speakStartedAt=Date.now();recentSpeech.push({t,at:Date.now()});recentSpeech=recentSpeech.filter(x=>Date.now()-x.at<20000);log('liza',opts.templateText||t);spawnMagic(opts.templateText||t);if(panelMuteTurn===turnSeq)clearMagic();if(opts.templateText)showTemplatePanel(opts.templateText);setMode('speaking');$('status').textContent='🌸 লিসা বলছে স্যার…';
  const sents=splitSentences(t);sents.forEach(x=>fetchDemoVoice(x).catch(()=>{}));
@@ -1225,4 +1225,84 @@ fetchDemoVoice(POPUP_PROMPT).catch(()=>{});
 <script>const sp=document.getElementById("supportPop");document.getElementById("supportBtn").onclick=()=>{clickSound();sp.classList.toggle("open")};document.getElementById("supportClose").onclick=()=>sp.classList.remove("open");document.addEventListener("click",e=>{if(sp.classList.contains("open")&&!sp.contains(e.target)&&!e.target.closest("#supportBtn"))sp.classList.remove("open")});
 document.addEventListener("pointerdown",e=>{const t=e.target.closest("a,button");if(t&&!["call","end","supportBtn"].includes(t.id))clickSound()},{passive:true});
 const prog=document.getElementById("scrollProgress");addEventListener("scroll",()=>{const h=document.documentElement;prog.style.width=(h.scrollTop/Math.max(1,h.scrollHeight-h.clientHeight)*100)+"%"},{passive:true});
-</script><script>["gesturestart","gesturechange","gestureend"].forEach(e=>document.addEventListener(e,ev=>ev.preventDefault(),{passive:false}));document.addEventListener("dblclick",ev=>ev.preventDefault(),{passive:false});document.addEventListener("touchmove",ev=>{if(ev.touches&&ev.touches.length>1)ev.preventDefault()},{passive:false});</script></body></html>
+</script><script>["gesturestart","gesturechange","gestureend"].forEach(e=>document.addEventListener(e,ev=>ev.preventDefault(),{passive:false}));document.addEventListener("dblclick",ev=>ev.preventDefault(),{passive:false});document.addEventListener("touchmove",ev=>{if(ev.touches&&ev.touches.length>1)ev.preventDefault()},{passive:false});</script>
+<script>
+/* ===== Conversation reliability fix — owner repeated 2026-12-27 19:43 +06 =====
+   Root causes fixed: final speech fragments answered separately, echo guard
+   blocking real user words, barge-in audio promise hanging, broad templates
+   hijacking normal conversation, recognition not recovering after errors. */
+let utteranceParts=[],utteranceTimer=null,utteranceConf=0,recActive=false,recWatchdog=null,greetedThisCall=false;
+function isEcho(q){const qw=normWords(q);if(!qw.length)return true;const norm=qw.join(' ');
+ const speakingNow=!!currentSpeech, tail=Date.now()-lastSpeakEndAt<450;
+ if(!speakingNow&&!tail)return false;
+ if(currentSentence&&norm===normWords(currentSentence).join(' '))return true;
+ if(speakingNow&&qw.length>=3&&overlapRatio(qw,currentSentence||currentSpeech)>=.88)return true;
+ if(greetingSpeaking&&qw.length>=3&&overlapRatio(qw,GREETING)>=.9)return true;
+ if(tail&&qw.length>=3&&overlapRatio(qw,recentSpeech.map(x=>x.t).join(' '))>=.92)return true;
+ return false}
+function cleanAnswer(a,q){a=String(a||'').replace(/[*_#`>]/g,'').replace(/https?:\/\/\S+/g,'').replace(/\s+/g,' ').trim();
+ a=a.replace(/^(আসসালামু আলাইকুম|ওয়ালাইকুম আসসালাম)[^।.!?]*[।.!?]\s*/,'');
+ let sents=splitSentences(a).slice(0,3);a=sents.join(' ');
+ if(a&&!/[?？]$/.test(a)&&sents.length<3&&!/ধন্যবাদ|বিদায়|আল্লাহ হাফেজ/.test(q))a+=' স্যার, আর কিছু জানতে চান?';
+ return a}
+async function aiRequest(q,ctl,attempt){const pref=FREE_MODELS[Math.min(attempt,FREE_MODELS.length-1)];
+ const msgs=[{role:'system',content:LISA_MEMORY+`
+CONVERSATION RULES (সবচেয়ে গুরুত্বপূর্ণ): তুমি live voice call-এ মানুষের মতো কথা বলছ। User-এর শেষ কথাটাই আগে বুঝো; আগের context শুধু দরকার হলে মিলাও। প্রশ্নের সরাসরি উত্তর প্রথম sentence-এ দাও। সর্বোচ্চ ২–৩টা ছোট sentence। একই কথা, সালাম, পরিচয় বা management number অকারণে repeat করবে না। User মতামত/অনুভূতি/সাধারণ কথা বললে স্বাভাবিকভাবে সাড়া দাও, tournament template ঢোকাবে না। User আগের কথা মনে আছে কিনা জিজ্ঞেস করলে conversation history থেকে নির্দিষ্ট করে বলো। কথা incomplete হলে context থেকে বুঝো; সত্যিই বোঝা না গেলে শুধু একটা ছোট clarification প্রশ্ন করো। Bangla/Banglish/ASR ভুল বুঝে ঠিক intent ধরো। Exact tournament/payment/support তথ্য বানাবে না। Link/markdown/list বলবে না। শেষে দরকার হলে একটা natural follow-up প্রশ্ন করো।`+(lastTopic?'\nLast topic: '+lastTopic:'')},...conversation.slice(-12),{role:'user',content:q}];
+ const to=setTimeout(()=>ctl.abort(),attempt===0?7000:6000);
+ try{const r=await fetch('https://mex-tanim-ai.optionaltanim.workers.dev/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:msgs,model_preference:pref,model_fallbacks:FREE_MODELS.filter(m=>m!==pref),free_only:true}),signal:ctl.signal});
+  if(!r.ok)throw new Error('ai '+r.status);const d=await r.json();const a=d.reply||d.choices?.[0]?.message?.content;
+  if(a&&a.trim())return cleanAnswer(a,q);throw new Error('ai empty')}finally{clearTimeout(to)}}
+function templateExactIntent(q,tpl){if(!tpl)return false;const words=normWords(q);
+ if(['SCAM_TEMPLATE','PRIVACY_TEMPLATE','PROMOTION','FORM','CONFIRMED_SLOT'].includes(tpl.key))return true;
+ if(words.length>22)return false;
+ if(/(কেন|কীভাবে বুঝ|বুঝিয়ে বল|মতামত|তুমি কি মনে|আমার নাম|মনে আছে|গল্প|কবিতা|ভালো লাগ|খারাপ লাগ|মন খারাপ|কেমন আছ|কি করছ|কী করছ)/.test(q)&&!/(payment|পেমেন্ট|slot|স্লট|tournament|টুর্নামেন্ট|support|admin|logo|লোগো|promotion|প্রমোশন)/i.test(q))return false;
+ return true}
+async function handle(q,conf){q=(q||'').trim();if(!q)return;const myTurn=++turnSeq;queue=[q];clearTimeout(interimTimer);
+ if(conf&&conf>0&&conf<0.28&&normWords(q).length<=3){queue=[];await speak(COMMON[1],{noContact:true});return}
+ if(busy)return;busy=true;
+ while(queue.length){const cur=queue.shift();const curTurn=turnSeq;log('me',cur);lastTopic=shortText(cur,80);
+  $('status').textContent='🌸 বুঝে উত্তর দিচ্ছি স্যার…';setMode('thinking');
+  let tpl=templateReply(cur);if(tpl&&!templateExactIntent(cur,tpl))tpl=null;
+  if(tpl){conversation.push({role:'user',content:cur},{role:'assistant',content:tpl.voice||tpl.text});if(conversation.length>28)conversation=conversation.slice(-28);
+   showInfo(tpl.text,cur);await speak(templateSpeech(tpl),{templateText:tpl.text});continue}
+  let a=null;try{a=await ai(cur)}catch(e){if(curTurn!==turnSeq||queue.length)continue;a=brain(cur)}
+  if(curTurn!==turnSeq||queue.length){conversation.push({role:'user',content:cur});continue}
+  if(!a)a='স্যার, কথাটা ঠিক বুঝতে পারিনি। আরেকটু বুঝিয়ে বলবেন স্যার?';
+  conversation.push({role:'user',content:cur},{role:'assistant',content:a});if(conversation.length>28)conversation=conversation.slice(-28);
+  showInfo(a,cur);await speak(a)}
+ busy=false;if(on&&!currentSpeech){setMode('listening');$('status').textContent='🎧 শুনছি স্যার, বলুন…'}}
+function flushUtterance(){clearTimeout(utteranceTimer);const q=utteranceParts.join(' ').replace(/\s+/g,' ').trim();const c=utteranceConf;utteranceParts=[];utteranceConf=0;
+ if(!q||isEcho(q))return;const n=normWords(q).join(' ');
+ if(n===lastUserNorm&&Date.now()-lastUserAt<4000)return;lastUserNorm=n;lastUserAt=Date.now();
+ if(specKey&&specKey!==n&&specCtl){try{specCtl.abort()}catch(e){}specCtl=null;specPromise=null;specKey=''}
+ if(busy)abortStaleAI();handle(q,c)}
+function onUserSpeech(q,isFinal,conf){q=(q||'').trim();if(!q||isEcho(q))return;const words=normWords(q);
+ if(contactOpen)closeContact(false);
+ if(currentSpeech){const cur=new Set(normWords(currentSentence||currentSpeech));const distinct=words.filter(w=>!cur.has(w));
+  if(distinct.length>=1&&(words.length>=2||distinct[0].length>=3)){stopSpeech();barged=true;setMode('listening');$('status').textContent='🎧 শুনছি স্যার, বলুন…'}
+  else if(!isFinal)return}
+ if(isFinal){barged=false;const prev=utteranceParts.join(' ');
+  if(!(prev&&normWords(prev).join(' ')===words.join(' '))&&!(prev&&q.startsWith(prev)))utteranceParts.push(q);
+  else if(q.startsWith(prev)&&prev)utteranceParts=[q];
+  utteranceConf=Math.max(utteranceConf,conf||0);clearTimeout(utteranceTimer);
+  const complete=/[?？।.!]$/.test(q)||words.length>=7;
+  utteranceTimer=setTimeout(flushUtterance,complete?520:950)}
+ else{clearTimeout(utteranceTimer);if(utteranceParts.length)utteranceTimer=setTimeout(flushUtterance,1100);
+  scheduleInterim((utteranceParts.join(' ')+' '+q).trim());
+  if(on&&!currentSpeech){setMode('listening');$('status').textContent='🎧 শুনছি স্যার, বলুন…'}}}
+function startRec(){return new Promise(resolve=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){$('status').textContent='স্যার, এই browser-এ voice শোনা যাবে না। Chrome browser ব্যবহার করুন স্যার।';resolve(false);return}
+ if(rec){try{rec.stop()}catch(e){}}recFatal=false;rec=new SR();rec.lang='bn-BD';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=5;let started=false;
+ rec.onstart=()=>{started=true;recActive=true;if(on&&!currentSpeech){setMode('listening');$('status').textContent='🎧 শুনছি স্যার, বলুন…'}resolve(true)};
+ rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){const alts=[...e.results[i]].map(a=>({t:a.transcript,c:a.confidence||0}));
+   const cand=alts.filter(a=>!isEcho(a.t));const best=(cand.sort((a,b)=>altScore(b)-altScore(a))[0]||alts[0]);
+   if(best)onUserSpeech(best.t,e.results[i].isFinal,best.c)}};
+ rec.onend=()=>{recActive=false;if(on&&!recFatal){clearTimeout(recRestartTimer);recRestartTimer=setTimeout(()=>{if(on&&!recActive)try{rec.start()}catch(e){}},140)}};
+ rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){recFatal=true;$('status').textContent='স্যার, microphone Allow করুন। Browser-এর address bar-এর পাশে mic Allow দিয়ে আবার Call করুন স্যার।';resolve(false)}
+  else if(e.error==='audio-capture')$('status').textContent='স্যার, microphone পাওয়া যাচ্ছে না। Mic check করে আবার Call করুন স্যার।';
+  else if(e.error==='network'&&on)$('status').textContent='স্যার, net একটু সমস্যা করছে, আমি আবার শুনছি…'};
+ try{rec.start()}catch(e){resolve(false)}
+ clearInterval(recWatchdog);recWatchdog=setInterval(()=>{if(on&&!recFatal&&!recActive){try{rec.start()}catch(e){}}},2500);
+ setTimeout(()=>{if(!started)resolve(true)},1000)})}
+</script>
+</body></html>
