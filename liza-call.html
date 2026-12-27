@@ -170,8 +170,37 @@ h1{margin-top:6px}
 @media(max-height:740px){.stage{width:min(280px,78vw,34dvh)}}
 #heard{display:none;max-width:92%;margin:2px 0 8px;padding:8px 14px;border-radius:999px;background:linear-gradient(145deg,rgba(34,229,154,.18),rgba(0,229,255,.14));border:1px solid rgba(34,229,154,.55);font-size:13.5px;text-align:center;animation:cardIn .45s both}
 #heard.show{display:block}#heard b{color:#8ff5c8}
+
+/* Purple hologram globe BG — owner reference 2026-12-27 16:29 */
+body{background:#0d0620}
+.bg{background:radial-gradient(640px 480px at 50% 18%,rgba(168,85,247,.50),transparent 62%),radial-gradient(720px 560px at 88% -6%,rgba(124,58,237,.45),transparent 60%),radial-gradient(680px 540px at 4% 104%,rgba(76,29,149,.55),transparent 62%),linear-gradient(165deg,#160a33,#0d0620 52%,#070313)}
+.bg::before{background:linear-gradient(rgba(192,132,252,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(192,132,252,.10) 1px,transparent 1px);background-size:42px 42px}
+.bg::after{top:16%;border-color:rgba(216,180,254,.45);background:repeating-radial-gradient(circle,transparent 0 32px,rgba(216,180,254,.16) 33px 34px),repeating-conic-gradient(from 0deg,rgba(192,132,252,.14) 0 2deg,transparent 2deg 20deg);box-shadow:0 0 90px rgba(168,85,247,.45),inset 0 0 80px rgba(124,58,237,.40)}
+.globe{position:fixed;left:50%;top:15%;width:min(82vw,360px);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;border:1.5px solid rgba(233,213,255,.75);box-shadow:0 0 60px rgba(168,85,247,.65),inset 0 0 60px rgba(168,85,247,.35);pointer-events:none;z-index:0;animation:globePulse 5s ease-in-out infinite}
+.globe::before,.globe::after{content:"";position:absolute;inset:0;border-radius:50%;border:1px solid rgba(216,180,254,.55)}
+.globe::before{transform:scaleX(.42);animation:meridian 9s ease-in-out infinite alternate}
+.globe::after{transform:scaleY(.42);animation:parallel 11s ease-in-out infinite alternate}
+@keyframes globePulse{0%,100%{opacity:.75}50%{opacity:1}}
+@keyframes meridian{from{transform:scaleX(.18)}to{transform:scaleX(.78)}}
+@keyframes parallel{from{transform:scaleY(.20)}to{transform:scaleY(.72)}}
+.panel{position:fixed;z-index:0;pointer-events:none;border:1.5px solid rgba(216,180,254,.55);border-radius:10px;background:linear-gradient(160deg,rgba(168,85,247,.14),rgba(124,58,237,.05));box-shadow:0 0 24px rgba(168,85,247,.35),inset 0 0 18px rgba(168,85,247,.18);animation:panelFloat 6s ease-in-out infinite;will-change:transform,opacity}
+.panel::before{content:"";position:absolute;left:10px;right:10px;bottom:10px;height:38%;background:linear-gradient(to top,rgba(233,213,255,.75) 0 3px,transparent 3px),repeating-linear-gradient(90deg,rgba(216,180,254,.65) 0 4px,transparent 4px 11px);background-size:100% 100%,100% 72%;background-repeat:no-repeat;background-position:bottom left;opacity:.8}
+.panel::after{content:"";position:absolute;left:10px;top:9px;width:34%;height:7px;border-radius:99px;background:rgba(233,213,255,.85);box-shadow:0 13px 0 rgba(216,180,254,.45)}
+.panel.p1{width:74px;height:96px;left:4%;top:13%}
+.panel.p2{width:64px;height:80px;right:5%;top:10%;animation-delay:-2s}
+.panel.p3{width:88px;height:64px;right:3%;top:34%;animation-delay:-4s}
+.panel.p4{width:70px;height:88px;left:3%;top:42%;animation-delay:-1s}
+.panel.p5{width:58px;height:58px;right:10%;top:56%;animation-delay:-3s}
+@keyframes panelFloat{0%,100%{transform:translateY(0) rotate(-1deg);opacity:.75}50%{transform:translateY(-14px) rotate(1.5deg);opacity:1}}
+.holoTag{color:#f3e8ff;background:linear-gradient(145deg,rgba(168,85,247,.28),rgba(76,29,149,.28));border-color:rgba(216,180,254,.75);box-shadow:0 12px 28px rgba(0,0,0,.35),0 0 22px rgba(168,85,247,.45)}
+.sparkle{background:radial-gradient(circle,#fff,#d8b4fe 55%,transparent 72%)}
+.orb.a{background:radial-gradient(circle at 35% 30%,#e9d5ff,#9333ea)}
+.orb.b{background:radial-gradient(circle at 35% 30%,#f5d0fe,#c026d3)}
+#supportBtn{background:linear-gradient(145deg,rgba(168,85,247,.95),rgba(109,40,217,.95));box-shadow:0 18px 42px rgba(0,0,0,.45),0 0 30px rgba(168,85,247,.55)}
+@media(max-width:380px){.panel.p3,.panel.p5{display:none}.panel{opacity:.6}}
+@media(prefers-reduced-motion:reduce){.panel,.globe,.globe::before,.globe::after{animation:none}}
 </style></head><body>
-<div class="bg"></div><div class="orb a"></div><div class="orb b"></div><span class="sparkle" style="left:12%;top:18%;animation-delay:0s"></span><span class="sparkle" style="left:84%;top:14%;animation-delay:1.2s"></span><span class="sparkle" style="left:70%;top:38%;animation-delay:2.1s"></span><span class="sparkle" style="left:18%;top:62%;animation-delay:2.8s"></span><span class="sparkle" style="left:90%;top:72%;animation-delay:0.6s"></span><span class="sparkle" style="left:38%;top:8%;animation-delay:1.7s"></span>
+<div class="bg"></div><div class="globe"></div><div class="panel p1"></div><div class="panel p2"></div><div class="panel p3"></div><div class="panel p4"></div><div class="panel p5"></div><div class="orb a"></div><div class="orb b"></div><span class="sparkle" style="left:12%;top:18%;animation-delay:0s"></span><span class="sparkle" style="left:84%;top:14%;animation-delay:1.2s"></span><span class="sparkle" style="left:70%;top:38%;animation-delay:2.1s"></span><span class="sparkle" style="left:18%;top:62%;animation-delay:2.8s"></span><span class="sparkle" style="left:90%;top:72%;animation-delay:0.6s"></span><span class="sparkle" style="left:38%;top:8%;animation-delay:1.7s"></span>
 <main class="wrap">
 <div class="stage rise"><div class="ring"></div><div class="ring r2"></div><span class="holoTag t1">🤖 AI ASSISTANT</span><span class="holoTag t2">🏆 TOURNAMENT</span><span class="holoTag t3">💳 PAYMENT</span><span class="holoTag t4">🎧 24/7 SUPPORT</span><div class="avatar" id="av"><img src="liza.png" alt="Liza"></div></div>
 <h1 class="rise">Liza</h1>
