@@ -4915,4 +4915,206 @@ body.pageOpen .wave i,body.pageOpen .stage::before,body.pageOpen .stage::after{
  };
 })();
 </script>
+
+<!-- Animated speaking page always, home clean — owner 2026-12-27 23:16 +06
+     "List ktha bolle kokhn home page kono text jeno show na hoy, always
+     lisa ktha bolar somoy different animated page niye giye animated kore
+     jeno sob text and lisar ktha onosare sokol information show hoy."
+     Every utterance (greeting, answer, template list, tool reply) opens a
+     DIFFERENT full animated page: all text/info line-by-line animated in
+     sync with Lisa's voice, links clickable, payment copy chip on the page.
+     Home page shows NO speaking text: answer card / instant page / magic
+     layer / info chips stay hidden on home. The ONE Call/End toggle button
+     itself moves into the speaking page foot (same single button, tap to
+     end mid-speech) and returns home when the page closes. Text-input
+     option stays removed. Only exception: POPUP_PROMPT, because the
+     contact popup itself must stay clickable while Lisa asks to click it. -->
+<style>
+#answerCard,#instantPage,#magicLayer,#info{display:none!important}
+#lisaSpeakPage{position:fixed;inset:0;z-index:170;display:flex;justify-content:center;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .38s cubic-bezier(.22,1,.36,1),visibility 0s linear .38s;background:radial-gradient(ellipse 92% 54% at 50% -8%,rgba(56,189,248,.5),transparent 62%),radial-gradient(ellipse 84% 48% at 50% 110%,rgba(124,58,237,.55),transparent 64%),linear-gradient(180deg,rgba(2,12,34,.985),rgba(8,28,64,.975) 48%,rgba(30,10,64,.985))}
+#lisaSpeakPage.open{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .38s cubic-bezier(.22,1,.36,1),visibility 0s}
+#lisaSpeakPage::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;background:linear-gradient(rgba(56,189,248,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,.09) 1px,transparent 1px),radial-gradient(circle at 50% 118px,transparent 0 92px,rgba(56,189,248,.34) 93px 94px,transparent 95px 132px,rgba(167,139,250,.28) 133px 134px,transparent 135px);background-size:34px 34px,34px 34px,100% 100%;animation:hudGrid 14s linear infinite}
+#lisaSpeakPage::after{content:"";position:absolute;left:0;right:0;top:-18%;height:18%;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(56,189,248,.16),transparent);animation:hudScan 5.5s ease-in-out infinite}
+#lisaSpeakPage .spCard{position:relative;z-index:1;width:min(430px,100vw);height:100dvh;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom));transform:translateY(34px) scale(.965);opacity:0;transition:transform .48s cubic-bezier(.22,1,.36,1),opacity .48s cubic-bezier(.22,1,.36,1)}
+#lisaSpeakPage.open .spCard{transform:none;opacity:1}
+#lisaSpeakPage.closing .spCard{transform:translateY(30px) scale(.96);opacity:0}
+#lisaSpeakClose{flex:0 0 auto;width:38px;height:38px;border:0;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#0ea5e9,#7c3aed);color:#fff;font-size:18px;font-weight:900;line-height:1;cursor:pointer;box-shadow:0 10px 26px rgba(14,165,233,.5),0 0 18px rgba(124,58,237,.55)}
+#lisaSpeakClose:active{transform:scale(.92)}
+#lisaSpeakPct{flex:0 0 auto;min-width:46px;text-align:center;padding:7px 8px;border-radius:999px;border:1px solid rgba(56,189,248,.65);background:rgba(2,132,199,.22);color:#bae6fd;font:900 11px Manrope,sans-serif;box-shadow:0 0 16px rgba(56,189,248,.35)}
+#lisaSpeakLines{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:12px 2px 16px;scrollbar-width:thin;display:flex;flex-direction:column;gap:9px}
+#lisaSpeakLines .apLine.tpl{font-size:15px;line-height:1.62}
+#lisaSpeakLines .apLine.blank{padding:2px 14px 2px 56px;background:transparent;border:0;box-shadow:none;font-size:6px;line-height:1}
+#lisaSpeakLines .apLine.blank::before{display:none}
+.spActions{display:flex;flex-wrap:wrap;gap:8px;padding:2px 2px 10px}
+.spActions:empty{display:none}
+.spChip{border:1px solid rgba(56,189,248,.7);border-radius:999px;padding:9px 14px;background:linear-gradient(145deg,rgba(14,165,233,.9),rgba(124,58,237,.9));color:#fff;font:700 13px 'Hind Siliguri',Manrope,sans-serif;cursor:pointer;box-shadow:0 10px 24px rgba(2,132,199,.4);animation:ansIn .55s cubic-bezier(.22,1,.36,1) both}
+.spCallSlot{padding-top:10px}
+.spCallSlot:empty{display:none}
+#lisaSpeakPage #call{display:block!important;width:100%!important;min-width:0;margin:0 auto}
+#lisaSpeakPage #call.in-call{background:linear-gradient(135deg,#fb7185,#e11d48)!important;color:#fff!important}
+@media(max-height:700px){#lisaSpeakLines .apLine{font-size:15px}#lisaSpeakLines .apLine.tpl{font-size:14px}}
+@media(prefers-reduced-motion:reduce){#lisaSpeakPage,#lisaSpeakPage .spCard{transition:none}#lisaSpeakPage::before,#lisaSpeakPage::after{animation:none}}
+</style>
+<section id="lisaSpeakPage" aria-label="Lisa animated speaking page" aria-live="polite"><div class="spCard">
+ <div class="apHead"><img src="liza.png" alt="Lisa"><div class="apTitles"><h2 id="lisaSpeakTitle">🌸 লিসা বুঝিয়ে বলছে স্যার</h2><p>LISA SPEAKING · ANIMATED PAGE · LINE BY LINE</p></div><span id="lisaSpeakPct">0%</span><button id="lisaSpeakClose" type="button" aria-label="Speaking page বন্ধ করুন">✕</button></div>
+ <div class="apProgress"><i id="lisaSpeakBar"></i></div>
+ <div id="lisaSpeakLines"></div>
+ <div class="spActions" id="lisaSpeakActions"></div>
+ <div class="apFoot" id="lisaSpeakFoot"><span class="apWave"><i></i><i></i><i></i><i></i></span>মাঝখানে নতুন question করলেই নতুন page-এ answer দিব স্যার</div>
+ <div class="spCallSlot" id="lisaSpeakCallSlot"></div>
+</div></section>
+<script>
+(function(){
+ var page=document.getElementById('lisaSpeakPage'),
+     box=document.getElementById('lisaSpeakLines'),
+     bar=document.getElementById('lisaSpeakBar'),
+     pct=document.getElementById('lisaSpeakPct'),
+     titleEl=document.getElementById('lisaSpeakTitle'),
+     foot=document.getElementById('lisaSpeakFoot'),
+     actions=document.getElementById('lisaSpeakActions'),
+     slot=document.getElementById('lisaSpeakCallSlot');
+ if(!page||!box)return;
+ var seq=0,active=false,total=1,seen=0,revealed=0,lastSentence='',closedByUser=0,placeholder=null;
+ var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+ function topic(t,opts){
+  var x=(((opts&&opts.templateText)||t||'')+'').toLowerCase();
+  if(/promotion|প্রমোশন/.test(x))return['🎬','🎬 TikTok Promotion স্যার'];
+  if(/bd drone|ড্রোন/.test(x))return['🚁','🚁 BD Drone Live স্যার'];
+  if(/টুর্নামেন্ট|tournament|scrim|champion rush|blast|স্লট|slot/.test(x))return['🏆','🏆 Tournament List স্যার'];
+  if(/send money|payment|পেমেন্ট|bkash|nagad|rocket/.test(x))return['💳','💳 Payment স্যার'];
+  if(/rulebook|নিয়ম|misha|point table|পয়েন্ট/.test(x))return['📜','📜 Rulebook স্যার'];
+  if(/store|shop|gadget|watch|wallet|সানগ্লাস/.test(x))return['🛍️','🛍️ MEX Tanim Store স্যার'];
+  if(/logo|লোগো/.test(x))return['🎨','🎨 Logo স্যার'];
+  if(/\bcg\b|confirmation group/.test(x))return['🎮','🎮 CG Group স্যার'];
+  if(/support|management|admin|সমস্যা|problem|hosting/.test(x))return['🛟','🛟 Support স্যার'];
+  if(/team name|team form|ফর্ম/.test(x))return['📝','📝 Team Form স্যার'];
+  if(/আসসালামু আলাইকুম/.test(x))return['🌸','🌸 আসসালামু আলাইকুম স্যার'];
+  return['🌸','🌸 লিসা বুঝিয়ে বলছে স্যার'];
+ }
+ function lineHtml(line){
+  var h=esc(line);
+  h=h.replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
+  h=h.replace(/\*([^*]+)\*/g,'<b>$1</b>');
+  h=h.replace(/(01\d{9}|01611 ?657757|\d+(?:\.\d+)? ?(?:৳|TK|tk|টাকা))/g,'<mark>$1</mark>');
+  return h;
+ }
+ function moveCallIn(){
+  var call=document.getElementById('call');
+  if(!call||call.parentNode===slot)return;
+  if(!placeholder){placeholder=document.createComment('lisa-call-home');
+   if(call.parentNode)call.parentNode.insertBefore(placeholder,call);}
+  slot.appendChild(call);
+ }
+ function restoreCall(){
+  var call=document.getElementById('call');
+  if(call&&placeholder&&placeholder.parentNode){
+   placeholder.parentNode.insertBefore(call,placeholder);
+  }
+  if(placeholder){placeholder.remove();placeholder=null;}
+ }
+ function openPage(t,opts){
+  var isTpl=!!(opts&&opts.templateText);
+  var raw=isTpl?String(opts.templateText).split('\n'):splitSentences(t);
+  var lines=raw.map(function(x){return String(x).replace(/[*_`#]/g,'').trimEnd()});
+  while(lines.length&&!lines[0].trim())lines.shift();
+  while(lines.length&&!lines[lines.length-1].trim())lines.pop();
+  if(!lines.length)lines=[String(t||'')];
+  var tp=topic(t,opts);
+  titleEl.textContent=tp[1];
+  box.innerHTML=lines.map(function(l){
+   return l.trim()
+    ?'<div class="apLine'+(isTpl?' tpl':'')+'" data-icon="'+tp[0]+'">'+lineHtml(l.trim())+'</div>'
+    :'<div class="apLine blank" data-icon="">&nbsp;</div>';
+  }).join('');
+  /* Actionable info lives on this page, never on home. */
+  actions.innerHTML='';
+  var all=String((opts&&opts.templateText)||t||'');
+  if(/01611 ?657757|01611657757/.test(all)){
+   var b=document.createElement('button');b.type='button';b.className='spChip';
+   b.textContent='💳 Send Money 01611 657757 📋 Copy করুন';
+   b.onclick=function(){try{navigator.clipboard&&navigator.clipboard.writeText('01611657757')}catch(e){}
+    b.textContent='✅ Copy হয়েছে স্যার';try{clickSound()}catch(e){}};
+   actions.appendChild(b);
+  }
+  box.scrollTop=0;bar.style.width='0%';pct.textContent='0%';
+  foot.innerHTML='<span class="apWave"><i></i><i></i><i></i><i></i></span>মাঝখানে নতুন question করলেই নতুন page-এ answer দিব স্যার';
+  total=Math.max(1,splitSentences(t).length);seen=0;revealed=0;lastSentence='';
+  page.classList.remove('closing');page.classList.add('open');active=true;
+  document.body.classList.add('pageOpen');
+  moveCallIn();
+  revealTo(1);
+ }
+ function revealTo(count){
+  var els=[].slice.call(box.children);
+  var target=Math.min(els.length,Math.max(0,count));
+  for(var i=revealed;i<target;i++){
+   var el=els[i];if(!el)continue;
+   el.classList.remove('done');el.classList.add('on');
+   if(el.classList.contains('blank')){el.classList.add('done');continue}
+   var delay=Math.min((i-revealed)*90,450);
+   el.style.transitionDelay=delay+'ms';
+   (function(e,d){setTimeout(function(){e.style.transitionDelay=''},d+560)})(el,delay);
+  }
+  els.forEach(function(el,i){
+   if(i<target-1&&el.classList.contains('on')){el.classList.remove('on');el.classList.add('done')}
+  });
+  revealed=Math.max(revealed,target);
+  var p=els.length?Math.round(revealed/els.length*100):100;
+  bar.style.width=p+'%';pct.textContent=p+'%';
+  var cur=els[Math.min(target,els.length)-1];
+  if(cur&&target>1)cur.scrollIntoView({behavior:'smooth',block:'nearest'});
+ }
+ function closePage(instant){
+  if(!active&&!page.classList.contains('open')){restoreCall();return}
+  active=false;
+  document.body.classList.remove('pageOpen');
+  restoreCall();
+  if(instant){page.classList.remove('open','closing');return}
+  page.classList.add('closing');
+  setTimeout(function(){
+   if(!active)page.classList.remove('open','closing');
+  },400);
+ }
+ document.getElementById('lisaSpeakClose').onclick=function(e){
+  e.stopPropagation();try{clickSound()}catch(err){}
+  closedByUser=seq;closePage(false);
+ };
+ /* Line reveal syncs to each voice sentence start. */
+ var prevSpeakSentence=speakSentence;
+ speakSentence=function(sentence,gen,showLine){
+  if(active&&closedByUser!==seq&&sentence!==lastSentence){
+   lastSentence=sentence;seen++;
+   revealTo(Math.max(1,Math.ceil(seen/total*box.children.length)));
+  }
+  return prevSpeakSentence(sentence,gen,showLine);
+ };
+ /* Barge-in / End: speaking page closes instantly, toggle returns home. */
+ var prevStopSpeech=stopSpeech;
+ stopSpeech=function(){seq++;closePage(true);return prevStopSpeech()};
+ /* ALWAYS animated speaking page; home stays clean. */
+ var prevSpeak=speak;
+ speak=async function(t,opts){
+  opts=opts||{};
+  t=String(t||'');
+  if(!t.trim())return prevSpeak(t,opts);
+  if(t===GREETING&&!on)return false;
+  if(typeof POPUP_PROMPT!=='undefined'&&t===POPUP_PROMPT)return prevSpeak(t,opts);
+  var my=++seq,genBefore=speakGen;
+  openPage(t,opts);
+  var played;
+  try{played=await prevSpeak(t,opts)}
+  catch(e){played=false}
+  if(my!==seq)return played; /* barged/new question owns the page */
+  if(closedByUser===my)return played;
+  var natural=speakGen===genBefore+1;
+  if(!natural){closePage(true);return played}
+  revealTo(box.children.length);
+  foot.innerHTML=played?'✅ শেষ স্যার, Lisa-র কাছে ফিরে যাচ্ছি…':'স্যার, লিখে দিলাম — পড়ে নিন স্যার 🌸';
+  await sleep(played?(opts.templateText?1200:700):2600);
+  if(my!==seq||closedByUser===my)return played;
+  closePage(false);
+  return played;
+ };
+})();
+</script>
 </body></html>
