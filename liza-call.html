@@ -1976,4 +1976,309 @@ body::after{background:radial-gradient(ellipse at center,transparent 58%,rgba(76
   return prevHandle(q,conf)};
 })();
 </script>
+<!-- Strict intent + no self-talk + Bengali/English voice fluency + premium Jarvis HUD answer page — owner 2026-12-27 20:19 +06 -->
+<style>
+/* Premium Jarvis/Archer HUD answer page: dark blue glass, grid, orb rings, scan shine */
+#answerPage{background:radial-gradient(ellipse 92% 54% at 50% -8%,rgba(56,189,248,.5),transparent 62%),radial-gradient(ellipse 84% 48% at 50% 110%,rgba(124,58,237,.55),transparent 64%),linear-gradient(180deg,rgba(2,12,34,.985),rgba(8,28,64,.975) 48%,rgba(30,10,64,.985))}
+#answerPage::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;
+ background:linear-gradient(rgba(56,189,248,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,.09) 1px,transparent 1px),radial-gradient(circle at 50% 118px,transparent 0 92px,rgba(56,189,248,.34) 93px 94px,transparent 95px 132px,rgba(167,139,250,.28) 133px 134px,transparent 135px);
+ background-size:34px 34px,34px 34px,100% 100%;animation:hudGrid 14s linear infinite}
+#answerPage::after{content:"";position:absolute;left:0;right:0;top:-18%;height:18%;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(56,189,248,.16),transparent);animation:hudScan 5.5s ease-in-out infinite}
+@keyframes hudGrid{from{background-position:0 0,0 0,0 0}to{background-position:0 34px,34px 0,0 0}}
+@keyframes hudScan{0%{transform:translateY(0)}55%,100%{transform:translateY(640%)}}
+#answerPage .apCard{position:relative;z-index:1;counter-reset:apline}
+.apHead{background:linear-gradient(145deg,rgba(8,47,73,.88),rgba(49,24,104,.86));border-color:rgba(56,189,248,.72);box-shadow:0 18px 42px rgba(0,0,0,.42),0 0 30px rgba(56,189,248,.38),inset 0 1px 0 rgba(255,255,255,.22)}
+.apHead img{border-color:rgba(56,189,248,.9);box-shadow:0 0 0 3px rgba(56,189,248,.18),0 0 24px rgba(56,189,248,.72);animation:hudAvatar 2.8s ease-in-out infinite}
+@keyframes hudAvatar{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+.apHead h2{color:#f0f9ff;font-family:'Hind Siliguri',Manrope,sans-serif;text-shadow:0 0 16px rgba(56,189,248,.55)}
+.apHead p{color:#7dd3fc}
+#apPct{flex:0 0 auto;min-width:46px;text-align:center;padding:7px 8px;border-radius:999px;border:1px solid rgba(56,189,248,.65);background:rgba(2,132,199,.22);color:#bae6fd;font:900 11px Manrope,sans-serif;box-shadow:0 0 16px rgba(56,189,248,.35)}
+#answerPageClose{background:linear-gradient(145deg,#0ea5e9,#7c3aed);box-shadow:0 10px 26px rgba(14,165,233,.5),0 0 18px rgba(124,58,237,.55)}
+.apProgress{height:7px;background:rgba(56,189,248,.16);border:1px solid rgba(56,189,248,.32)}
+.apProgress i{background:linear-gradient(90deg,#22d3ee,#818cf8,#e879f9,#22d3ee);background-size:200% 100%;animation:hudProg 1.6s linear infinite;box-shadow:0 0 18px rgba(56,189,248,.9)}
+@keyframes hudProg{to{background-position:200% 0}}
+.apLine{position:relative;overflow:hidden;padding:13px 15px 13px 56px;background:linear-gradient(150deg,rgba(8,47,73,.82),rgba(49,24,104,.78));border-color:rgba(56,189,248,.38);box-shadow:0 14px 32px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.14);color:#e0f2fe;font-family:'Hind Siliguri',Manrope,sans-serif}
+.apLine::before{content:attr(data-icon);position:absolute;left:12px;top:12px;width:32px;height:32px;display:grid;place-items:center;border-radius:11px;background:linear-gradient(145deg,rgba(14,165,233,.92),rgba(124,58,237,.92));box-shadow:0 8px 20px rgba(14,165,233,.45),0 0 16px rgba(56,189,248,.5);font-size:16px}
+.apLine.lang-en{font-family:Manrope,'Hind Siliguri',sans-serif;font-size:15.5px;letter-spacing:.005em}
+.apLine.lang-bn{font-family:'Hind Siliguri',Manrope,sans-serif}
+.apLine.on{border-color:rgba(56,189,248,.95);background:linear-gradient(150deg,rgba(12,74,110,.94),rgba(76,29,149,.9));box-shadow:0 18px 40px rgba(0,0,0,.42),0 0 30px rgba(56,189,248,.55),inset 0 1px 0 rgba(255,255,255,.22)}
+.apLine.on::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.2) 50%,transparent 65%);transform:translateX(-120%);animation:hudShine 1.15s cubic-bezier(.22,1,.36,1) both;pointer-events:none}
+@keyframes hudShine{to{transform:translateX(120%)}}
+.apLine.done{opacity:.72}
+.apLine mark{background:linear-gradient(90deg,rgba(14,165,233,.78),rgba(217,70,239,.72));color:#fff}
+.apLine a{color:#7dd3fc}
+.apLine b{color:#f0abfc}
+.apFoot{background:linear-gradient(145deg,rgba(8,47,73,.86),rgba(49,24,104,.82));border-color:rgba(56,189,248,.55);color:#bae6fd;box-shadow:0 14px 32px rgba(0,0,0,.36),0 0 22px rgba(56,189,248,.32)}
+@media(prefers-reduced-motion:reduce){#answerPage::before,#answerPage::after,.apHead img,.apProgress i,.apLine.on::after{animation:none}}
+</style>
+<script>
+/* ===== Strict exact-question conversation — owner 2026-12-27 20:19 +06 =====
+   Fixes: wrong-topic answers (broad template/tool triggers hijacking),
+   Lisa self-talk (own voice echo answered), answer page font/animation.
+   Bengali text -> Bengali lady voice; English text -> English lady voice
+   (Worker /tts lang=en, en-US-AriaNeural route; old Worker ignores lang
+   until redeployed, page retries text-only payload). Mixed sentence is
+   spoken in language units in one fluent flow, tiny gap only. */
+(function(){
+ const $id=id=>document.getElementById(id);
+ const BN=/[\u0980-\u09FF]/, LATIN=/[A-Za-z]/;
+ const EN_WORDS=new Set('what why how when where who which can could would should is are do does did tell explain please speak english your you name today tomorrow price time open close search show give me the a an and or of to in for with about difference better meaning'.split(' '));
+ const BANGLISH=new Set('ami tumi apni kemon acho bolo bolun ki keno kivabe kokhon kothay kar konta ache nai hobe chai lagbe dao din sir lisa tournament slot payment taka koto'.split(' '));
+ function detectLang(text){
+  const t=String(text||'');
+  if(/(english|ইংরেজি|ইংলিশ).{0,18}(বল|bolo|bolun|speak|talk|answer|reply)|speak (in )?english|answer (in )?english/i.test(t))return'en';
+  if(/(bangla|বাংলা).{0,18}(বল|bolo|bolun|speak|answer|reply)|speak (in )?bangla/i.test(t))return'bn';
+  const bn=(t.match(/[\u0980-\u09FF]/g)||[]).length;
+  const words=(t.toLowerCase().match(/[a-z']+/g)||[]);
+  const enHits=words.filter(w=>EN_WORDS.has(w)).length;
+  const bgHits=words.filter(w=>BANGLISH.has(w)).length;
+  if(bn>=4&&bn>=words.join('').length*.35)return'bn';
+  if(words.length>=3&&enHits>=2&&bgHits<=1)return'en';
+  if(words.length>=4&&enHits/words.length>=.45&&bn===0)return'en';
+  return'bn'}
+ function cleanSpeechText(t){
+  return String(t||'').replace(/https?:\/\/\S+/g,' link ')
+   .replace(/[*_#`>]/g,' ')
+   .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu,' ')
+   .replace(/\s+/g,' ').trim()}
+ function speechUnits(sentence){
+  const t=cleanSpeechText(sentence);if(!t)return[];
+  const tokens=t.match(/[\u0980-\u09FF]+|[A-Za-z]+(?:'[A-Za-z]+)?|\d+(?:[.,]\d+)?|[^\s]/g)||[];
+  const typeOf=x=>BN.test(x)?'bn':LATIN.test(x)?'en':'x';
+  let groups=[];
+  tokens.forEach(x=>{const ty=typeOf(x);
+   if(ty==='x'){if(groups.length)groups[groups.length-1].text+=x;else groups.push({lang:'bn',text:x});return}
+   const last=groups[groups.length-1];
+   if(last&&last.lang===ty)last.text+=' '+x;else groups.push({lang:ty,text:x})});
+  /* Fluency: one short foreign term inside a sentence stays in the flow;
+     a real phrase (>=2 words) switches voice language. */
+  const hasBn=groups.some(g=>g.lang==='bn'),hasEn=groups.some(g=>g.lang==='en');
+  if(hasBn&&hasEn){
+   groups=groups.map((g,i)=>{
+    const wc=g.text.trim().split(/\s+/).length;
+    const prev=groups[i-1],next=groups[i+1];
+    if(g.lang==='en'&&wc===1&&g.text.length<=12&&prev&&next&&prev.lang==='bn'&&next.lang==='bn')return{lang:'bn',text:g.text};
+    return g});
+   const merged=[];groups.forEach(g=>{const last=merged[merged.length-1];
+    if(last&&last.lang===g.lang)last.text+=' '+g.text;else merged.push({...g})});groups=merged}
+  return groups.map(g=>({lang:g.lang,text:g.text.replace(/\s+([।.!?,;:])/g,'$1').trim()}))
+   .filter(g=>/[\p{L}\p{N}]/u.test(g.text))}
+ /* ---- Language-aware lady TTS via Worker /tts ---- */
+ const langCache=new Map();
+ function fetchWorkerVoice(text,lang){
+  const key=lang+'|'+text;
+  if(langCache.has(key))return langCache.get(key);
+  const pr=(async()=>{let lastErr;
+   const payloads=lang==='en'?[{text,lang:'en',voice:'en-US-AriaNeural'},{text}]:[{text,lang:'bn',voice:'bn-BD-NabanitaNeural'},{text}];
+   for(const payload of payloads){
+    for(let i=0;i<2;i++){try{
+     const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),9000);
+     const r=await fetch('https://mex-tanim-ai.optionaltanim.workers.dev/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:ctl.signal});clearTimeout(to);
+     if(!r.ok)throw new Error('tts '+r.status);
+     const blob=await r.blob();if(!blob.size)throw new Error('tts empty');
+     return URL.createObjectURL(blob)}catch(e){lastErr=e;await new Promise(r=>setTimeout(r,220*(i+1)))}}}
+   langCache.delete(key);throw lastErr})();
+  langCache.set(key,pr);return pr}
+ fetchDemoVoice=function(text){
+  const units=speechUnits(text);
+  if(!units.length)return fetchWorkerVoice(cleanSpeechText(text)||String(text||''),'bn');
+  units.forEach(u=>fetchWorkerVoice(u.text,u.lang).catch(()=>{}));
+  return fetchWorkerVoice(units[0].text,units[0].lang)};
+ speakSentence=async function(sentence,gen,showLine){
+  const pageOpen=$id('answerPage')?.classList.contains('open');
+  const units=speechUnits(sentence);
+  if(!units.length)return true;
+  units.forEach(u=>fetchWorkerVoice(u.text,u.lang).catch(()=>{}));
+  for(let i=0;i<units.length;i++){
+   if(gen!==speakGen)return false;
+   currentSentence=sentence;
+   const onStart=(i===0&&(showLine||pageOpen))?()=>showAnswerLine(sentence):null;
+   try{const ok=await playEdgeDemo(units[i].text,gen,onStart);if(!ok||gen!==speakGen)return false}
+   catch(e){if(gen!==speakGen)return false;
+    try{const ok=await playEdgeDemo(units[i].text,gen,onStart);if(!ok||gen!==speakGen)return false}
+    catch(e2){if(gen===speakGen){const st=$id('status');if(st)st.textContent='স্যার, voice এখন আসছে না। একটু পর আবার বলুন, আমি শুনছি…'}return false}}
+   if(i<units.length-1)await new Promise(r=>setTimeout(r,70))}
+  return gen===speakGen};
+ /* ---- No self-talk: strong echo guard ---- */
+ const SELF_PHRASES=['স্যার আপনার অন্য কি question আছে','শুনছি স্যার বলুন','লিসা বলছে স্যার','বুঝে উত্তর দিচ্ছি স্যার','আসসালামু আলাইকুম প্রিয় স্যার আমি আপনারই লিসা','popup টা বন্ধ হবে','click করুন না হলে'];
+ isEcho=function(q){
+  const qw=normWords(q);if(!qw.length)return true;
+  const norm=qw.join(' ');
+  const speakingNow=!!currentSpeech,tail=Date.now()-lastSpeakEndAt<1400;
+  if(!speakingNow&&!tail&&!greetingSpeaking)return false;
+  const sources=[];
+  if(currentSentence)sources.push(currentSentence);
+  if(currentSpeech)sources.push(currentSpeech);
+  if(greetingSpeaking||Date.now()-greetingEndedAt<3500)sources.push(GREETING);
+  recentSpeech.filter(x=>Date.now()-x.at<15000).forEach(x=>sources.push(x.t));
+  SELF_PHRASES.forEach(x=>sources.push(x));
+  for(const src of sources){
+   const sw=normWords(src),sn=sw.join(' ');if(!sn)continue;
+   if(norm===sn)return true;
+   if(qw.length>=2&&sn.includes(norm))return true;
+   const ov=overlapRatio(qw,src);
+   if(qw.length>=3&&ov>=.62)return true;
+   if(tail&&qw.length<=7&&ov>=.5)return true;
+   if((greetingSpeaking||Date.now()-greetingEndedAt<3500)&&ov>=.5&&qw.length>=2)return true}
+  return false};
+ onUserSpeech=function(q,isFinal,conf){
+  q=(q||'').trim();if(!q||isEcho(q))return;
+  const words=normWords(q);
+  if(currentSpeech){
+   const cur=new Set(normWords((currentSentence||'')+' '+(currentSpeech||'')));
+   const distinct=words.filter(w=>!cur.has(w));
+   const ratio=words.length?distinct.length/words.length:0;
+   const explicitStop=/^(stop|wait|থামো|বন্ধ করো|চুপ করো|দাঁড়াও|দাড়াও)\b/i.test(q);
+   const genuineFinal=isFinal&&distinct.length>=1&&ratio===1;
+   const genuine=isFinal?(distinct.length>=2&&ratio>=.5)||genuineFinal
+                        :(distinct.length>=3&&ratio>=.6);
+   if(explicitStop||genuine){
+    if(contactOpen)closeContact(false);
+    stopSpeech();barged=true;setMode('listening');
+    const st=$id('status');if(st)st.textContent='🎧 শুনছি স্যার, বলুন…'}
+   else return}
+  if(contactOpen&&isFinal)closeContact(false);
+  if(isFinal){barged=false;const prev=utteranceParts.join(' ');
+   if(!(prev&&normWords(prev).join(' ')===words.join(' '))&&!(prev&&q.startsWith(prev)))utteranceParts.push(q);
+   else if(q.startsWith(prev)&&prev)utteranceParts=[q];
+   utteranceConf=Math.max(utteranceConf,conf||0);clearTimeout(utteranceTimer);
+   const complete=/[?？।.!]$/.test(q)||words.length>=7;
+   utteranceTimer=setTimeout(flushUtterance,complete?420:820)}
+  else{clearTimeout(utteranceTimer);if(utteranceParts.length)utteranceTimer=setTimeout(flushUtterance,1000);
+   scheduleInterim((utteranceParts.join(' ')+' '+q).trim());
+   if(on&&!currentSpeech){setMode('listening');const st=$id('status');if(st)st.textContent='🎧 শুনছি স্যার, বলুন…'}}};
+ /* ---- Answer page line decoration: lang font + topic icon + percent ---- */
+ function lineIcon(t){const x=String(t||'').toLowerCase();
+  if(/promotion|প্রমোশন/.test(x))return'🎬';
+  if(/drone|live|লাইভ/.test(x))return'🚁';
+  if(/tournament|scrim|champion|blast|slot|টুর্নামেন্ট|স্লট/.test(x))return'🏆';
+  if(/payment|send money|bkash|nagad|rocket|পেমেন্ট|টাকা/.test(x))return'💳';
+  if(/support|management|admin|সমস্যা|problem|hosting|point/.test(x))return'🛟';
+  if(/store|shop|gadget|watch|wallet|সানগ্লাস/.test(x))return'🛍️';
+  if(/logo|লোগো/.test(x))return'🎨';
+  if(/rulebook|নিয়ম|misha/.test(x))return'📜';
+  if(/https?:|link|লিংক/.test(x))return'🔗';
+  if(/01\d{9}|number|নম্বর/.test(x))return'📞';
+  return'✦'}
+ function decorateLines(){
+  document.querySelectorAll('#answerPageLines .apLine:not(.blank)').forEach(el=>{
+   if(el.dataset.decorated)return;el.dataset.decorated='1';
+   el.dataset.icon=lineIcon(el.textContent);
+   el.classList.add(detectLang(el.textContent)==='en'?'lang-en':'lang-bn')})}
+ const linesBox=$id('answerPageLines');
+ if(linesBox)new MutationObserver(decorateLines).observe(linesBox,{childList:true});
+ const head=$id('answerPage')?.querySelector('.apHead');
+ if(head&&!$id('apPct')){
+  const pct=document.createElement('span');pct.id='apPct';pct.textContent='0%';
+  head.insertBefore(pct,$id('answerPageClose'));
+  const sub=head.querySelector('p');if(sub)sub.textContent='JARVIS HUD · LINE BY LINE · LIVE';
+  const bar=$id('answerPageBar');
+  if(bar)new MutationObserver(()=>{pct.textContent=bar.style.width||'0%'}).observe(bar,{attributes:true,attributeFilter:['style']})}
+ /* ---- Strict intent router: exact template/tool only, else exact AI ---- */
+ const prevHandle=handle;
+ const CANNED=new Set(['কোন টুর্নামেন্ট আছে','live tournament আছে কিনা','payment কিভাবে করব','promotion এর জন্য message দিলাম','rulebook দাও','MEX TANIM ESPORTS logo দাও','CG link দাও']);
+ function explicitTool(q){
+  const x=q.toLowerCase();
+  if(/(ইশারা বুঝ|gesture|হাসছি|আমাকে দেখ|আমি কি কর|feel কর)/.test(x))return true;
+  if(/(camera|ক্যামেরা|share screen|screen share|স্ক্রিন শেয়ার|transcript|ট্রান্সক্রিপ্ট|stop ai|stop lisa|tools|command center|টুলস|fullscreen|full screen|ফুল স্ক্রিন|wake lock|device control|screen control|app control)/.test(x)&&/(খোল|চালু|দেখাও|open|on|off|বন্ধ|close|start|stop|করো|দাও|share|শেয়ার)/.test(x))return true;
+  if(/(market|bitcoin|btc|ethereum|crypto|মার্কেট|বিটকয়েন|ক্রিপ্টো)/.test(x)&&/(price|দাম|কত|live|দেখাও|chart|চার্ট)/.test(x))return true;
+  if(/(weather|আবহাওয়া|আবহাওয়া|তাপমাত্রা)/.test(x))return true;
+  if(/(headline|হেডলাইন|আজকের খবর|news দেখাও|খবর দেখাও)/.test(x))return true;
+  if(/(google maps|maps|route|রুট|directions|কীভাবে যাব|কিভাবে যাব)/.test(x)&&/(খোল|দেখাও|open|route|রুট|যাব|directions)/.test(x))return true;
+  if(/(daraz|দারাজ|browser agent|deep research|research করো|web search|google search|search করো|খুঁজে দাও)/.test(x))return true;
+  if(/(youtube|ইউটিউব|facebook|ফেসবুক|instagram|ইনস্টাগ্রাম|whatsapp|হোয়াটসঅ্যাপ|telegram|টেলিগ্রাম|store|স্টোর|play store|settings|সেটিংস)/.test(x)&&/(খোল|open|যাও|app|চালাও|play|গান)/.test(x)&&!/link|লিংক|লিঙ্ক|number|নম্বর/.test(x))return true;
+  if(/(peaceful music|শান্ত গান|গান চালাও|music play|গান শুনতে চাই)/.test(x))return true;
+  if(/(\d+)\s*(minute|min|মিনিট).*(remind|মনে কর|reminder)|(remind|মনে কর|reminder).*?(\d+)\s*(minute|min|মিনিট)/.test(x))return true;
+  if(/^(সময় কত|কয়টা বাজে|কয়টা বাজে|what time|time now)/.test(x))return true;
+  if(/(today tasks|আজকের task|আজকের কাজ|task list)/.test(x))return true;
+  return false}
+ function templateGate(q,tpl){
+  if(!tpl)return false;
+  const words=normWords(q),x=q.toLowerCase();
+  const always=['CONFIRMED_SLOT','FORM','PROMOTION','SCAM_TEMPLATE','PRIVACY_TEMPLATE','CREATOR_TEMPLATE','CG_ASK','CG_NOTSETUP','SALAM','PRESENCE','WELCOME','VOICE_CAP'];
+  if(always.includes(tpl.key))return true;
+  const explain=/(কেন|ব্যাখ্যা|বুঝিয়ে বল|মতামত|কোনটা ভালো|পার্থক্য|মানে কি|মানে কী|গল্প|কবিতা|ভালো লাগ|খারাপ লাগ|মন খারাপ|আমার নাম|মনে আছে|why|explain|difference|which is better|what do you think|meaning of)/i.test(q);
+  const explicitInfo=/(list|লিস্ট|কোন|কী কী|কি কি|কখন|কয়টায়|কয়টায়|কত|সময়|time|entry|fee|prize|number|নম্বর|নাম্বার|link|লিংক|লিঙ্ক|দাও|দিন|চাই|লাগবে|আছে|available|book|বুক|কীভাবে|কিভাবে|how to|কোথায়|কোথায়|where)/i.test(q);
+  if(words.length>20&&!['PAYMENT_TEMPLATE','BD_DRONE'].includes(tpl.key))return false;
+  if(explain&&!explicitInfo)return false;
+  if(tpl.key==='CHANNEL')return/(link|লিংক|লিঙ্ক|channel|চ্যানেল|group|গ্রুপ|social|সোশ্যাল|facebook|ফেসবুক|youtube|ইউটিউব|telegram|টেলিগ্রাম|discord|ডিসকোর্ড|tiktok|টিকটক)/i.test(q)&&explicitInfo;
+  if(tpl.key==='YOUTUBE')return/(link|লিংক|live|লাইভ|video|ভিডিও|youtube|ইউটিউব|channel|চ্যানেল|দেখ)/i.test(q)&&explicitInfo;
+  if(tpl.key==='STORE_TEMPLATE')return/(store|shop|স্টোর|শপ|buy|কিন|price|দাম|link|লিংক|gadget|cooler|headphone|earphone|trigger|controller|finger sleeve|stand|sunglass|wallet|সানগ্লাস|ওয়ালেট|কুলার|হেডফোন)/i.test(q);
+  if(tpl.key==='HACKER')return/(hacker|হ্যাকার)/i.test(q)&&/(report|রিপোর্ট|সমস্যা|problem|proof|প্রমাণ|আছে|খেলছে|ধর)/i.test(q);
+  if(tpl.key==='RULEBOOK_TEMPLATE')return/(rulebook|রুলবুক|rules|নিয়ম|misha|মিশা|map|ম্যাপ|observe|point|পয়েন্ট|hack|হ্যাক|emulator|level|লেভেল|join|slot change|team.?up|alliance|penalty|ban|id|password|পাসওয়ার্ড)/i.test(q);
+  if(tpl.key==='MANAGEMENT_TEMPLATE')return/(support|সাপোর্ট|contact|যোগাযোগ|management|ম্যানেজমেন্ট|admin|এডমিন|problem|সমস্যা|complaint|অভিযোগ|reply|রিপ্লাই|hosting|হোস্টিং|point table|পয়েন্ট টেবিল|payment|পেমেন্ট)/i.test(q);
+  if(tpl.key==='TOURNAMENT_LIST')return explicitInfo||/(খেলতে চাই|khelte chai|slot|স্লট|tournament|টুর্নামেন্ট)/i.test(q);
+  if(tpl.key==='PAYMENT_TEMPLATE')return/(payment|পেমেন্ট|send money|bkash|বিকাশ|nagad|নগদ|rocket|রকেট|টাকা|taka|slot confirm|স্লট কনফার্ম)/i.test(q);
+  if(tpl.key==='BD_DRONE')return/(live|লাইভ|bd drone|ড্রোন|drone)/i.test(q);
+  if(tpl.key==='CALL_LINK')return/(call|কল)/i.test(q);
+  if(tpl.key.startsWith('LOGO'))return/(logo|লোগো|pic|picture|photo|ছবি)/i.test(q);
+  if(tpl.key==='ADMIN')return/(admin|এডমিন|sifat|সিফাত|mahim|মাহিম|obito|ওবিতো)/i.test(q);
+  return explicitInfo||words.length<=12}
+ function cleanExact(a,lang){
+  a=String(a||'').replace(/[*_#`>]/g,'').replace(/https?:\/\/\S+/g,'').replace(/\s+/g,' ').trim();
+  a=a.replace(/^(আসসালামু আলাইকুম|ওয়ালাইকুম আসসালাম)[^।.!?]*[।.!?]\s*/,'');
+  return splitSentences(a).slice(0,4).join(' ')}
+ async function aiExact(q,lang){
+  const langRule=lang==='en'
+   ?'Answer in clear English only, sweet female Lisa tone, address the user as Sir. English sentences only.'
+   :'উত্তর proper Bengali-তে দাও, মিষ্টি female Lisa tone, প্রিয় স্যার/আপনি। Tournament/payment English term থাকতে পারে।';
+  const system=LISA_MEMORY+'\nEXACT QUESTION RULE (সবচেয়ে গুরুত্বপূর্ণ): User-এর শেষ প্রশ্নটাই হুবহু বুঝে শুধু ওই প্রশ্নের উত্তর দাও। অন্য topic/template/support number অকারণে ঢোকাবে না। প্রথম sentence-এই সরাসরি উত্তর। মোট ২–৪টা ছোট sentence, প্রতিটা sentence একটা করে point, natural human fluency এক flow-তে। সালাম/পরিচয় repeat করবে না। প্রশ্ন unclear হলে guess না করে একটা ছোট clarification প্রশ্ন করো। Exact tournament/payment/support তথ্য memory-র বাইরে বানাবে না। Link/markdown/list বলবে না। '+langRule+(lastTopic?'\nPrevious topic (শুধু follow-up হলে ব্যবহার করো): '+lastTopic:'');
+  let lastErr=null;
+  for(let attempt=0;attempt<2;attempt++){
+   const ctl=new AbortController();aiCtls.add(ctl);
+   const to=setTimeout(()=>ctl.abort(),attempt===0?7000:6000);
+   try{
+    const pref=FREE_MODELS[Math.min(attempt,FREE_MODELS.length-1)];
+    const r=await fetch('https://mex-tanim-ai.optionaltanim.workers.dev/',{method:'POST',headers:{'Content-Type':'application/json'},
+     body:JSON.stringify({messages:[{role:'system',content:system},...conversation.slice(-8),{role:'user',content:q}],
+      model_preference:pref,model_fallbacks:FREE_MODELS.filter(m=>m!==pref),free_only:true}),signal:ctl.signal});
+    if(!r.ok)throw new Error('ai '+r.status);
+    const d=await r.json();const a=d.reply||d.choices?.[0]?.message?.content;
+    if(a&&a.trim())return cleanExact(a,lang);
+    throw new Error('ai empty')}
+   catch(e){lastErr=e;if(e&&e.name==='AbortError')throw e}
+   finally{clearTimeout(to);aiCtls.delete(ctl)}}
+  throw lastErr||new Error('ai failed')}
+ async function directSpeak(q,spoken,pageText){
+  const myTurn=++turnSeq;queue=[q];clearTimeout(interimTimer);
+  if(currentSpeech)stopSpeech();
+  if(busy)abortStaleAI();
+  busy=true;lastTopic=shortText(q,80);
+  conversation.push({role:'user',content:q},{role:'assistant',content:pageText||spoken});
+  if(conversation.length>28)conversation=conversation.slice(-28);
+  showInfo(pageText||spoken,q);
+  try{await speak(spoken,{templateText:pageText||spoken})}
+  finally{if(turnSeq===myTurn){busy=false;queue=[];
+   if(on&&!currentSpeech){setMode('listening');const st=$id('status');if(st)st.textContent='🎧 শুনছি স্যার, বলুন…'}}}}
+ async function directAI(q,lang){
+  const myTurn=++turnSeq;queue=[q];clearTimeout(interimTimer);
+  if(currentSpeech)stopSpeech();
+  if(busy)abortStaleAI();
+  busy=true;lastTopic=shortText(q,80);
+  const st=$id('status');if(st)st.textContent=lang==='en'?'🌸 Lisa is answering, Sir…':'🌸 বুঝে উত্তর দিচ্ছি স্যার…';
+  setMode('thinking');
+  let a=null;
+  try{a=await aiExact(q,lang)}
+  catch(e){if(turnSeq!==myTurn)return;a=brain(q)}
+  if(turnSeq!==myTurn)return;
+  if(!a)a=lang==='en'
+   ?'Sorry Sir, I could not understand that clearly. Please say it once more, slowly, and I will answer exactly that.'
+   :'স্যার, কথাটা ঠিক বুঝতে পারিনি। আরেকবার একটু ধীরে বলবেন স্যার? ঠিক ওই কথাটারই উত্তর দিচ্ছি।';
+  conversation.push({role:'user',content:q},{role:'assistant',content:a});
+  if(conversation.length>28)conversation=conversation.slice(-28);
+  showInfo(a,q);
+  try{await speak(a,{templateText:splitSentences(a).join('\n')})}
+  finally{if(turnSeq===myTurn){busy=false;queue=[];
+   if(on&&!currentSpeech){setMode('listening');const s2=$id('status');if(s2)s2.textContent='🎧 শুনছি স্যার, বলুন…'}}}}
+ handle=async function(q,conf){
+  q=String(q||'').trim();if(!q)return;
+  if(!CANNED.has(q)&&isEcho(q))return;
+  const lang=detectLang(q);
+  if(explicitTool(q))return prevHandle(q,conf);
+  let tpl=null;try{tpl=templateReply(q)}catch(e){}
+  if(tpl&&templateGate(q,tpl)){
+   return directSpeak(q,templateSpeech(tpl),tpl.text)}
+  return directAI(q,lang)};
+})();
+</script>
 </body></html>
