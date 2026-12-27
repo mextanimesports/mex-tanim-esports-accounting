@@ -339,6 +339,13 @@ h1{color:#2e1065;text-shadow:0 6px 24px rgba(124,58,237,.35)}
 #supportBtn .supportLabel{color:#fff;background:rgba(109,40,217,.9);border-color:rgba(255,255,255,.7)}
 @media(prefers-reduced-motion:reduce){body::before{animation:none}}
 html,body{touch-action:manipulation;overscroll-behavior:none}*{touch-action:manipulation}
+
+/* Hidden layers fully invisible until open — owner 2026-12-27 17:33 */
+#supportPop{opacity:0!important;visibility:hidden;pointer-events:none;transform:translateY(18px) scale(.95);transition:opacity .32s cubic-bezier(.22,1,.36,1),transform .32s cubic-bezier(.22,1,.36,1),visibility 0s linear .32s}
+#supportPop.open{opacity:1!important;visibility:visible;pointer-events:auto;transform:none;transition:opacity .32s cubic-bezier(.22,1,.36,1),transform .32s cubic-bezier(.22,1,.36,1),visibility 0s}
+#answerCard{opacity:0!important;visibility:hidden;pointer-events:none;transition:opacity .4s cubic-bezier(.22,1,.36,1),transform .4s cubic-bezier(.22,1,.36,1),visibility 0s linear .4s}
+#answerCard.show{opacity:1!important;visibility:visible;pointer-events:none;transition:opacity .4s cubic-bezier(.22,1,.36,1),transform .4s cubic-bezier(.22,1,.36,1),visibility 0s}
+#info:empty{display:none!important;visibility:hidden}
 </style></head><body>
 <div id="scrollProgress"></div><div class="orbit o1" aria-hidden="true"></div><div class="orbit o2" aria-hidden="true"></div><main class="wrap">
 <div class="stage rise"><div class="avatar" id="av"><img src="liza.png" alt="Liza"><span class="mouth" aria-hidden="true"></span></div></div>
