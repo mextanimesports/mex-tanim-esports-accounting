@@ -485,7 +485,7 @@ body.speaking .mouth{opacity:.46;animation:mouthSmooth .86s cubic-bezier(.37,0,.
 #answerCard.tpl .tplLink{color:#7c3aed;font-weight:700;word-break:break-all}
 @media(max-height:760px){#answerCard.tpl{bottom:104px}#answerCard.tpl #answerLines{max-height:34dvh}#answerCard.tpl .tplLine{font-size:11.5px}}
 
-/* Extra orb/floating/side icons removed 2026-12-27 19:30 +06 - clean no overlap */
+/* Clarified 2026-12-27 19:33 +06: previous UI-animated orb/panels KEEP, new YouTube/Facebook/etc side rail REMOVE */
 /* Advanced instant conversation + small panels + contact popup — owner 2026-12-27 19:23 +06 */
 #answerCard.show{pointer-events:auto}
 #answerCard{padding-right:34px}
@@ -534,9 +534,52 @@ body.speaking .mouth{opacity:.46;animation:mouthSmooth .86s cubic-bezier(.37,0,.
 @media(max-height:760px){#tournamentPanel{bottom:100px}.tourRow{padding:5px 7px}}
 @media(max-height:640px){.tourRow small{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.tourRow{animation:none}#tournamentPanel{transition:none}}
-.aiOrbSystem,.aiOrb,.orbPanel,.orbTrails,#sideIconRail,.sideIcon,.orbit,#magicLayer{display:none!important}
+#sideIconRail,.sideIcon{display:none!important}
+
+/* Restored previous UI animation only — owner clarify 2026-12-27 19:33 +06
+   AI orb + CHART/MESSAGE/MAIL/WORKFLOW/GLOBE/LIVE/CALL floating UI panels,
+   small edge positions, no overlap with Lisa/Call/support/social.
+   New side YouTube/WhatsApp/Tour/Live rail stays removed. */
+.aiOrbSystem{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.orbTrails{position:absolute;inset:0;width:100%;height:100%;opacity:.5}
+.orbTrails path{fill:none;stroke:rgba(168,85,247,.55);stroke-width:1.4;stroke-dasharray:5 7;filter:drop-shadow(0 0 5px rgba(217,70,239,.75));animation:orbTrailFlow 2.8s linear infinite}
+@keyframes orbTrailFlow{to{stroke-dashoffset:-48}}
+body.speaking .orbTrails{opacity:.85}body.speaking .orbTrails path{animation-duration:1.15s;stroke:rgba(56,189,248,.8)}
+.aiOrb{position:absolute;left:50%;top:118px;width:86px;height:86px;transform:translateX(-50%);border-radius:50%;
+ background:radial-gradient(circle at 34% 28%,#fff 0 7%,#f0abfc 18%,#a855f7 48%,#6d28d9 78%,#3b0764);
+ box-shadow:0 0 34px rgba(217,70,239,.75),0 0 74px rgba(124,58,237,.5),inset 0 -14px 28px rgba(59,7,100,.55),inset 0 10px 22px rgba(255,255,255,.65);
+ opacity:.9;animation:aiOrbFloat 4.6s ease-in-out infinite}
+.aiOrb::before,.aiOrb::after{content:"";position:absolute;inset:-13px;border-radius:50%;border:1.5px solid rgba(217,70,239,.65);border-top-color:rgba(56,189,248,.95);border-bottom-color:transparent;animation:aiOrbRing 7s linear infinite}
+.aiOrb::after{inset:-24px;border-color:rgba(168,85,247,.35);border-left-color:rgba(236,72,153,.9);border-right-color:transparent;animation-duration:11s;animation-direction:reverse}
+.aiOrb b{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:900 17px Manrope,sans-serif;letter-spacing:.14em;text-shadow:0 2px 12px rgba(59,7,100,.9)}
+@keyframes aiOrbFloat{0%,100%{transform:translateX(-50%) translateY(0) scale(1)}50%{transform:translateX(-50%) translateY(-8px) scale(1.035)}}
+@keyframes aiOrbRing{to{transform:rotate(360deg)}}
+body.speaking .aiOrb,body.thinking .aiOrb{box-shadow:0 0 48px rgba(56,189,248,.9),0 0 96px rgba(217,70,239,.75),inset 0 -14px 28px rgba(59,7,100,.55),inset 0 10px 22px rgba(255,255,255,.7)}
+.orbPanel{position:absolute;width:56px;min-height:48px;padding:6px 4px 5px;border-radius:14px;text-align:center;color:#4c1d95;
+ background:linear-gradient(150deg,rgba(255,255,255,.9),rgba(237,233,254,.72));border:1px solid rgba(168,85,247,.72);
+ box-shadow:0 12px 28px rgba(76,29,149,.28),0 0 20px rgba(217,70,239,.42),inset 0 0 16px rgba(255,255,255,.75);
+ backdrop-filter:blur(6px);animation:orbPanelFloat 4.4s ease-in-out infinite;will-change:transform}
+.orbPanel .oi{display:block;font-size:17px;line-height:1.05;filter:drop-shadow(0 3px 6px rgba(124,58,237,.45))}
+.orbPanel .ol{display:block;margin-top:3px;font-size:7.5px;font-weight:900;letter-spacing:.05em;line-height:1.1}
+.orbPanel .bars{display:flex;align-items:flex-end;justify-content:center;gap:3px;height:16px;margin-top:2px}
+.orbPanel .bars i{width:5px;border-radius:4px 4px 1px 1px;background:linear-gradient(#e879f9,#7c3aed);animation:orbBar 1.6s ease-in-out infinite}
+.orbPanel .bars i:nth-child(1){height:7px}.orbPanel .bars i:nth-child(2){height:13px;animation-delay:.18s}.orbPanel .bars i:nth-child(3){height:10px;animation-delay:.36s}.orbPanel .bars i:nth-child(4){height:16px;animation-delay:.54s}
+@keyframes orbBar{0%,100%{transform:scaleY(.72)}50%{transform:scaleY(1.08)}}
+.orbPanel .nodes{display:block;font-size:13px;letter-spacing:1px;color:#7c3aed;margin-top:1px}
+.orbPanel.p-chart{left:7px;top:64px}
+.orbPanel.p-message{right:7px;top:64px;animation-delay:.45s}
+.orbPanel.p-mail{left:7px;top:178px;animation-delay:.9s}
+.orbPanel.p-workflow{right:7px;top:178px;animation-delay:1.35s}
+.orbPanel.p-globe{left:7px;top:292px;animation-delay:1.8s}
+.orbPanel.p-live{right:7px;top:292px;animation-delay:2.25s}
+.orbPanel.p-call{left:7px;top:406px;animation-delay:2.7s}
+@keyframes orbPanelFloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-7px) rotate(1deg)}}
+@media(max-width:380px){.orbPanel{width:49px;min-height:43px;padding:5px 2px}.orbPanel .oi{font-size:15px}.orbPanel .ol{font-size:6.8px}.aiOrb{width:74px;height:74px;top:112px}}
+@media(max-height:760px){.orbPanel.p-chart,.orbPanel.p-message{top:52px}.orbPanel.p-mail,.orbPanel.p-workflow{top:150px}.orbPanel.p-globe,.orbPanel.p-live{top:248px}.orbPanel.p-call{display:none}.aiOrb{width:72px;height:72px;top:100px}}
+@media(max-height:640px){.orbPanel.p-globe,.orbPanel.p-live{display:none}.orbPanel.p-mail,.orbPanel.p-workflow{top:142px}}
+@media(prefers-reduced-motion:reduce){.aiOrb,.aiOrb::before,.aiOrb::after,.orbPanel,.orbPanel .bars i,.orbTrails path{animation:none}}
 </style></head><body>
-<div id="scrollProgress"></div><main class="wrap">
+<div id="scrollProgress"></div><div class="aiOrbSystem" aria-hidden="true"><svg class="orbTrails" viewBox="0 0 430 860" preserveAspectRatio="none"><path d="M62 92 C140 92 160 140 215 158"/><path d="M368 92 C290 92 270 140 215 158"/><path d="M62 206 C135 206 158 178 215 162"/><path d="M368 206 C295 206 272 178 215 162"/><path d="M62 320 C140 300 165 205 212 166"/><path d="M368 320 C290 300 265 205 218 166"/><path d="M62 434 C145 390 175 235 212 170"/></svg><div class="aiOrb"><b>AI</b></div><div class="orbPanel p-chart"><span class="bars"><i></i><i></i><i></i><i></i></span><span class="ol">CHART</span></div><div class="orbPanel p-message"><span class="oi">💬</span><span class="ol">MESSAGE</span></div><div class="orbPanel p-mail"><span class="oi">✉️</span><span class="ol">MAIL</span></div><div class="orbPanel p-workflow"><span class="nodes">●─●─●</span><span class="ol">WORKFLOW</span></div><div class="orbPanel p-globe"><span class="oi">🌐</span><span class="ol">GLOBE</span></div><div class="orbPanel p-live"><span class="oi">🔴</span><span class="ol">LIVE</span></div><div class="orbPanel p-call"><span class="oi">📞</span><span class="ol">CALL</span></div></div><main class="wrap">
 <div class="stage rise"><div class="avatar" id="av"><img src="liza.png" alt="Lisa"><span class="eyes" aria-hidden="true"></span><span class="mouth" aria-hidden="true"></span></div></div>
 <h1 class="rise">Lisa</h1>
 <p class="sub rise">আপনারই লিসা — মিষ্টি করে, সবসময় আপনার পাশে আছি প্রিয় স্যার 💗🌸</p>
