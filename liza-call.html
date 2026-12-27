@@ -638,7 +638,7 @@ body.speaking #archerHud i{background:#d946ef}body.thinking #archerHud i{backgro
 <p class="sub rise">আপনারই লিসা — মিষ্টি করে, সবসময় আপনার পাশে আছি প্রিয় স্যার 💗🌸</p>
 <div class="wave rise" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <div id="status" class="rise">Call করতে নিচের button-এ tap করুন স্যার</div>
-<div id="magicLayer" aria-hidden="true"></div><button id="panelClose" type="button" aria-label="Animation panel বন্ধ করুন">✕</button><div id="answerCard" aria-live="polite"><button id="answerClose" class="panelX" type="button" aria-label="Answer panel বন্ধ করুন">✕</button><div class="ansHead">🌸 লিসা বুঝিয়ে বলছে স্যার</div><div id="answerLines"></div></div><aside id="contactPop" aria-label="কার সাথে যোগাযোগ করবেন"><button id="contactClose" class="panelX" type="button" aria-label="Contact popup বন্ধ করুন">✕</button><h3>💬 কার সাথে যোগাযোগ করবেন স্যার?</h3><p id="contactHint">একটায় click করলেই সরাসরি WhatsApp inbox খুলবে।</p><div id="contactList"></div><div id="contactTimer"><i></i></div></aside>
+<div id="magicLayer" aria-hidden="true"></div><div id="answerCard" aria-live="polite"><button id="answerClose" class="panelX" type="button" aria-label="Answer panel বন্ধ করুন">✕</button><div class="ansHead">🌸 লিসা বুঝিয়ে বলছে স্যার</div><div id="answerLines"></div></div><aside id="contactPop" aria-label="কার সাথে যোগাযোগ করবেন"><button id="contactClose" class="panelX" type="button" aria-label="Contact popup বন্ধ করুন">✕</button><h3>💬 কার সাথে যোগাযোগ করবেন স্যার?</h3><p id="contactHint">একটায় click করলেই সরাসরি WhatsApp inbox খুলবে।</p><div id="contactList"></div><div id="contactTimer"><i></i></div></aside>
 <div class="think" aria-hidden="true"><i></i><i></i><i></i></div><div id="info" class="rise"></div><div id="log" aria-hidden="true"></div>
 <div class="btns rise"><button id="call">📞 Call করুন</button><button id="end">Call শেষ করুন</button></div>
 <button id="supportBtn" type="button" aria-label="Support লাগলে এখানে click করেন"><img src="support.png" alt="Support"><span class="supportLabel">Support</span></button>
@@ -1579,9 +1579,9 @@ body.jarvis-male .aiOrb{background:radial-gradient(circle at 34% 28%,#e0f2fe 0 6
   show('⚙️ Lisa Setting','ORB · TRANSCRIPT · STOP',
    '<div class="jrow"><span><b>🔵 Orb</b><br><small>Default Female Lisa</small></span><b>'+(male?'Male':'Female')+'</b></div>'+
    '<button class="jbtn" type="button" id="jOrbF">🌸 Female Orb</button><button class="jbtn alt" type="button" id="jOrbM">🔵 Male Orb</button>'+
-   '<button class="jbtn" type="button" id="jSetTranscript">📝 Transcript</button><button class="jbtn alt" type="button" id="jSetStop">⏹️ Stop AI</button>');
+   '<button class="jbtn" type="button" id="jSetTranscript">📝 Transcript</button>');
   $id('jOrbF').onclick=()=>setOrb(false);$id('jOrbM').onclick=()=>setOrb(true);
-  $id('jSetTranscript').onclick=transcript;$id('jSetStop').onclick=stopAI}
+  $id('jSetTranscript').onclick=transcript;/* stop button removed by owner */}
  function setOrb(male){document.body.classList.toggle('jarvis-male',!!male);
   const b=document.querySelector('.aiOrb b');if(b)b.textContent=male?'♂':'AI';
   localStorage.setItem('lisaOrb',male?'male':'female');settingPanel();
@@ -1610,8 +1610,7 @@ body.jarvis-male .aiOrb{background:radial-gradient(circle at 34% 28%,#e0f2fe 0 6
  if(grid){[['📈','Market',market],['🌤️','Weather',()=>weather()],['📰','Headlines',headlines],['📊','Chart',chart],
   ['📷','Camera',camera],['🖥️','Screen',screenShare],['📝','Transcript',transcript],['✅','Tasks',tasksPanel],
   ['🗺️','Maps',()=>maps('Dhaka')],['🔬','Research',()=>research('MEX TANIM ESPORTS')],['🛒','Daraz',()=>browserAgent('daraz gaming accessories')],
-  ['🎵','Music',()=>youtube('peaceful music')],['📘','Facebook',()=>openApp('facebook')],['📸','Instagram',()=>openApp('instagram')],
-  ['⏹️','Stop AI',stopAI]].forEach(([ic,nm,fn],i)=>{const b=document.createElement('button');b.type='button';b.className='archerTool';
+  ['🎵','Music',()=>youtube('peaceful music')],['📘','Facebook',()=>openApp('facebook')],['📸','Instagram',()=>openApp('instagram')]].forEach(([ic,nm,fn],i)=>{const b=document.createElement('button');b.type='button';b.className='archerTool';
    b.style.animationDelay=(i*.025)+'s';b.innerHTML='<span>'+ic+'</span>'+nm;
    b.onclick=()=>{try{clickSound()}catch(e){}$id('archerPanel')?.classList.remove('open');fn()};grid.appendChild(b)})}
  /* ---- Voice commands: fast intercept before general AI ---- */
@@ -1881,7 +1880,7 @@ body::after{background:radial-gradient(ellipse at center,transparent 58%,rgba(76
   ['🏆 Tournament',['Tournament','Live','Payment','Rulebook','Logo','CG']],
   ['🛟 Support',['Support','Store','Promotion']],
   ['🌐 Social',['WhatsApp','Telegram','YouTube','Facebook','Instagram']],
-  ['🤖 AI Tools',['Camera','Screen','Transcript','Market','Weather','Headlines','Research','Search','Daraz','Maps','Music','Tasks','Reminder','Time','Stop AI']],
+  ['🤖 AI Tools',['Camera','Screen','Transcript','Market','Weather','Headlines','Research','Search','Daraz','Maps','Music','Tasks','Reminder','Time']],
   ['📱 Device',['Device','Fullscreen','Wake','Share','Play Store','Settings']]
  ];
  const remove=new Set(['Call','Chart','Workflow','To-do','FB App','Insta App','WhatsApp App']);
@@ -3312,7 +3311,7 @@ body.toolGesture .neonEyes{opacity:1}
 (function(){
  var $id=function(id){return document.getElementById(id)};
  /* ---- Useful tools only: prune extra tools from Tools page ---- */
- var keep=new Set(['Tournament','Live','Payment','CG','Support','Store','Promotion','WhatsApp','Telegram','YouTube','Facebook','Instagram','Camera','Screen','Search','Research','Maps','Music','Tasks','Reminder','Device','Stop AI']);
+ var keep=new Set(['Tournament','Live','Payment','CG','Support','Store','Promotion','WhatsApp','Telegram','YouTube','Facebook','Instagram','Camera','Screen','Search','Research','Maps','Music','Tasks','Reminder','Device']);
  var grid=$id('archerGrid');
  function labelOf(b){var s=b.querySelector('span');return b.textContent.replace(s?s.textContent:'','').trim()}
  if(grid){
@@ -3892,7 +3891,7 @@ h1{order:3;font-size:30px;line-height:1;margin:3px 0 0}
   ['🏆 Tournament',['Tournament','Live','Payment','CG']],
   ['🎬 MEX Service',['Promotion']],
   ['🤖 AI Tools',['Camera','Screen','Search','Research','Maps','Music','Tasks','Reminder']],
-  ['📱 Device',['Phone Control','Stop AI']]
+  ['📱 Device',['Phone Control']]
  ];
  var grid=document.getElementById('archerGrid');
  if(grid){
@@ -4076,4 +4075,72 @@ body.pageOpen .wave i,body.pageOpen .stage::before,body.pageOpen .stage::after{
 @media(max-width:380px){#supportBtn{bottom:150px}}
 @media(max-height:700px){#supportBtn{bottom:148px}}
 </style>
+
+<!-- Tools sliver totally removed: stronger orbit clip below 64px top — owner 2026-12-27 21:16 +06 -->
+<style>
+/* Identified element: topmost black glossy orbit icon (+ its connector
+   wire / drop-shadow). Speaking stage scale(1.045) lifted it above
+   64px viewport top, showing a tiny black sliver under/right of Tools.
+   Fix: orbit pushed further down + flatter ellipse + much stronger
+   top clip + top fade mask, so nothing renders in the top 64px band.
+   Closed Tools panel also forced fully invisible (no edge sliver). */
+.lisaSocialOrbit,.arcWires{
+ transform:translateY(28px) scaleY(.94)!important;
+ transform-origin:50% 42%!important;
+ clip-path:inset(18px -96px -96px -96px)!important;
+ -webkit-clip-path:inset(18px -96px -96px -96px)!important;
+ -webkit-mask-image:linear-gradient(to bottom,transparent 0,transparent 14px,#000 34px)!important;
+ mask-image:linear-gradient(to bottom,transparent 0,transparent 14px,#000 34px)!important}
+#archerPanel:not(.open):not(.hold){opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+#archerToolsBtn,#archerHud{z-index:120!important}
+.eyebrow,#scrollProgress,.orbit,#archerClock,#jarvisDock,.jarvisNode,
+.premiumIcons,.aiOrbSystem,.orbPanel,.neuralBrain,.neuralLabel,
+#arcModeToggle,.orbitWires,.lisaClouds,#magicLayer{display:none!important}
+</style>
+<script>
+(function(){
+ var LEGACY='.eyebrow,#scrollProgress,.orbit,#archerClock,#jarvisDock,.jarvisNode,'+
+  '.premiumIcons,.aiOrbSystem,.orbPanel,.neuralBrain,.neuralLabel,'+
+  '#arcModeToggle,.orbitWires,.lisaClouds,#magicLayer';
+ function purge(){document.querySelectorAll(LEGACY).forEach(function(el){el.remove()})}
+ purge();
+ /* If any legacy layer is ever re-created, remove it immediately */
+ new MutationObserver(purge).observe(document.body,{childList:true,subtree:true});
+ /* Hard guard: any orbit icon whose box enters the top 66px band
+    (below Tools/Ready) is hidden until it orbits back below it.
+    No black sliver can ever show beside/under Tools. */
+ var icons=[].slice.call(document.querySelectorAll('.lisaSocialOrbit a'));
+ function guard(){
+  icons.forEach(function(a){
+   var r=a.getBoundingClientRect();
+   a.style.visibility=(r.top<66)?'hidden':'';
+  });
+  requestAnimationFrame(guard);
+ }
+ if(icons.length)requestAnimationFrame(guard);
+})();
+</script>
+
+<!-- Only Call + End buttons, no cross/stop beside them — owner 2026-12-27 21:17 +06 -->
+<style>
+/* Global cross beside Call removed totally. Panel-internal close
+   buttons (answer/tools/support pages) are preserved. */
+#panelClose{display:none!important}
+</style>
+<script>
+(function(){
+ function clean(){
+  var pc=document.getElementById('panelClose'); if(pc)pc.remove();
+  document.querySelectorAll('.archerTool,.jbtn,#jarvisStopBtn,#jSetStop').forEach(function(b){
+   if(/stop\s*ai/i.test(b.textContent||'')||b.id==='jarvisStopBtn'||b.id==='jSetStop')b.remove();
+  });
+ }
+ clean();
+ /* Tools grid is rebuilt by earlier layers; keep Stop AI out if re-added. */
+ var grid=document.getElementById('archerGrid');
+ if(grid&&window.MutationObserver){
+  new MutationObserver(clean).observe(grid,{childList:true,subtree:true});
+ }
+})();
+</script>
 </body></html>
