@@ -626,8 +626,8 @@ body.speaking #archerHud i{background:#d946ef}body.thinking #archerHud i{backgro
 @media(max-height:640px){#archerPanel{max-height:76dvh}.archerTool{padding:7px 3px}.archerTool span{font-size:16px}}
 @media(prefers-reduced-motion:reduce){#archerToolsBtn,#archerHud,#archerHud i,.archerTool{animation:none}}
 </style></head><body>
-<div id="scrollProgress"></div><div class="aiOrbSystem" aria-hidden="true"><svg class="orbTrails" viewBox="0 0 430 860" preserveAspectRatio="none"><path d="M62 92 C140 92 160 140 215 158"/><path d="M368 92 C290 92 270 140 215 158"/><path d="M62 206 C135 206 158 178 215 162"/><path d="M368 206 C295 206 272 178 215 162"/><path d="M62 320 C140 300 165 205 212 166"/><path d="M368 320 C290 300 265 205 218 166"/><path d="M62 434 C145 390 175 235 212 170"/></svg><div class="aiOrb"><b>AI</b></div><div class="orbPanel p-chart"><span class="bars"><i></i><i></i><i></i><i></i></span><span class="ol">CHART</span></div><div class="orbPanel p-message"><span class="oi">💬</span><span class="ol">MESSAGE</span></div><div class="orbPanel p-mail"><span class="oi">✉️</span><span class="ol">MAIL</span></div><div class="orbPanel p-workflow"><span class="nodes">●─●─●</span><span class="ol">WORKFLOW</span></div><div class="orbPanel p-globe"><span class="oi">🌐</span><span class="ol">GLOBE</span></div><div class="orbPanel p-live"><span class="oi">🔴</span><span class="ol">LIVE</span></div><div class="orbPanel p-call"><span class="oi">📞</span><span class="ol">CALL</span></div></div><main class="wrap">
-<div class="stage rise"><div class="lisaClouds" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="avatar" id="av"><img src="liza.png" alt="Lisa"><span class="eyes" aria-hidden="true"></span><span class="mouth" aria-hidden="true"></span></div><div class="premiumIcons" aria-hidden="true"><span class="pIcon ig"><small></small></span><span class="pIcon tt">♪</span><span class="pIcon fb">f</span><span class="pIcon yt">▶</span><span class="pIcon cal">▦</span><span class="pIcon phone">▯</span></div></div>
+<div id="scrollProgress"></div><main class="wrap">
+<div class="stage rise"><div class="lisaClouds" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="avatar" id="av"><img src="liza.png" alt="Lisa"><span class="eyes" aria-hidden="true"></span><span class="mouth" aria-hidden="true"></span></div></div>
 <h1 class="rise">Lisa</h1>
 <p class="sub rise">আপনারই লিসা — মিষ্টি করে, সবসময় আপনার পাশে আছি প্রিয় স্যার 💗🌸</p>
 <div class="wave rise" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -1426,16 +1426,6 @@ body.jarvis-male .aiOrb{background:radial-gradient(circle at 34% 28%,#e0f2fe 0 6
 @media(max-height:700px){.jarvisNode.n-soul,.jarvisNode.n-setting{display:none}.jarvisNode.n-memory,.jarvisNode.n-chat{top:76px}#jarvisPanel{bottom:100px;max-height:58dvh}}
 @media(prefers-reduced-motion:reduce){#jarvisDock button,.jarvisNode,.jrow{animation:none}}
 </style>
-<nav id="jarvisDock" aria-label="Lisa Jarvis tools">
-<button id="jarvisCamBtn" type="button"><span>📷</span>Camera</button>
-<button id="jarvisScreenBtn" type="button"><span>🖥️</span>Screen</button>
-<button id="jarvisTranscriptBtn" type="button"><span>📝</span>Transcript</button>
-<button id="jarvisStopBtn" type="button"><span>⏹️</span>Stop AI</button>
-</nav>
-<button class="jarvisNode n-memory" type="button" data-jnode="memory"><span>🧠</span>MEMORY</button>
-<button class="jarvisNode n-chat" type="button" data-jnode="chat"><span>💬</span>CHAT</button>
-<button class="jarvisNode n-soul" type="button" data-jnode="soul"><span>🌸</span>SOUL</button>
-<button class="jarvisNode n-setting" type="button" data-jnode="setting"><span>⚙️</span>SETTING</button>
 <aside id="jarvisPanel" aria-label="Lisa Jarvis panel"><button id="jarvisClose" type="button" aria-label="Panel বন্ধ করুন">✕</button><h3 id="jarvisTitle">✦ Lisa Jarvis</h3><p class="jsub" id="jarvisSub">BLUE HUD · FAST ANSWER</p><div id="jarvisBody"></div></aside>
 <script>
 /* Jarvis/Archer skills — web-possible only. Live data: free public APIs, never invented.
@@ -1608,10 +1598,10 @@ body.jarvis-male .aiOrb{background:radial-gradient(circle at 34% 28%,#e0f2fe 0 6
   show('⏹️ Stop AI','LISA STOPPED','<div class="jtext">স্যার, আমি থেমে গেছি। আবার কথা বলতে Call button-এ tap করুন স্যার।</div>');
   const st=$id('status');if(st)st.textContent='⏹️ Lisa stopped স্যার'}
  /* ---- Buttons / nodes / tools grid ---- */
- $id('jarvisCamBtn').onclick=()=>{try{clickSound()}catch(e){}camera()};
- $id('jarvisScreenBtn').onclick=()=>{try{clickSound()}catch(e){}screenShare()};
- $id('jarvisTranscriptBtn').onclick=()=>{try{clickSound()}catch(e){}transcript()};
- $id('jarvisStopBtn').onclick=()=>{try{clickSound()}catch(e){}stopAI()};
+ const _jarvisCamBtn=$id('jarvisCamBtn');if(_jarvisCamBtn)_jarvisCamBtn.onclick=()=>{try{clickSound()}catch(e){}camera()};
+ const _jarvisScreenBtn=$id('jarvisScreenBtn');if(_jarvisScreenBtn)_jarvisScreenBtn.onclick=()=>{try{clickSound()}catch(e){}screenShare()};
+ const _jarvisTranscriptBtn=$id('jarvisTranscriptBtn');if(_jarvisTranscriptBtn)_jarvisTranscriptBtn.onclick=()=>{try{clickSound()}catch(e){}transcript()};
+ const _jarvisStopBtn=$id('jarvisStopBtn');if(_jarvisStopBtn)_jarvisStopBtn.onclick=()=>{try{clickSound()}catch(e){}stopAI()};
  document.querySelectorAll('[data-jnode]').forEach(b=>b.onclick=()=>{try{clickSound()}catch(e){}
   ({memory:memoryPanel,chat:chatPanel,soul:soulPanel,setting:settingPanel}[b.dataset.jnode]||memoryPanel)()});
  const grid=$id('archerGrid');
@@ -1843,6 +1833,146 @@ body.jarvis-male .aiOrb{background:radial-gradient(circle at 34% 28%,#e0f2fe 0 6
    await speak('ঠিক আছে স্যার, answer page বন্ধ করে দিলাম। বলুন স্যার, আর কী জানতে চান?',{noContact:true,noPage:true});return}
   if(/(device control|screen control|app control|phone control|ফোন control|স্ক্রিন control|device|ডিভাইস).*(control|কন্ট্রোল|চালাও|করো)|পুরো ফোন.*(control|চালাও)/.test(x)){
    const p=$id('archerPanel');if(p)p.classList.add('open');await deviceSay();return}
+  return prevHandle(q,conf)};
+})();
+</script>
+
+<!-- Clean category tools + camera gesture vision + SaaS UI animation — owner screenshot 2026-12-27 20:15 +06 -->
+<style>
+/* SaaS UI animation background: soft waves/glass, no hijibiji floating tools */
+body{background:linear-gradient(180deg,#f5f0ff,#ede9fe 48%,#e0f2fe)}
+body::before{background:
+ radial-gradient(ellipse 90% 46% at 50% -8%,rgba(255,255,255,.96),rgba(221,214,254,.55) 48%,transparent 72%),
+ radial-gradient(ellipse 72% 38% at 12% 72%,rgba(217,70,239,.18),transparent 70%),
+ radial-gradient(ellipse 72% 40% at 88% 66%,rgba(56,189,248,.20),transparent 70%),
+ linear-gradient(180deg,rgba(245,243,255,.88),rgba(237,233,254,.78) 52%,rgba(224,242,254,.88)),
+ url("liza-bg.jpg") center/cover no-repeat;
+ animation:saasBg 16s ease-in-out infinite alternate}
+@keyframes saasBg{from{transform:scale(1) translateY(0);filter:saturate(1)}to{transform:scale(1.035) translateY(-8px);filter:saturate(1.08)}}
+body::after{background:radial-gradient(ellipse at center,transparent 58%,rgba(76,29,149,.14) 100%)}
+.aiOrbSystem,.premiumIcons,#jarvisDock,.jarvisNode,.orbPanel{display:none!important}
+.lisaClouds{opacity:.42}.lisaClouds i{animation-duration:11s}
+.stage::before{content:"";position:absolute;left:50%;top:8%;width:78%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;z-index:0;pointer-events:none;
+ background:radial-gradient(circle,rgba(255,255,255,.72),rgba(196,181,253,.28) 46%,transparent 70%);filter:blur(8px);animation:saasHalo 6s ease-in-out infinite}
+@keyframes saasHalo{0%,100%{transform:translateX(-50%) scale(1);opacity:.72}50%{transform:translateX(-50%) scale(1.06);opacity:1}}
+#archerToolsBtn{left:10px;top:10px;padding:6px 10px;font-size:10.5px;background:rgba(255,255,255,.88)}
+#archerHud{right:10px;top:10px;padding:5px 8px;font-size:9.5px;background:rgba(255,255,255,.82)}
+#archerPanel{left:10px;right:10px;top:46px;width:auto;max-width:410px;margin:0 auto;max-height:min(76dvh,610px);border-radius:24px;
+ background:linear-gradient(155deg,rgba(255,255,255,.97),rgba(237,233,254,.95));transform-origin:top center}
+#archerGrid{display:block}
+.toolCat{margin-top:11px;animation:archerToolIn .45s cubic-bezier(.22,1,.36,1) both}
+.toolCat h4{margin:0 0 6px;color:#5b21b6;font:900 10px Manrope,sans-serif;letter-spacing:.11em;text-transform:uppercase}
+.toolCatGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.toolCat .archerTool{min-height:58px}
+#archerDeviceNote{margin-top:12px;padding:10px;border-radius:16px;background:rgba(224,242,254,.82);border:1px solid rgba(14,165,233,.35);color:#075985;font-size:11px;line-height:1.5}
+#gestureState{margin-top:8px;padding:8px 10px;border-radius:13px;background:rgba(237,233,254,.9);color:#5b21b6;font-size:11.5px;font-weight:800;line-height:1.45}
+.jbtn.gestureOn{background:linear-gradient(135deg,#16a34a,#22c55e)}
+@media(max-height:700px){#archerPanel{top:42px;max-height:80dvh}.toolCat .archerTool{min-height:50px}}
+@media(prefers-reduced-motion:reduce){body::before,.stage::before,.toolCat{animation:none}}
+</style>
+<script>
+/* Category tools: important only, perfect position, no overlap.
+   Camera gesture: consent toggle, local motion trigger + Worker vision frame. */
+(function(){
+ const $id=id=>document.getElementById(id),grid=$id('archerGrid');
+ const cats=[
+  ['🏆 Tournament',['Tournament','Live','Payment','Rulebook','Logo','CG']],
+  ['🛟 Support',['Support','Store','Promotion']],
+  ['🌐 Social',['WhatsApp','Telegram','YouTube','Facebook','Instagram']],
+  ['🤖 AI Tools',['Camera','Screen','Transcript','Market','Weather','Headlines','Research','Search','Daraz','Maps','Music','Tasks','Reminder','Time','Stop AI']],
+  ['📱 Device',['Device','Fullscreen','Wake','Share','Play Store','Settings']]
+ ];
+ const remove=new Set(['Call','Chart','Workflow','To-do','FB App','Insta App','WhatsApp App']);
+ if(grid){
+  const byLabel={};
+  [...grid.querySelectorAll('.archerTool')].forEach(b=>{
+   const label=b.textContent.replace(/^[^\p{L}\p{N}]+/u,'').trim();
+   if(remove.has(label)||byLabel[label]){b.remove();return}
+   byLabel[label]=b});
+  grid.innerHTML='';
+  cats.forEach(([name,labels],ci)=>{
+   const sec=document.createElement('section');sec.className='toolCat';sec.style.animationDelay=(ci*.06)+'s';
+   sec.innerHTML='<h4>'+name+'</h4><div class="toolCatGrid"></div>';
+   const box=sec.querySelector('.toolCatGrid');
+   labels.forEach((label,i)=>{const b=byLabel[label];if(!b)return;b.style.animationDelay=(i*.025)+'s';box.appendChild(b)});
+   if(box.children.length)grid.appendChild(sec)});
+  const note=$id('archerDeviceNote');if(note)grid.appendChild(note);
+ }
+ /* ---- Camera gesture / eye / smile understanding ---- */
+ let gestureOn=false,gestureBusy=false,lastVisionAt=0,prevFrame=null,motionTimer=null;
+ const say=t=>{try{return speak(t,{noContact:true,noPage:true})}catch(e){const st=$id('status');if(st)st.textContent=t}};
+ function video(){return $id('jarvisVideo')}
+ function frameData(v,maxW){
+  const scale=Math.min(1,(maxW||640)/v.videoWidth),c=document.createElement('canvas');
+  c.width=Math.round(v.videoWidth*scale);c.height=Math.round(v.videoHeight*scale);
+  c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+  return c.toDataURL('image/jpeg',.82).split(',')[1]}
+ async function gestureVision(manual){
+  const v=video();
+  if(!v||!v.videoWidth||gestureBusy)return;
+  if(!manual&&Date.now()-lastVisionAt<20000)return;
+  gestureBusy=true;lastVisionAt=Date.now();
+  const state=$id('gestureState');if(state)state.textContent='👁️ স্যার, আমি আপনার ইশারা/হাসি বুঝছি…';
+  try{
+   const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),45000);
+   const r=await fetch('https://mex-tanim-ai.optionaltanim.workers.dev/vision',{method:'POST',
+    headers:{'Content-Type':'application/json'},signal:ctl.signal,
+    body:JSON.stringify({images:[{base64:frameData(v),mime:'image/jpeg'}],
+     prompt:'তুমি লিসা। Camera frame-এ মানুষের hand gesture, eye direction/blink, smile, head movement, emotion মনোযোগ দিয়ে দেখো। '+(manual?'স্যার জানতে চেয়েছেন, যা স্পষ্ট দেখছো সহজ Bengali-তে ১-২টা ছোট sentence-এ স্যার বলে বলো।':'শুধু স্পষ্ট hand gesture, smile, eye signal বা মাথা নাড়া থাকলেই ১টা ছোট Bengali sentence-এ স্যার বলে react করো। স্পষ্ট কিছু না থাকলে ঠিক NO_SIGNAL লেখো।')+' না বুঝলে বানাবে না।'})});
+   clearTimeout(to);if(!r.ok)throw new Error('HTTP '+r.status);
+   const d=await r.json(),out=String(d.text||d?.choices?.[0]?.message?.content||'').trim();
+   if(state)state.textContent=gestureOn?'🤟 ইশারা বুঝা চালু স্যার — হাত/চোখ/হাসি দেখলেই আমি react করব।':'🤟 ইশারা বুঝা বন্ধ স্যার।';
+   if(out&&!/^NO_SIGNAL/i.test(out))await say(out);
+   else if(manual)await say('স্যার, এখন স্পষ্ট ইশারা বা হাসি বুঝতে পারছি না। Camera-র দিকে তাকিয়ে আরেকবার দেখান স্যার।');
+  }catch(e){
+   if(state)state.textContent='👁️ Vision এখন response দিচ্ছে না স্যার, আবার চেষ্টা করুন।';
+   if(manual)await say('স্যার, এখন camera vision response দিচ্ছে না, ভুল বলব না স্যার।');
+  }finally{gestureBusy=false}
+ }
+ function motionScore(v){
+  const c=document.createElement('canvas');c.width=64;c.height=48;
+  const ctx=c.getContext('2d');ctx.drawImage(v,0,0,64,48);
+  const d=ctx.getImageData(0,0,64,48).data,gray=new Uint8Array(64*48);
+  for(let i=0,j=0;i<d.length;i+=4,j++)gray[j]=(d[i]+d[i+1]+d[i+2])/3;
+  if(!prevFrame){prevFrame=gray;return 0}
+  let sum=0;for(let i=0;i<gray.length;i++)sum+=Math.abs(gray[i]-prevFrame[i]);
+  prevFrame=gray;return sum/gray.length}
+ function setGesture(onState,announce){
+  gestureOn=!!onState;prevFrame=null;clearInterval(motionTimer);
+  const btn=$id('jGestureBtn'),state=$id('gestureState');
+  if(btn){btn.classList.toggle('gestureOn',gestureOn);btn.textContent=gestureOn?'🤟 ইশারা বুঝা বন্ধ করো':'🤟 ইশারা বুঝো'}
+  if(state)state.textContent=gestureOn?'🤟 ইশারা বুঝা চালু স্যার — হাত/চোখ/হাসি দেখলেই আমি react করব।':'🤟 ইশারা বুঝা বন্ধ স্যার।';
+  if(gestureOn){
+   motionTimer=setInterval(()=>{
+    const v=video();if(!v||!v.videoWidth||gestureBusy)return;
+    try{if(motionScore(v)>7.5)gestureVision(false)}catch(e){}
+   },900);
+   if(announce)say('ঠিক আছে স্যার, camera দিয়ে আপনার হাতের ইশারা, চোখ আর হাসি বুঝা চালু করলাম। ইশারা দিন স্যার।');
+  }else if(announce)say('ঠিক আছে স্যার, ইশারা বুঝা বন্ধ করলাম।');
+ }
+ function addGestureUI(){
+  const v=video(),body=$id('jarvisBody');
+  if(!v||!body||$id('jGestureBtn'))return;
+  const btn=document.createElement('button');btn.type='button';btn.id='jGestureBtn';btn.className='jbtn';
+  btn.textContent=gestureOn?'🤟 ইশারা বুঝা বন্ধ করো':'🤟 ইশারা বুঝো';
+  btn.classList.toggle('gestureOn',gestureOn);
+  btn.onclick=()=>{try{clickSound()}catch(e){}setGesture(!gestureOn,true)};
+  const state=document.createElement('div');state.id='gestureState';
+  state.textContent=gestureOn?'🤟 ইশারা বুঝা চালু স্যার — হাত/চোখ/হাসি দেখলেই আমি react করব।':'স্যার, ইশারা বুঝো tap করলে আমি হাত/চোখ/হাসি দেখে react করব।';
+  body.appendChild(btn);body.appendChild(state);
+  if(gestureOn)setGesture(true,false);
+ }
+ new MutationObserver(addGestureUI).observe(document.body,{childList:true,subtree:true});
+ addGestureUI();
+ const prevHandle=handle;
+ handle=async function(q,conf){
+  const x=String(q||'').toLowerCase(),v=video();
+  if(/(ইশারা বুঝ|gesture).*(বন্ধ|off|stop)/.test(x)){setGesture(false,true);return}
+  if(/(ইশারা বুঝ|gesture.*(on|চালু)|আমাকে feel|আমার হাসি বুঝ)/.test(x)){
+   if(v&&v.videoWidth){setGesture(true,true);return}
+   await say('স্যার, আগে Tools থেকে AI Tools-এর Camera চালু করে Allow করুন, তারপর বলুন ইশারা বুঝো।');return}
+  if(v&&v.videoWidth&&/(হাসছি|হাসি|ইশারা|চোখ|gesture|smile|আমি কি কর|আমাকে দেখ|feel কর)/.test(x)){
+   await gestureVision(true);return}
   return prevHandle(q,conf)};
 })();
 </script>
