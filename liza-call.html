@@ -137,31 +137,63 @@ body.thinking .avatar{animation:lizaFloat 2.6s ease-in-out infinite}
 body.speaking .stage::after{background:radial-gradient(ellipse at center,rgba(255,111,174,.5),rgba(34,229,154,.2) 52%,transparent 72%)}
 h1{margin-top:8px}
 @media(max-height:740px){.logoImg{width:min(150px,46vw)}.stage{width:min(260px,74vw,30dvh)}}
+
+/* Holographic AI theme (owner references 2026-12-27) — transform/opacity only, no lag */
+body{background:#020812}
+.bg{animation:none;background:radial-gradient(620px 460px at 82% -8%,rgba(124,58,237,.42),transparent 62%),radial-gradient(680px 520px at 8% 104%,rgba(0,190,255,.30),transparent 62%),radial-gradient(520px 420px at 50% 42%,rgba(22,199,132,.20),transparent 65%),linear-gradient(165deg,#020812,#071a33 48%,#03140d)}
+.bg::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,229,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,255,.07) 1px,transparent 1px);background-size:44px 44px;transform:perspective(700px) rotateX(58deg) scale(1.6);transform-origin:50% 100%;opacity:.55;animation:gridDrift 9s linear infinite}
+.bg::after{content:"";position:absolute;left:50%;top:21%;width:min(88vw,390px);aspect-ratio:1;border-radius:50%;transform:translateX(-50%);background:repeating-radial-gradient(circle,transparent 0 34px,rgba(0,229,255,.13) 35px 36px),repeating-conic-gradient(from 0deg,rgba(0,229,255,.10) 0 2deg,transparent 2deg 24deg);border:1px solid rgba(0,229,255,.28);box-shadow:0 0 70px rgba(0,190,255,.25),inset 0 0 70px rgba(124,58,237,.28);animation:globeSpin 26s linear infinite;opacity:.8}
+@keyframes gridDrift{from{background-position:0 0}to{background-position:0 44px}}
+@keyframes globeSpin{to{transform:translateX(-50%) rotate(360deg)}}
+.orb{filter:none;opacity:.35}.sparkle{will-change:transform,opacity}
+.card,.tcard,#status,.socialRow a{backdrop-filter:none;background:linear-gradient(145deg,rgba(0,229,255,.13),rgba(124,58,237,.12) 55%,rgba(22,199,132,.12));border-color:rgba(0,229,255,.42);box-shadow:0 18px 42px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.28),0 0 24px rgba(0,190,255,.16)}
+.holoTag{position:absolute;z-index:3;padding:7px 11px;border-radius:12px;font-family:Manrope,sans-serif;font-size:11px;font-weight:800;letter-spacing:.08em;color:#dff9ff;background:linear-gradient(145deg,rgba(0,229,255,.20),rgba(124,58,237,.20));border:1px solid rgba(0,229,255,.55);box-shadow:0 12px 28px rgba(0,0,0,.35),0 0 20px rgba(0,190,255,.25);animation:holoFloat 4.6s ease-in-out infinite;pointer-events:none;white-space:nowrap}
+.holoTag.t1{left:-8px;top:16%}.holoTag.t2{right:-8px;top:30%;animation-delay:-1.4s}.holoTag.t3{left:-4px;top:58%;animation-delay:-2.6s}.holoTag.t4{right:-4px;top:72%;animation-delay:-.8s}
+@keyframes holoFloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-10px) rotate(1deg)}}
+body.speaking .holoTag{border-color:rgba(255,111,174,.75)}body.listening .holoTag{border-color:rgba(34,229,154,.8)}
+.socialDock{width:100%;text-align:center;align-self:center}.dockTitle{text-align:center}
+.socialRow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;justify-content:stretch}
+.socialRow a{justify-content:center;padding:10px 6px;font-size:12.5px;animation:cardIn .6s both}
+.socialRow a b{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:50%;background:linear-gradient(135deg,#00e5ff,#7c3aed);font-size:11px;flex:none}
+.note{text-align:center;align-self:center}
+#supportBtn{position:fixed;right:12px;bottom:96px;z-index:60;max-width:148px;padding:12px 14px;font-size:13.5px;line-height:1.35;border-radius:18px;background:linear-gradient(145deg,rgba(0,229,255,.92),rgba(124,58,237,.92));border:1px solid rgba(255,255,255,.55);box-shadow:0 18px 42px rgba(0,0,0,.45),0 0 28px rgba(0,190,255,.45);animation:holoFloat 4.2s ease-in-out infinite}
+#supportPop{position:fixed;right:12px;bottom:176px;z-index:61;width:min(318px,calc(100vw - 24px));padding:16px;border-radius:24px;background:linear-gradient(155deg,rgba(4,24,48,.97),rgba(18,8,48,.97));border:1px solid rgba(0,229,255,.55);box-shadow:0 28px 70px rgba(0,0,0,.6),0 0 36px rgba(0,190,255,.3);opacity:0;transform:translateY(18px) scale(.95);pointer-events:none;transition:opacity .28s,transform .28s}
+#supportPop.open{opacity:1;transform:none;pointer-events:auto}
+#supportPop h2{margin:0 0 4px;font-size:19px}#supportPop p{margin:0 0 12px;font-size:13px;opacity:.88}
+.supportItem{display:flex;align-items:center;gap:11px;padding:11px 12px;margin-top:9px;border-radius:16px;color:#fff;text-decoration:none;background:linear-gradient(145deg,rgba(0,229,255,.14),rgba(37,211,102,.16));border:1px solid rgba(0,229,255,.38);animation:cardIn .5s both}
+.supportItem b.n{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#22e59a,#00b7ff);flex:none}
+.supportItem small{display:block;opacity:.85}.supportItem .wa{margin-left:auto;font-size:20px}
+#supportClose{position:absolute;top:8px;right:8px;padding:6px 11px;font-size:14px;background:rgba(255,255,255,.12)}
+@media(max-width:380px){.holoTag{font-size:10px;padding:6px 8px}.socialRow a{font-size:11.5px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
 </style></head><body>
 <div class="bg"></div><div class="orb a"></div><div class="orb b"></div><span class="sparkle" style="left:12%;top:18%;animation-delay:0s"></span><span class="sparkle" style="left:84%;top:14%;animation-delay:1.2s"></span><span class="sparkle" style="left:70%;top:38%;animation-delay:2.1s"></span><span class="sparkle" style="left:18%;top:62%;animation-delay:2.8s"></span><span class="sparkle" style="left:90%;top:72%;animation-delay:0.6s"></span><span class="sparkle" style="left:38%;top:8%;animation-delay:1.7s"></span>
 <main class="wrap">
 <img class="logoImg" src="liza-logo.png" alt="MTE Management AI Assistant">
-<div class="stage rise"><div class="ring"></div><div class="ring r2"></div><div class="avatar" id="av"><img src="liza.png" alt="Liza"></div></div>
+<div class="stage rise"><div class="ring"></div><div class="ring r2"></div><span class="holoTag t1">🤖 AI ASSISTANT</span><span class="holoTag t2">🏆 TOURNAMENT</span><span class="holoTag t3">💳 PAYMENT</span><span class="holoTag t4">🎧 24/7 SUPPORT</span><div class="avatar" id="av"><img src="liza.png" alt="Liza"></div></div>
 <h1 class="rise">Liza</h1>
 <p class="sub rise">আপনারই লিজা — মিষ্টি করে, সবসময় আপনার পাশে আছি প্রিয় স্যার 💗🌸</p>
 <div class="wave rise" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <div id="status" class="rise">Call করতে নিচের সবুজ button-এ tap করুন স্যার</div>
 <div class="think" aria-hidden="true"><i></i><i></i><i></i></div><div id="info" class="rise"></div><div id="log" aria-hidden="true"></div>
 <div class="btns rise"><button id="call">📞 Call করুন</button><button id="end">Call শেষ করুন</button></div>
-<section class="mgmtDock rise"><div class="dockTitle">👑 MANAGEMENT TEAM · WHATSAPP</div><div class="adminRow">
-<a class="adminWa" href="https://wa.me/8801405209541" target="_blank" rel="noopener">💬 Sifat স্যার · 01405209541</a>
-<a class="adminWa" href="https://wa.me/8801624047104" target="_blank" rel="noopener" style="animation-delay:.15s">💬 Mushfiq স্যার · 01624047104</a></div></section>
+<button id="supportBtn" type="button">🛟 Support লাগলে<br>এখানে click করেন</button>
+<aside id="supportPop" aria-label="Support contact"><button id="supportClose" type="button">✕</button><h2>🛟 Support Contact</h2><p>স্যার, যেকোনো একটায় click করলেই সরাসরি WhatsApp inbox-এ যাবেন।</p>
+<a class="supportItem" href="https://wa.me/8801405209541" target="_blank" rel="noopener"><b class="n">১</b><span>Sifat স্যার<small>Management · Tournament · 01405209541</small></span><span class="wa">💬</span></a>
+<a class="supportItem" href="https://wa.me/8801624047104" target="_blank" rel="noopener" style="animation-delay:.07s"><b class="n">২</b><span>Mushfiq স্যার<small>Management · Hosting · 01624047104</small></span><span class="wa">💬</span></a>
+<a class="supportItem" href="https://wa.me/8801950035042" target="_blank" rel="noopener" style="animation-delay:.14s"><b class="n">৩</b><span>Payment Support<small>Payment · Hosting · Point Table · 01950035042</small></span><span class="wa">💬</span></a>
+<a class="supportItem" href="https://wa.me/8801348276585" target="_blank" rel="noopener" style="animation-delay:.21s"><b class="n">৪</b><span>Hosting &amp; Point Table<small>01348276585</small></span><span class="wa">💬</span></a></aside>
 <section class="socialDock rise"><div class="dockTitle">🔥 MEX TANIM ESPORTS</div><div class="socialRow">
-<a href="https://whatsapp.com/channel/0029Vb6F0j54Y9lssQHIcv0s" target="_blank" rel="noopener">💬 WhatsApp</a>
-<a href="https://youtube.com/@mextanimesports?si=EINK6Db0qi8-J3Jk" target="_blank" rel="noopener" style="animation-delay:.08s">▶️ YouTube</a>
-<a href="https://www.facebook.com/share/1EG7j6hYqr/" target="_blank" rel="noopener" style="animation-delay:.16s">📘 Facebook</a>
-<a href="https://www.tiktok.com/@mextanimgaming?_r=1&_t=ZS-9AZT1zlT6FV" target="_blank" rel="noopener" style="animation-delay:.24s">🎵 TikTok</a>
-<a href="https://t.me/mextanimesports" target="_blank" rel="noopener" style="animation-delay:.32s">✈️ Telegram</a>
-<a href="https://discord.gg/HCcsKvFh9d" target="_blank" rel="noopener" style="animation-delay:.4s">🎮 Discord</a>
+<a href="https://whatsapp.com/channel/0029Vb6F0j54Y9lssQHIcv0s" target="_blank" rel="noopener"><b>1</b> 💬 WhatsApp</a>
+<a href="https://youtube.com/@mextanimesports?si=EINK6Db0qi8-J3Jk" target="_blank" rel="noopener" style="animation-delay:.08s"><b>2</b> ▶️ YouTube</a>
+<a href="https://www.facebook.com/share/1EG7j6hYqr/" target="_blank" rel="noopener" style="animation-delay:.16s"><b>3</b> 📘 Facebook</a>
+<a href="https://www.tiktok.com/@mextanimgaming?_r=1&_t=ZS-9AZT1zlT6FV" target="_blank" rel="noopener" style="animation-delay:.24s"><b>4</b> 🎵 TikTok</a>
+<a href="https://t.me/mextanimesports" target="_blank" rel="noopener" style="animation-delay:.32s"><b>5</b> ✈️ Telegram</a>
+<a href="https://discord.gg/HCcsKvFh9d" target="_blank" rel="noopener" style="animation-delay:.4s"><b>6</b> 🎮 Discord</a>
 </div><div class="dockTitle" style="margin-top:16px">👑 TRUSTED ARENA ESPORTS</div><div class="socialRow">
-<a href="https://whatsapp.com/channel/0029VbCfzlYC6ZveP1qgrQ3a" target="_blank" rel="noopener">💬 WhatsApp</a>
-<a href="https://youtube.com/@trustedarenaesports?si=ZKWDIB4fXf9lV2qN" target="_blank" rel="noopener" style="animation-delay:.08s">▶️ YouTube</a>
-<a href="https://www.tiktok.com/@trusted.arena.esp?_r=1&_t=ZS-9CLuNNfzjb2" target="_blank" rel="noopener" style="animation-delay:.16s">🎵 TikTok</a>
+<a href="https://whatsapp.com/channel/0029VbCfzlYC6ZveP1qgrQ3a" target="_blank" rel="noopener"><b>1</b> 💬 WhatsApp</a>
+<a href="https://youtube.com/@trustedarenaesports?si=ZKWDIB4fXf9lV2qN" target="_blank" rel="noopener" style="animation-delay:.08s"><b>2</b> ▶️ YouTube</a>
+<a href="https://www.tiktok.com/@trusted.arena.esp?_r=1&_t=ZS-9CLuNNfzjb2" target="_blank" rel="noopener" style="animation-delay:.16s"><b>3</b> 🎵 TikTok</a>
 </div></section>
 <div class="note rise">প্রথমবার microphone Allow চাইবে স্যার, Allow করে দিন। Chrome browser-এ সবচেয়ে ভালো চলবে। সম্পূর্ণ free।</div>
 </main>
@@ -311,4 +343,4 @@ $('end').onclick=async()=>{clickSound();on=false;queue=[];stopSpeech();try{rec&&
  await speak('অনেক ধন্যবাদ প্রিয় স্যার! আবার দরকার হলে call করবেন কিন্তু, আপনার লিজা সবসময় আপনার পাশেই থাকবে।');
  $('end').style.display='none';const btn=$('call');btn.textContent='📞 Call করুন';btn.style.display='block';setMode('');$('status').textContent='Call শেষ স্যার'};
 speechSynthesis.getVoices();if('onvoiceschanged' in speechSynthesis)speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();
-</script></body></html>
+</script><script>const sp=document.getElementById("supportPop");document.getElementById("supportBtn").onclick=()=>{clickSound();sp.classList.toggle("open")};document.getElementById("supportClose").onclick=()=>sp.classList.remove("open");document.addEventListener("click",e=>{if(sp.classList.contains("open")&&!sp.contains(e.target)&&e.target.id!=="supportBtn")sp.classList.remove("open")});</script></body></html>
