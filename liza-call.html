@@ -684,7 +684,7 @@ function fetchDemoVoice(sentence){
    return URL.createObjectURL(blob)}catch(e){lastErr=e;await new Promise(r=>setTimeout(r,250*(i+1)))}}
   ttsCache.delete(sentence);throw lastErr})();
  ttsCache.set(sentence,pr);return pr}
-const GREETING='আসসালামু আলাইকুম প্রিয় স্যার। আমি আপনারই লিসা। স্যার, আপনি আমার থেকে কী জানতে চান? MEX TANIM ESPORTS আপনাকে কীভাবে সাহায্য করতে পারে, সেটা জানান স্যার।';
+const GREETING='আসসালামু আলাইকুম স্যার। MEX TANIM ESPORTS সম্পর্কে কী জানতে চান, আমাকে বলুন।';
 const COMMON=['ওয়ালাইকুম আসসালাম প্রিয় স্যার! কেমন আছেন আপনি? বলুন স্যার, আপনার জন্য আজ কী করতে পারি?','স্যার, সরি! কথাটা স্পষ্ট বুঝতে পারিনি। প্লিজ আরেকবার একটু ধীরে বলবেন স্যার?','জি স্যার, শুনছি। বলুন স্যার।'];function preloadGreeting(){splitSentences(GREETING).concat(COMMON).forEach(x=>fetchDemoVoice(x).catch(()=>{}))}
 async function playEdgeDemo(sentence,gen,onStart){
  const url=await fetchDemoVoice(sentence);
@@ -2101,7 +2101,7 @@ body::after{background:radial-gradient(ellipse at center,transparent 58%,rgba(76
    if(i<units.length-1)await new Promise(r=>setTimeout(r,70))}
   return gen===speakGen};
  /* ---- No self-talk: strong echo guard ---- */
- const SELF_PHRASES=['স্যার আপনার অন্য কি question আছে','শুনছি স্যার বলুন','লিসা বলছে স্যার','বুঝে উত্তর দিচ্ছি স্যার','আসসালামু আলাইকুম প্রিয় স্যার আমি আপনারই লিসা','popup টা বন্ধ হবে','click করুন না হলে'];
+ const SELF_PHRASES=['স্যার আপনার অন্য কি question আছে','শুনছি স্যার বলুন','লিসা বলছে স্যার','বুঝে উত্তর দিচ্ছি স্যার','আসসালামু আলাইকুম স্যার MEX TANIM ESPORTS সম্পর্কে কী জানতে চান আমাকে বলুন','popup টা বন্ধ হবে','click করুন না হলে'];
  isEcho=function(q){
   const qw=normWords(q);if(!qw.length)return true;
   const norm=qw.join(' ');
@@ -4184,6 +4184,68 @@ body.pageOpen .wave i,body.pageOpen .stage::before,body.pageOpen .stage::after{
   requestAnimationFrame(restore);
  }
  if(icons.length)requestAnimationFrame(restore);
+})();
+</script>
+
+<!-- No speaking text + exact greeting + always listen — owner 2026-12-27 21:20 +06 -->
+<style>
+/* Lisa speaks by voice only: no answer/instant/template sentence text
+   is shown on screen while she talks. Actionable link/copy chips and
+   the contact/support popups stay, because the user must tap those. */
+#answerCard,#answerPage,#instantPage,#magicLayer{display:none!important}
+#info span.miniChip{display:none!important}
+</style>
+<script>
+(function(){
+ /* Neutralise every speaking-text renderer, whichever earlier layer
+    installed it. Voice, templates and contact extraction are untouched:
+    showInfo still runs (it fills pendingContacts) but its sentence
+    chips are hidden by the CSS above. */
+ try{showAnswerLine=function(){}}catch(e){}
+ try{showTemplatePanel=function(){}}catch(e){}
+ function stripSpeakingText(){
+  ['answerPage','instantPage'].forEach(function(id){
+   var el=document.getElementById(id);
+   if(el)el.classList.remove('open','closing');
+  });
+  var card=document.getElementById('answerCard');
+  if(card){card.classList.remove('show','tpl');
+   var lines=document.getElementById('answerLines');
+   if(lines&&lines.innerHTML)lines.innerHTML='';}
+  document.body.classList.remove('answer-page-open');
+ }
+ stripSpeakingText();
+ if(window.MutationObserver){
+  new MutationObserver(stripSpeakingText).observe(document.body,
+   {attributes:true,subtree:true,attributeFilter:['class']});
+ }
+ /* Force voice-only speech (no answer page) and keep listening:
+    recognizer is (re)started before and after every utterance, so
+    Lisa always hears the user — during speech (barge-in) and after
+    the greeting/answer ends — until Call শেষ is tapped. */
+ var prevSpeak=speak;
+ speak=async function(t,opts){
+  opts=Object.assign({},opts||{},{noPage:true});
+  /* Template speech must not promise a text popup that no longer shows. */
+  t=String(t||'')
+   .replace(/Link-টা ছোট popup-এ দিলাম স্যার।/g,'Link লাগলে বলুন স্যার।')
+   .replace(/link-ও popup-এ দিলাম স্যার।/g,'link লাগলে বলুন স্যার।');
+  try{if(on)startRec()}catch(e){}
+  try{return await prevSpeak(t,opts)}
+  finally{
+   stripSpeakingText();
+   if(on){
+    try{startRec()}catch(e){}
+    if(!busy&&!queue.length&&!currentSpeech){
+     setMode('listening');
+     var st=document.getElementById('status');
+     if(st)st.textContent='🎧 শুনছি স্যার, বলুন…';
+     var hud=document.getElementById('archerMode');
+     if(hud)hud.textContent='Listening';
+    }
+   }
+  }
+ };
 })();
 </script>
 </body></html>
