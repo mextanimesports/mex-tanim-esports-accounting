@@ -4299,4 +4299,52 @@ body.pageOpen .wave i,body.pageOpen .stage::before,body.pageOpen .stage::after{
  });
 })();
 </script>
+
+<!-- Tools sliver root-cause fix — owner 2026-12-27 21:24 +06 -->
+<style>
+/* Investigated: liza-bg.jpg top band has NO dark mark (0 dark pixels,
+   min channel-sum 440) — the sliver is the top edge of a black glossy
+   orbit icon / its connector wire rising beside/under the Tools pill.
+   Three earlier rAF guards overwrote each other's visibility, and the
+   last one only hid the whole wire layer when an ICON entered its zone,
+   so a wire/pulse crossing the zone alone could still show.
+   Deterministic fix: clip orbit + wires at the stage top (page ~62px,
+   below the Tools pill bottom ~44px). Negative side/bottom insets keep
+   every side icon fully visible; NO mask (mask box hid side icons). */
+.lisaSocialOrbit,.arcWires{
+ clip-path:inset(0 -140px -140px -140px)!important;
+ -webkit-clip-path:inset(0 -140px -140px -140px)!important;
+ mask-image:none!important;-webkit-mask-image:none!important}
+</style>
+<script>
+(function(){
+ /* Final guard, registered last so its visibility decision wins each
+    frame: hide an icon only while it is in the top-left Tools band,
+    and hide each connector path/pulse individually while ITS box
+    crosses that band. All other icons/lines stay untouched. */
+ var icons=[].slice.call(document.querySelectorAll('.lisaSocialOrbit a'));
+ var tools=document.getElementById('archerToolsBtn');
+ var wires=document.querySelector('.arcWires');
+ var parts=wires?[].slice.call(wires.querySelectorAll('path.wire,path.wireGlow,circle.pulse')):[];
+ function guard(){
+  if(tools){
+   var t=tools.getBoundingClientRect();
+   var zone={left:0,right:t.right+130,top:0,bottom:t.bottom+22};
+   icons.forEach(function(a){
+    var r=a.getBoundingClientRect();
+    var hit=r.left<zone.right&&r.right>zone.left&&r.top<zone.bottom&&r.bottom>zone.top;
+    a.style.visibility=hit?'hidden':'visible';
+   });
+   if(wires)wires.style.visibility='visible';
+   parts.forEach(function(el){
+    var r=el.getBoundingClientRect();
+    var hit=r.width>0&&r.left<zone.right&&r.right>zone.left&&r.top<zone.bottom&&r.bottom>zone.top;
+    el.style.visibility=hit?'hidden':'visible';
+   });
+  }
+  requestAnimationFrame(guard);
+ }
+ if(tools&&(icons.length||parts.length))requestAnimationFrame(guard);
+})();
+</script>
 </body></html>
