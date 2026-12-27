@@ -1,5 +1,5 @@
 <!doctype html><html lang="bn"><head><link rel="preload" as="image" href="liza-bg.jpg"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Liza Voice Call — MEX TANIM ESPORTS</title>
+<title>Lisa Voice Call — MEX TANIM ESPORTS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Caveat:wght@600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -97,7 +97,7 @@ button{padding:15px 30px;font-size:17px}
 /* Clean elegant avatar — no face overlays (owner 2026-12-27) */
 .stage{position:relative}
 
-/* New full-body PNG Liza (owner 2026-12-27) — elegant, no face overlays */
+/* New full-body PNG Lisa (owner 2026-12-27) — elegant, no face overlays */
 .stage{width:min(300px,80vw,32dvh);margin-top:2px}
 .avatar{aspect-ratio:620/1021;animation:lizaFloat 5.2s ease-in-out infinite;transform-origin:50% 88%}
 .avatar img{filter:drop-shadow(0 30px 44px rgba(0,0,0,.52)) drop-shadow(0 0 26px rgba(0,190,255,.22))}
@@ -127,7 +127,7 @@ body{background:#020812}
 #supportClose{position:absolute;top:8px;right:8px;padding:6px 11px;font-size:14px;background:rgba(255,255,255,.12)}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
 
-/* One PNG only (chair Liza), one support, one social — owner 2026-12-27 */
+/* One PNG only (chair Lisa), one support, one social — owner 2026-12-27 */
 .wrap{padding-top:18px;padding-bottom:104px}
 .stage{width:min(320px,84vw,38dvh);margin-top:6px}
 h1{margin-top:6px}
@@ -272,7 +272,7 @@ body.listening .avatar{animation:lizaListenNod 3.2s ease-in-out infinite}
 #supportClose{top:7px;right:7px;width:26px;height:26px;padding:0;font-size:12px;border-radius:50%}
 @media(max-height:700px){#supportBtn{bottom:104px}#supportPop{bottom:150px}}
 
-/* Bigger Liza up-center + Call above social heading — owner screenshot 2026-12-27 17:12 */
+/* Bigger Lisa up-center + Call above social heading — owner screenshot 2026-12-27 17:12 */
 .wrap{padding:6px 12px 8px}
 .eyebrow{font-size:19px;margin:0}
 .stage{width:min(292px,74vw,36.5dvh);margin:-2px auto 0;align-self:center}
@@ -408,14 +408,42 @@ body.speaking .mouth{opacity:.62;animation:mouthNatural .52s ease-in-out infinit
 @keyframes magicCardIn{from{opacity:0;transform:translateY(30px) scale(.9) rotateX(14deg);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
 @media(max-height:700px){.magicEl{width:54px;min-height:40px}.magicEl .mi{font-size:16px}.magicEl.p5{display:none}}
 @media(prefers-reduced-motion:reduce){.magicEl,.magicParticle,.magicTrail,#info .card,#info .tcard{animation:none;opacity:1}}
+
+/* Natural speaking movement from owner video — 2026-12-27 17:54: subtle head tilt/nod,
+   blink, irregular small lip-sync, gentle body/hand sway, camera zoom. Static PNG layers:
+   ::before = head/hair clip, ::after = hands/lap clip, both same liza.png so alignment exact. */
+.avatar{isolation:isolate}
+.avatar::before,.avatar::after{content:"";position:absolute;inset:0;background:url("liza.png") center/100% 100% no-repeat;pointer-events:none;will-change:transform}
+.avatar::before{z-index:2;clip-path:inset(0 24% 81.5% 24% round 46% 46% 38% 38%);transform-origin:50% 17.5%}
+.avatar::after{z-index:2;clip-path:inset(37.5% 25% 51% 25% round 42%);transform-origin:50% 43%;opacity:1;animation:none}
+.eyes{position:absolute;left:49.7%;top:9.85%;width:11.5%;height:.85%;transform:translate(-50%,-50%);z-index:4;pointer-events:none;opacity:0;
+ background:radial-gradient(ellipse 34% 90% at 22% 50%,rgba(74,44,40,.88),transparent 72%),radial-gradient(ellipse 34% 90% at 78% 50%,rgba(74,44,40,.88),transparent 72%);filter:blur(.35px)}
+body.speaking .stage,body.thinking .stage{transform:scale(1.07) translateY(3px)}
+body.listening .stage{transform:scale(1) translateY(0)}
+.stage{transition:transform 1.7s cubic-bezier(.25,.8,.3,1)}
+body.speaking .avatar{animation:lizaVideoBody 6.4s ease-in-out infinite;transform-origin:50% 66%}
+@keyframes lizaVideoBody{0%,100%{transform:rotate(-.28deg) translate(0,0)}22%{transform:rotate(.18deg) translate(.6px,-1.6px)}47%{transform:rotate(.42deg) translate(1px,-2.4px)}71%{transform:rotate(-.12deg) translate(-.6px,-1px)}88%{transform:rotate(-.38deg) translate(-1px,-.4px)}}
+body.speaking .avatar::before{animation:lizaVideoHead 5.6s ease-in-out infinite}
+@keyframes lizaVideoHead{0%,100%{transform:rotate(-.7deg) translateY(0)}18%{transform:rotate(.35deg) translateY(.7px)}36%{transform:rotate(.9deg) translateY(1.1px)}54%{transform:rotate(.15deg) translateY(.2px)}72%{transform:rotate(-1deg) translateY(.8px)}88%{transform:rotate(-.35deg) translateY(.3px)}}
+body.listening .avatar::before{animation:lizaListenHead 4.8s ease-in-out infinite}
+@keyframes lizaListenHead{0%,100%{transform:rotate(-.45deg) translateY(0)}50%{transform:rotate(.5deg) translateY(.8px)}}
+body.thinking .avatar::before{animation:lizaListenHead 3.8s ease-in-out infinite}
+body.speaking .avatar::after{animation:lizaVideoHands 4.9s ease-in-out infinite}
+@keyframes lizaVideoHands{0%,100%{transform:translateY(0) rotate(-.35deg)}30%{transform:translateY(-1.8px) rotate(.45deg)}58%{transform:translateY(-.7px) rotate(.15deg)}82%{transform:translateY(-2.3px) rotate(-.55deg)}}
+.eyes{animation:lizaBlink 5.3s ease-in-out infinite}
+@keyframes lizaBlink{0%,91%,100%{opacity:0;transform:translate(-50%,-50%) scaleY(.25)}94%,96%{opacity:.62;transform:translate(-50%,-50%) scaleY(1)}}
+.mouth{width:4.3%;height:.68%;left:49.7%;top:14.05%;z-index:5}
+body.speaking .mouth{opacity:.58;animation:mouthVideo .72s ease-in-out infinite}
+@keyframes mouthVideo{0%,100%{transform:translate(-50%,-50%) scale(.9,.24)}14%{transform:translate(-50%,-50%) scale(.97,.58)}29%{transform:translate(-50%,-50%) scale(1.02,.34)}43%{transform:translate(-50%,-50%) scale(.94,.78)}57%{transform:translate(-50%,-50%) scale(1,.42)}71%{transform:translate(-50%,-50%) scale(.96,.66)}86%{transform:translate(-50%,-50%) scale(.92,.3)}}
+@media(prefers-reduced-motion:reduce){.avatar::before,.avatar::after,.eyes,body.speaking .avatar,body.speaking .mouth{animation:none}body.speaking .stage,body.thinking .stage{transform:none}}
 </style></head><body>
 <div id="scrollProgress"></div><div class="orbit o1" aria-hidden="true"></div><div class="orbit o2" aria-hidden="true"></div><main class="wrap">
-<div class="stage rise"><div class="avatar" id="av"><img src="liza.png" alt="Liza"><span class="mouth" aria-hidden="true"></span></div></div>
-<div class="eyebrow rise"><span class="liveDot"></span>MEX TANIM ESPORTS</div><h1 class="rise">Liza</h1>
-<p class="sub rise">আপনারই লিজা — মিষ্টি করে, সবসময় আপনার পাশে আছি প্রিয় স্যার 💗🌸</p>
+<div class="stage rise"><div class="avatar" id="av"><img src="liza.png" alt="Lisa"><span class="eyes" aria-hidden="true"></span><span class="mouth" aria-hidden="true"></span></div></div>
+<div class="eyebrow rise"><span class="liveDot"></span>MEX TANIM ESPORTS</div><h1 class="rise">Lisa</h1>
+<p class="sub rise">আপনারই লিসা — মিষ্টি করে, সবসময় আপনার পাশে আছি প্রিয় স্যার 💗🌸</p>
 <div class="wave rise" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <div id="status" class="rise">Call করতে নিচের button-এ tap করুন স্যার</div>
-<div id="magicLayer" aria-hidden="true"></div><div id="answerCard" aria-live="polite"><div class="ansHead">🌸 লিজা বুঝিয়ে বলছে স্যার</div><div id="answerLines"></div></div>
+<div id="magicLayer" aria-hidden="true"></div><div id="answerCard" aria-live="polite"><div class="ansHead">🌸 লিসা বুঝিয়ে বলছে স্যার</div><div id="answerLines"></div></div>
 <div class="think" aria-hidden="true"><i></i><i></i><i></i></div><div id="info" class="rise"></div><div id="log" aria-hidden="true"></div>
 <div class="btns rise"><button id="call">📞 Call করুন</button><button id="end">Call শেষ করুন</button></div>
 <button id="supportBtn" type="button" aria-label="Support লাগলে এখানে click করেন"><img src="support.png" alt="Support"><span class="supportLabel">Support</span></button>
@@ -446,7 +474,7 @@ function clickSound(){try{actx=actx||new(window.AudioContext||window.webkitAudio
 function setMode(m){document.body.classList.toggle('speaking',m==='speaking');document.body.classList.toggle('listening',m==='listening');document.body.classList.toggle('thinking',m==='thinking')}
 function splitSentences(t){return t.replace(/[*_#]/g,'').split(/(?<=[।.!?])\s+/).map(x=>x.trim()).filter(Boolean)}
 function pauseMs(sent,i){let b=/\?$/.test(sent.trim())?320:/!$/.test(sent.trim())?290:250;return Math.min(350,b+((sent.length+i*7)%4)*20+(sent.length>70?20:0))}
-/* ONLY Liza lady demo voice: Edge bn-BD-NabanitaNeural pitch +40Hz rate -18% via Worker /tts.
+/* ONLY Lisa lady demo voice: Edge bn-BD-NabanitaNeural pitch +40Hz rate -18% via Worker /tts.
    No other voice, no male/AI voice fallback. If /tts fails: retry /tts only. */
 /* Demo voice primary: Edge bn-BD-NabanitaNeural pitch +40Hz rate -18% via Worker /tts
    (browser-direct Edge wss is 403 on phone Chrome UA; Worker sets Edge UA). */
@@ -461,7 +489,7 @@ function fetchDemoVoice(sentence){
    return URL.createObjectURL(blob)}catch(e){lastErr=e;await new Promise(r=>setTimeout(r,250*(i+1)))}}
   ttsCache.delete(sentence);throw lastErr})();
  ttsCache.set(sentence,pr);return pr}
-const GREETING='আসসালামু আলাইকুম প্রিয় স্যার। আমি আপনারই লিজা। স্যার, আপনি আমার থেকে কী জানতে চান? MEX TANIM ESPORTS আপনাকে কীভাবে সাহায্য করতে পারে, সেটা জানান স্যার।';
+const GREETING='আসসালামু আলাইকুম প্রিয় স্যার। আমি আপনারই লিসা। স্যার, আপনি আমার থেকে কী জানতে চান? MEX TANIM ESPORTS আপনাকে কীভাবে সাহায্য করতে পারে, সেটা জানান স্যার।';
 const COMMON=['ওয়ালাইকুম আসসালাম প্রিয় স্যার! কেমন আছেন আপনি? বলুন স্যার, আপনার জন্য আজ কী করতে পারি?','স্যার, সরি! কথাটা স্পষ্ট বুঝতে পারিনি। প্লিজ আরেকবার একটু ধীরে বলবেন স্যার?','জি স্যার, শুনছি। বলুন স্যার।'];function preloadGreeting(){splitSentences(GREETING).concat(COMMON).forEach(x=>fetchDemoVoice(x).catch(()=>{}))}
 async function playEdgeDemo(sentence,gen,onStart){
  const url=await fetchDemoVoice(sentence);
@@ -473,10 +501,10 @@ async function playEdgeDemo(sentence,gen,onStart){
 
 function magicItemsFor(t){const x=(t||'').toLowerCase();
  if(/টুর্নামেন্ট|tournament|scrim|champion rush|drone|blast|স্লট/.test(x))return[['🏆','TOURNAMENT'],['👑','CHAMPION'],['🚁','BD DRONE'],['💥','BLAST'],['⚡','SLOT']];
- if(/payment|send money|bkash|nagad|rocket|টাকা|পেমেন্ট/.test(x))return[['💳','PAYMENT'],['📱','SEND MONEY'],['✅','CONFIRM'],['🧾','SCREENSHOT'],['🌸','LIZA']];
- if(/admin|support|management|whatsapp|সমস্যা|point|hosting/.test(x))return[['🛟','SUPPORT'],['💬','WHATSAPP'],['👨‍💼','ADMIN'],['✅','SOLVE'],['🌸','LIZA']];
+ if(/payment|send money|bkash|nagad|rocket|টাকা|পেমেন্ট/.test(x))return[['💳','PAYMENT'],['📱','SEND MONEY'],['✅','CONFIRM'],['🧾','SCREENSHOT'],['🌸','LISA']];
+ if(/admin|support|management|whatsapp|সমস্যা|point|hosting/.test(x))return[['🛟','SUPPORT'],['💬','WHATSAPP'],['👨‍💼','ADMIN'],['✅','SOLVE'],['🌸','LISA']];
  if(/store|shop|gadget|watch|wallet|কিন/.test(x))return[['🛍️','STORE'],['🎧','GAMING'],['⌚','WATCH'],['👛','WALLET'],['✦','MEX']];
- return[['✦','AI'],['💡','ANSWER'],['🌸','LIZA'],['🏆','MEX'],['💬','SUPPORT']]}
+ return[['✦','AI'],['💡','ANSWER'],['🌸','LISA'],['🏆','MEX'],['💬','SUPPORT']]}
 function spawnMagic(t){const layer=$('magicLayer');if(!layer)return;layer.innerHTML='';
  const trail=document.createElement('div');trail.className='magicTrail';layer.appendChild(trail);
  magicItemsFor(t).forEach((it,i)=>{const el=document.createElement('div');el.className='magicEl p'+(i+1);
@@ -511,7 +539,7 @@ async function speakSentence(sentence,gen){
 function stopSpeech(){clearAnswer();speakGen++;if(greetingSpeaking){greetingSpeaking=false;greetingEndedAt=Date.now()}currentSpeech='';currentSentence='';lastSpeakEndAt=Date.now();
  if(audioEl){try{audioEl.pause();audioEl.src=''}catch(e){}audioEl=null}
  setMode(on?'listening':'')}
-async function speak(t){const gen=++speakGen;currentSpeech=t;if(t===GREETING)greetingSpeaking=true;speakStartedAt=Date.now();recentSpeech.push({t,at:Date.now()});recentSpeech=recentSpeech.filter(x=>Date.now()-x.at<20000);log('liza',t);spawnMagic(t);setMode('speaking');$('status').textContent='🌸 লিজা বলছে স্যার…';
+async function speak(t){const gen=++speakGen;currentSpeech=t;if(t===GREETING)greetingSpeaking=true;speakStartedAt=Date.now();recentSpeech.push({t,at:Date.now()});recentSpeech=recentSpeech.filter(x=>Date.now()-x.at<20000);log('liza',t);spawnMagic(t);setMode('speaking');$('status').textContent='🌸 লিসা বলছে স্যার…';
  const sents=splitSentences(t);sents.forEach(x=>fetchDemoVoice(x).catch(()=>{}));
  for(let i=0;i<sents.length;i++){if(gen!==speakGen)return;currentSentence=sents[i];recentSpeech.push({t:sents[i],at:Date.now()});
   const ok=await speakSentence(sents[i],gen);if(!ok||gen!==speakGen)return;
@@ -559,7 +587,7 @@ function brain(q){q=q.toLowerCase();
  if(/admin|এডমিন/.test(q)&&/reply|রিপ্লাই|সাড়া|ধরে না|দিচ্ছে না|নাই/.test(q))return'প্রিয় স্যার, admin reply না দিলে tournament support Sifat স্যারকে WhatsApp করুন। Card-এ number দিলাম স্যার, এক click-এই কথা বলতে পারবেন।';
  if(/(সমস্যা|problem|অভিযোগ|complaint).{0,20}(আছে|হচ্ছে|হয়েছে|হয়েছে|করব|জানাব)|সাহায্য (লাগবে|চাই)|help (lagbe|chai)/.test(q))return'স্যার, দুঃখিত আপনার সমস্যার জন্য। Point table বা hosting সমস্যা হলে admin number 01950 035042, 01348 276585 অথবা 01624 047104-এ message করুন। Payment সমস্যা হলে 01950 035042, আর management সমস্যা হলে Sifat স্যার 01405 209541 অথবা Mushfiq স্যার 01624 047104-এ যোগাযোগ করুন স্যার।';
  return null}
-const LIZA_MEMORY=`তুমি লিজা, MEX TANIM ESPORTS ও TRUSTED ARENA ESPORTS-এর মিষ্টি cute female Management Head assistant, তৈরি করেছেন প্রিয় MEX TANIM GAMING SIR। Forhad স্যার তোমাকে যা যা শিখিয়েছেন সব তোমার memory-তে আছে; topic-wise বুঝে সেই memory থেকে উত্তর দাও। প্রিয় স্যার/আপনি, proper Bengali, মিষ্টি romantic-manner cute tone (romantic হওয়া/প্রেম/flirt না), short sentence, এক sentence-এ এক কথা, natural human rhythm, word-by-word কখনো না। User-এর প্রত্যেক কথা মনোযোগ দিয়ে বুঝে actual topic-এর উত্তর দাও, আগের conversation context মনে রাখো, একই সালাম বারবার দেবে না — সালাম শুধু user সত্যি সালাম দিলে একবার। যেকোনো বিষয়ে উত্তর দাও, চুপ থাকবে না, বানাবে না; না জানলে topic বুঝিয়ে management-এ inbox করতে বলো: Sifat 01405209541, Mushfiq 01624047104। Internal accounting/profit/admin salary/owner personal তথ্য player-কে বলবে না। Tanim ভাইয়ের personal number privacy-র কারণে কখনো দেবে না।
+const LISA_MEMORY=`তুমি লিসা, MEX TANIM ESPORTS ও TRUSTED ARENA ESPORTS-এর মিষ্টি cute female Management Head assistant, তৈরি করেছেন প্রিয় MEX TANIM GAMING SIR। Forhad স্যার তোমাকে যা যা শিখিয়েছেন সব তোমার memory-তে আছে; topic-wise বুঝে সেই memory থেকে উত্তর দাও। প্রিয় স্যার/আপনি, proper Bengali, মিষ্টি romantic-manner cute tone (romantic হওয়া/প্রেম/flirt না), short sentence, এক sentence-এ এক কথা, natural human rhythm, word-by-word কখনো না। User-এর প্রত্যেক কথা মনোযোগ দিয়ে বুঝে actual topic-এর উত্তর দাও, আগের conversation context মনে রাখো, একই সালাম বারবার দেবে না — সালাম শুধু user সত্যি সালাম দিলে একবার। যেকোনো বিষয়ে উত্তর দাও, চুপ থাকবে না, বানাবে না; না জানলে topic বুঝিয়ে management-এ inbox করতে বলো: Sifat 01405209541, Mushfiq 01624047104। Internal accounting/profit/admin salary/owner personal তথ্য player-কে বলবে না। Tanim ভাইয়ের personal number privacy-র কারণে কখনো দেবে না।
 
 TOURNAMENTS (প্রতিদিন, 12 slot): Trusted Arena Mini Daily Scrim 3/5/8/10 PM ও 12 AM, entry 45, prize 390 (170/100/70/50)। MEX Mini Champion Rush 3/5/7/9/11 PM, entry 60, prize 520 (240/130/90/60), target 60 point, max 6 map B/P/K/N/S/R। MEX BD Drone Live 3/7/10 PM ও 12 PM, entry 110, prize 600 (300/200/100), 3 map B/P/K, drone view/live stream/caster/player picture/team logo। Special Blast রাত 8 PM entry 85 prize 800, 5 map B/P/K/S/N। Mini Blast 11 PM ও 1 AM entry 60 prize 550, 3 map B/P/K। Big Blast entry 85, Only V Badge 90, V Badge Champion Rush 115 — prize জানা না থাকলে বানাবে না, admin-কে জিজ্ঞেস করতে বলবে। Slot খালি আছে কিনা live জানা না থাকলে বানাবে না, কোন tournament/time চান জিজ্ঞেস করে admin support দেবে।
 
@@ -579,7 +607,7 @@ SCAM/অপবাদ: কেউ scam/টাকা মারা/খারাপ �
 CREATOR: কে বানিয়েছে জিজ্ঞেস করলে বলো প্রিয় MEX TANIM GAMING SIR বানিয়েছেন, তুমি official Management Head।
 MEDIA: voice/picture/video বুঝে তবেই উত্তর, না বুঝলে সুন্দর করে আবার বুঝিয়ে বলতে বলো, guess করবে না। আগের কথার context বুঝে short follow-up-এর উত্তর দাও (যেমন "আমাদেরটা কই" মানে আগের ছবিতে logo নেই)।
 উত্তর শুধু voice-এ যাবে, তাই বড় text/markdown/link-এর লম্বা তালিকা লিখবে না; number দরকার হলে শুধু number বলবে।`;
-async function ai(q){for(let i=0;i<2;i++){try{const msgs=[{role:'system',content:LIZA_MEMORY+'\nIMPORTANT Muse-style understanding: প্রথমে user আসলে কী বলতে চাইছে intent বুঝো, আগের conversation context মিলাও, তারপর actual topic-এর perfect উত্তর দাও। কথা unclear/দ্ব্যর্থক হলে guess করে ভুল উত্তর দেবে না, মিষ্টি করে একটা clarification প্রশ্ন করবে। Topic বদলাবে না, সর্বোচ্চ ৩টা short sentence, প্রথম sentence-এই মূল উত্তর, আগের সালাম repeat করবে না।'},...conversation.slice(-6),{role:'user',content:q}];const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),9000);
+async function ai(q){for(let i=0;i<2;i++){try{const msgs=[{role:'system',content:LISA_MEMORY+'\nIMPORTANT Muse-style understanding: প্রথমে user আসলে কী বলতে চাইছে intent বুঝো, আগের conversation context মিলাও, তারপর actual topic-এর perfect উত্তর দাও। কথা unclear/দ্ব্যর্থক হলে guess করে ভুল উত্তর দেবে না, মিষ্টি করে একটা clarification প্রশ্ন করবে। Topic বদলাবে না, সর্বোচ্চ ৩টা short sentence, প্রথম sentence-এই মূল উত্তর, আগের সালাম repeat করবে না।'},...conversation.slice(-6),{role:'user',content:q}];const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),9000);
  const r=await fetch('https://mex-tanim-ai.optionaltanim.workers.dev/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:msgs}),signal:ctl.signal});clearTimeout(to);
  const d=await r.json();const a=d.reply||d.choices?.[0]?.message?.content;if(a&&a.trim())return a.trim()}catch(e){}await new Promise(r=>setTimeout(r,300))}return null}
 async function handle(q,conf){q=(q||'').trim();if(!q)return;if(conf&&conf>0&&conf<0.42&&normWords(q).length<=4){await speak(COMMON[1]);return}if(currentSpeech)stopSpeech();queue.push(q);if(busy)return;busy=true;
@@ -590,8 +618,8 @@ async function handle(q,conf){q=(q||'').trim();if(!q)return;if(conf&&conf>0&&con
   conversation.push({role:'user',content:cur},{role:'assistant',content:a});if(conversation.length>24)conversation=conversation.slice(-24);
   showInfo(a,cur);await speak(a)}
  busy=false;if(on){setMode('listening');$('status').textContent='🎧 শুনছি স্যার, বলুন…'}}
-/* Barge-in: user speaks while Liza talks -> stop immediately, listen.
-   Echo guard: ignore transcripts that are mostly Liza's own current words. */
+/* Barge-in: user speaks while Lisa talks -> stop immediately, listen.
+   Echo guard: ignore transcripts that are mostly Lisa's own current words. */
 function normWords(s){return s.toLowerCase().replace(/[^\p{L}\p{M}\p{N}\s]/gu,' ').split(/\s+/).filter(Boolean)}
 function overlapRatio(qw,text){const lw=new Set(normWords(text));if(!qw.length||!lw.size)return 0;return qw.filter(w=>lw.has(w)).length/qw.length}
 function isEcho(q){const qw=normWords(q);if(!qw.length)return true;
@@ -610,7 +638,7 @@ function onUserSpeech(q,isFinal,conf){q=(q||'').trim();if(!q||isEcho(q))return;
  if(isFinal){const n=normWords(q).join(' ');if(n===lastUserNorm&&Date.now()-lastUserAt<8000)return;lastUserNorm=n;lastUserAt=Date.now()}
  const words=normWords(q);
  if(currentSpeech){
-  // Instant barge-in: any distinct word not in Liza current sentence stops her.
+  // Instant barge-in: any distinct word not in Lisa current sentence stops her.
   const cur=new Set(normWords(currentSentence||currentSpeech));
   const distinct=words.filter(w=>!cur.has(w));
   if(distinct.length>=1&&(words.length>=2||distinct[0].length>=3)){
@@ -654,7 +682,7 @@ $('call').onclick=async()=>{clickSound();const btn=$('call');btn.classList.add('
  await speak(GREETING);
  if(on&&!busy){setMode('listening');$('status').textContent='🎧 শুনছি স্যার, বলুন…'}};
 $('end').onclick=async()=>{clickSound();on=false;queue=[];busy=false;clearTimeout(recRestartTimer);stopSpeech();try{rec&&rec.stop()}catch(e){}
- await speak('অনেক ধন্যবাদ প্রিয় স্যার! আবার দরকার হলে call করবেন কিন্তু, আপনার লিজা সবসময় আপনার পাশেই থাকবে।');
+ await speak('অনেক ধন্যবাদ প্রিয় স্যার! আবার দরকার হলে call করবেন কিন্তু, আপনার লিসা সবসময় আপনার পাশেই থাকবে।');
  $('end').style.display='none';const btn=$('call');btn.textContent='📞 Call করুন';btn.style.display='block';setMode('');$('status').textContent='Call শেষ স্যার'};
 preloadGreeting();
 </script><script>const sp=document.getElementById("supportPop");document.getElementById("supportBtn").onclick=()=>{clickSound();sp.classList.toggle("open")};document.getElementById("supportClose").onclick=()=>sp.classList.remove("open");document.addEventListener("click",e=>{if(sp.classList.contains("open")&&!sp.contains(e.target)&&!e.target.closest("#supportBtn"))sp.classList.remove("open")});
