@@ -199,8 +199,38 @@ body{background:#0d0620}
 #supportBtn{background:linear-gradient(145deg,rgba(168,85,247,.95),rgba(109,40,217,.95));box-shadow:0 18px 42px rgba(0,0,0,.45),0 0 30px rgba(168,85,247,.55)}
 @media(max-width:380px){.panel.p3,.panel.p5{display:none}.panel{opacity:.6}}
 @media(prefers-reduced-motion:reduce){.panel,.globe,.globe::before,.globe::after{animation:none}}
+
+/* Blue hologram globe on chip circuit BG — owner reference 2026-12-27 16:29 */
+body{background:#020b1d}
+.bg{background:radial-gradient(640px 480px at 50% 16%,rgba(0,190,255,.42),transparent 62%),radial-gradient(720px 560px at 88% -6%,rgba(124,58,237,.40),transparent 60%),radial-gradient(680px 540px at 4% 104%,rgba(0,90,200,.45),transparent 62%),linear-gradient(165deg,#03142e,#020b1d 52%,#0d0620)}
+.bg::before{background:linear-gradient(rgba(56,189,248,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,.10) 1px,transparent 1px);background-size:42px 42px}
+.bg::after{border-color:rgba(125,211,252,.45);background:repeating-radial-gradient(circle,transparent 0 32px,rgba(56,189,248,.16) 33px 34px),repeating-conic-gradient(from 0deg,rgba(56,189,248,.13) 0 2deg,transparent 2deg 20deg);box-shadow:0 0 90px rgba(0,190,255,.45),inset 0 0 80px rgba(124,58,237,.35)}
+.circuit{position:fixed;left:-20%;right:-20%;bottom:-6%;height:46%;z-index:0;pointer-events:none;transform:perspective(620px) rotateX(62deg);transform-origin:50% 100%;opacity:.85;background:
+ radial-gradient(circle at 18% 30%,#7dd3fc 0 3px,transparent 4px),radial-gradient(circle at 72% 22%,#38bdf8 0 3px,transparent 4px),radial-gradient(circle at 46% 58%,#a855f7 0 3px,transparent 4px),radial-gradient(circle at 86% 66%,#7dd3fc 0 3px,transparent 4px),radial-gradient(circle at 28% 78%,#38bdf8 0 3px,transparent 4px),
+ repeating-linear-gradient(90deg,transparent 0 54px,rgba(56,189,248,.34) 55px 57px,transparent 58px 112px),
+ repeating-linear-gradient(0deg,transparent 0 38px,rgba(56,189,248,.28) 39px 41px,transparent 42px 82px),
+ linear-gradient(180deg,transparent,rgba(0,90,200,.20));
+ background-size:180px 140px,220px 160px,200px 150px,240px 170px,190px 150px,112px 100%,100% 82px,100% 100%;
+ animation:circuitFlow 7s linear infinite;will-change:background-position,opacity}
+@keyframes circuitFlow{from{background-position:0 0,0 0,0 0,0 0,0 0,0 0,0 0,0 0}to{background-position:0 140px,0 160px,0 150px,0 170px,0 150px,112px 0,0 82px,0 0}}
+.chip{position:fixed;left:50%;top:47%;width:min(72vw,300px);height:26px;transform:translateX(-50%) perspective(500px) rotateX(58deg);z-index:0;pointer-events:none;border-radius:8px;background:linear-gradient(180deg,#0b2a52,#04142e);border:1px solid rgba(125,211,252,.8);box-shadow:0 0 34px rgba(0,190,255,.75),0 18px 34px rgba(0,0,0,.55),inset 0 0 18px rgba(56,189,248,.45);animation:chipGlow 3.8s ease-in-out infinite}
+.chip::before,.chip::after{content:"";position:absolute;left:6%;right:6%;height:5px;background:repeating-linear-gradient(90deg,#7dd3fc 0 5px,transparent 5px 13px);opacity:.9}
+.chip::before{top:-7px}.chip::after{bottom:-7px}
+@keyframes chipGlow{0%,100%{opacity:.78}50%{opacity:1}}
+.globe{border-color:rgba(186,230,253,.85);box-shadow:0 0 70px rgba(0,190,255,.70),inset 0 0 66px rgba(124,58,237,.38);background:radial-gradient(circle at 38% 30%,rgba(186,230,253,.20),transparent 42%),repeating-linear-gradient(0deg,transparent 0 17px,rgba(56,189,248,.18) 18px),repeating-linear-gradient(90deg,transparent 0 17px,rgba(56,189,248,.14) 18px)}
+.globe::before,.globe::after{border-color:rgba(125,211,252,.60)}
+.panel{border-color:rgba(125,211,252,.55);background:linear-gradient(160deg,rgba(0,190,255,.14),rgba(124,58,237,.08));box-shadow:0 0 24px rgba(0,190,255,.35),inset 0 0 18px rgba(56,189,248,.18)}
+.panel::before{background:linear-gradient(to top,rgba(186,230,253,.75) 0 3px,transparent 3px),repeating-linear-gradient(90deg,rgba(125,211,252,.65) 0 4px,transparent 4px 11px);background-size:100% 100%,100% 72%;background-repeat:no-repeat;background-position:bottom left}
+.panel::after{background:rgba(186,230,253,.85);box-shadow:0 13px 0 rgba(125,211,252,.45)}
+.holoTag{color:#e0f2fe;background:linear-gradient(145deg,rgba(0,190,255,.28),rgba(124,58,237,.28));border-color:rgba(125,211,252,.75);box-shadow:0 12px 28px rgba(0,0,0,.35),0 0 22px rgba(0,190,255,.45)}
+.sparkle{background:radial-gradient(circle,#fff,#7dd3fc 55%,transparent 72%)}
+.orb.a{background:radial-gradient(circle at 35% 30%,#bae6fd,#0284c7)}
+.orb.b{background:radial-gradient(circle at 35% 30%,#e9d5ff,#9333ea)}
+#supportBtn{background:linear-gradient(145deg,rgba(0,160,255,.95),rgba(124,58,237,.95));box-shadow:0 18px 42px rgba(0,0,0,.45),0 0 30px rgba(0,190,255,.55)}
+.stage::after{background:radial-gradient(ellipse at center,rgba(0,190,255,.48),rgba(168,85,247,.22) 52%,transparent 72%)}
+@media(prefers-reduced-motion:reduce){.circuit,.chip{animation:none}}
 </style></head><body>
-<div class="bg"></div><div class="globe"></div><div class="panel p1"></div><div class="panel p2"></div><div class="panel p3"></div><div class="panel p4"></div><div class="panel p5"></div><div class="orb a"></div><div class="orb b"></div><span class="sparkle" style="left:12%;top:18%;animation-delay:0s"></span><span class="sparkle" style="left:84%;top:14%;animation-delay:1.2s"></span><span class="sparkle" style="left:70%;top:38%;animation-delay:2.1s"></span><span class="sparkle" style="left:18%;top:62%;animation-delay:2.8s"></span><span class="sparkle" style="left:90%;top:72%;animation-delay:0.6s"></span><span class="sparkle" style="left:38%;top:8%;animation-delay:1.7s"></span>
+<div class="bg"></div><div class="circuit"></div><div class="chip"></div><div class="globe"></div><div class="panel p1"></div><div class="panel p2"></div><div class="panel p3"></div><div class="panel p4"></div><div class="panel p5"></div><div class="orb a"></div><div class="orb b"></div><span class="sparkle" style="left:12%;top:18%;animation-delay:0s"></span><span class="sparkle" style="left:84%;top:14%;animation-delay:1.2s"></span><span class="sparkle" style="left:70%;top:38%;animation-delay:2.1s"></span><span class="sparkle" style="left:18%;top:62%;animation-delay:2.8s"></span><span class="sparkle" style="left:90%;top:72%;animation-delay:0.6s"></span><span class="sparkle" style="left:38%;top:8%;animation-delay:1.7s"></span>
 <main class="wrap">
 <div class="stage rise"><div class="ring"></div><div class="ring r2"></div><span class="holoTag t1">🤖 AI ASSISTANT</span><span class="holoTag t2">🏆 TOURNAMENT</span><span class="holoTag t3">💳 PAYMENT</span><span class="holoTag t4">🎧 24/7 SUPPORT</span><div class="avatar" id="av"><img src="liza.png" alt="Liza"></div></div>
 <h1 class="rise">Liza</h1>
