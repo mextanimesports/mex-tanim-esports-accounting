@@ -393,14 +393,14 @@ function fetchDemoVoice(sentence){
  if(ttsCache.has(sentence))return ttsCache.get(sentence);
  const pr=(async()=>{let lastErr;
   for(let i=0;i<3;i++){try{
-   const r=await fetch('https://mex-tanim-ai.optionaltanim.workers.dev/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:sentence})});
+   const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),9000);const r=await fetch('https://mex-tanim-ai.optionaltanim.workers.dev/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:sentence}),signal:ctl.signal});clearTimeout(to);
    if(!r.ok)throw new Error('tts '+r.status);
    const blob=await r.blob();if(!blob.size)throw new Error('tts empty');
-   return URL.createObjectURL(blob)}catch(e){lastErr=e;await new Promise(r=>setTimeout(r,500*(i+1)))}}
+   return URL.createObjectURL(blob)}catch(e){lastErr=e;await new Promise(r=>setTimeout(r,250*(i+1)))}}
   ttsCache.delete(sentence);throw lastErr})();
  ttsCache.set(sentence,pr);return pr}
 const GREETING='আসসালামু আলাইকুম প্রিয় স্যার। আমি আপনারই লিজা। স্যার, আপনি আমার থেকে কী জানতে চান? MEX TANIM ESPORTS আপনাকে কীভাবে সাহায্য করতে পারে, সেটা জানান স্যার।';
-function preloadGreeting(){splitSentences(GREETING).forEach(x=>fetchDemoVoice(x).catch(()=>{}))}
+const COMMON=['ওয়ালাইকুম আসসালাম প্রিয় স্যার! কেমন আছেন আপনি? বলুন স্যার, আপনার জন্য আজ কী করতে পারি?','স্যার, সরি! কথাটা স্পষ্ট বুঝতে পারিনি। প্লিজ আরেকবার একটু ধীরে বলবেন স্যার?','জি স্যার, শুনছি। বলুন স্যার।'];function preloadGreeting(){splitSentences(GREETING).concat(COMMON).forEach(x=>fetchDemoVoice(x).catch(()=>{}))}
 async function playEdgeDemo(sentence,gen,onStart){
  const url=await fetchDemoVoice(sentence);
  if(gen!==speakGen)return false;
@@ -433,10 +433,10 @@ function stopSpeech(){clearAnswer();speakGen++;if(greetingSpeaking){greetingSpea
  if(audioEl){try{audioEl.pause();audioEl.src=''}catch(e){}audioEl=null}
  setMode(on?'listening':'')}
 async function speak(t){const gen=++speakGen;currentSpeech=t;if(t===GREETING)greetingSpeaking=true;speakStartedAt=Date.now();recentSpeech.push({t,at:Date.now()});recentSpeech=recentSpeech.filter(x=>Date.now()-x.at<20000);log('liza',t);setMode('speaking');$('status').textContent='🌸 লিজা বলছে স্যার…';
- const sents=splitSentences(t);
+ const sents=splitSentences(t);sents.forEach(x=>fetchDemoVoice(x).catch(()=>{}));
  for(let i=0;i<sents.length;i++){if(gen!==speakGen)return;currentSentence=sents[i];recentSpeech.push({t:sents[i],at:Date.now()});
   const ok=await speakSentence(sents[i],gen);if(!ok||gen!==speakGen)return;
-  if(i<sents.length-1)await new Promise(r=>setTimeout(r,pauseMs(sents[i],i)))}
+  if(i<sents.length-1)await new Promise(r=>setTimeout(r,Math.min(220,pauseMs(sents[i],i))))}
  if(gen===speakGen){if(t===GREETING){greetingSpeaking=false;greetingEndedAt=Date.now()}currentSpeech='';currentSentence='';lastSpeakEndAt=Date.now();hideAnswerSoon();setMode(on?'listening':'');if(on)$('status').textContent='🎧 শুনছি স্যার, বলুন…'}}
 
 /* Animated visual info only: numbers/links/tournament cards. Speech stays voice-only, no big text. */
@@ -463,8 +463,8 @@ function brain(q){q=q.toLowerCase();
  if(/payment|পেমেন্ট|টাকা/.test(q)&&/সমস্যা|problem|ভুল|আসে নাই|আসেনি|পাচ্ছি না|দিচ্ছে না/.test(q))return'প্রিয় স্যার, payment সমস্যার জন্য দুঃখিত। Screenshot আর শেষ ৩ digit সহ payment admin-কে WhatsApp করুন স্যার। Card-এ number দিলাম, এক click-এই WhatsApp খুলবে।';
  if(/point|পয়েন্ট/.test(q)&&/ভুল|wrong|সমস্যা|problem|appeal|আপিল|কম|বেশি/.test(q))return'স্যার, point table প্রকাশের ৫ মিনিটের মধ্যে appeal করতে হবে। ৫ মিনিট পার হলে সেটাই final decision হবে। Group-এ শুধু একটা text দিন স্যার। তারপর hosting admin-কে WhatsApp করুন, card দিলাম।';
  if(!salamAnswered&&/^(আসসালামু আলাইকুম|ওয়ালাইকুম|সালাম|assalamu? ?alaikum|salam|hello|হ্যালো)[\s!।.]*$/.test(q.trim())){salamAnswered=true;return'ওয়ালাইকুম আসসালাম প্রিয় স্যার! কেমন আছেন আপনি? বলুন স্যার, আপনার জন্য আজ কী করতে পারি?'}
- if(/টুর্নামেন্ট|tournament|স্লট|slot|খেলতে চাই|কোন টাইম|কয়টায় টুর্নামেন্ট|কয়টায় টুর্নামেন্ট/.test(q))return'স্যার, প্রতিদিন আমাদের টুর্নামেন্ট আছে। Mini Daily Scrim বিকাল ৩টা, ৫টা, রাত ৮টা, ১০টা আর ১২টায়, entry ৪৫ টাকা, prize ৩৯০ টাকা। Champion Rush ৩টা, ৫টা, ৭টা, ৯টা আর ১১টায়, entry ৬০ টাকা, prize ৫২০ টাকা। BD Drone live tournament ৩টা, ৭টা, ১০টা আর ১২টায়, entry ১১০ টাকা, prize ৬০০ টাকা। Special Blast রাত ৮টায় entry ৮৫ টাকা prize ৮০০ টাকা, আর Mini Blast রাত ১১টা আর ১টায় entry ৬০ টাকা prize ৫৫০ টাকা। কোন সময়ের স্লট বুক করবেন স্যার?';
- if(/পেমেন্ট|payment|বিকাশ|bkash|নগদ|nagad|রকেট|rocket|টাকা পাঠা|টাকা দি/.test(q))return'স্যার, payment Send Money করতে হবে এই number-এ: 01611 657757, bKash, Nagad বা Rocket যেকোনোটায়। Payment করে screenshot আর আপনার number-এর শেষ ৩ digit পাঠাবেন, তারপর team form দিলেই slot confirm হবে স্যার।';
+ if(/(কোন|কি|কী|কয়টা|কয়টা|কখন|কোনটা|আছে|list|লিস্ট).{0,24}(টুর্নামেন্ট|tournament|স্লট|slot)|(টুর্নামেন্ট|tournament|স্লট|slot).{0,24}(আছে|কখন|কয়টায়|কয়টায়|খালি|list|লিস্ট)|খেলতে চাই|স্লট বুক|slot book/.test(q))return'স্যার, প্রতিদিন আমাদের টুর্নামেন্ট আছে। Mini Daily Scrim বিকাল ৩টা, ৫টা, রাত ৮টা, ১০টা আর ১২টায়, entry ৪৫ টাকা, prize ৩৯০ টাকা। Champion Rush ৩টা, ৫টা, ৭টা, ৯টা আর ১১টায়, entry ৬০ টাকা, prize ৫২০ টাকা। BD Drone live tournament ৩টা, ৭টা, ১০টা আর ১২টায়, entry ১১০ টাকা, prize ৬০০ টাকা। Special Blast রাত ৮টায় entry ৮৫ টাকা prize ৮০০ টাকা, আর Mini Blast রাত ১১টা আর ১টায় entry ৬০ টাকা prize ৫৫০ টাকা। কোন সময়ের স্লট বুক করবেন স্যার?';
+ if(/(পেমেন্ট|payment).{0,20}(কর|কিভাবে|কীভাবে|কোথায়|কোথায়|number|নাম্বার|নম্বর)|টাকা (পাঠাব|পাঠাই|দিব|দেব|কোথায়|কোথায়)|send money|(বিকাশ|bkash|নগদ|nagad|রকেট|rocket).{0,16}(number|নাম্বার|নম্বর|করব|পাঠাব)/.test(q))return'স্যার, payment Send Money করতে হবে এই number-এ: 01611 657757, bKash, Nagad বা Rocket যেকোনোটায়। Payment করে screenshot আর আপনার number-এর শেষ ৩ digit পাঠাবেন, তারপর team form দিলেই slot confirm হবে স্যার।';
 
  if(/misha|মিশা/.test(q))return'স্যার, Misha Character সম্পূর্ণ নিষিদ্ধ। Champion Rush-এ নিলে মাইনাস ২০ point কাটা হবে। অন্য tournament-এও penalty হবে স্যার। সমস্যা হলে hosting admin-কে WhatsApp করুন, card-এ number দিলাম।';
  if(/(map|ম্যাপ).*(download|ডাউনলোড|নাই|নেই|observe)|observe/.test(q))return'স্যার, সব map আগে download করে রাখতে হবে। Map না থাকলে observe-এ রেখেই match start হবে। Delay, restart বা replay হবে না স্যার।';
@@ -478,7 +478,7 @@ function brain(q){q=q.toLowerCase();
  if(/(join|জয়েন|ঢুকতে).*(দেরি|late|পারিনি)|দেরি করে/.test(q))return'স্যার, ID password পাওয়ার ৫ মিনিটের মধ্যে room-এ join করতে হবে। দেরি হলে match forfeit গণ্য হবে স্যার।';
  if(/payment|পেমেন্ট|টাকা/.test(q)&&/সমস্যা|problem|ভুল|আসে নাই|আসেনি|পাচ্ছি না|দিচ্ছে না/.test(q))return'প্রিয় স্যার, payment সমস্যার জন্য দুঃখিত। Screenshot আর শেষ ৩ digit সহ payment admin-কে WhatsApp করুন স্যার। Card-এ number দিলাম, এক click-এই WhatsApp খুলবে।';
  if(/admin|এডমিন/.test(q)&&/reply|রিপ্লাই|সাড়া|ধরে না|দিচ্ছে না|নাই/.test(q))return'প্রিয় স্যার, admin reply না দিলে tournament support Sifat স্যারকে WhatsApp করুন। Card-এ number দিলাম স্যার, এক click-এই কথা বলতে পারবেন।';
- if(/সমস্যা|problem|point|পয়েন্ট|hosting|হোস্টিং|admin|এডমিন|অভিযোগ|complaint/.test(q))return'স্যার, দুঃখিত আপনার সমস্যার জন্য। Point table বা hosting সমস্যা হলে admin number 01950 035042, 01348 276585 অথবা 01624 047104-এ message করুন। Payment সমস্যা হলে 01950 035042, আর management সমস্যা হলে Sifat স্যার 01405 209541 অথবা Mushfiq স্যার 01624 047104-এ যোগাযোগ করুন স্যার।';
+ if(/(সমস্যা|problem|অভিযোগ|complaint).{0,20}(আছে|হচ্ছে|হয়েছে|হয়েছে|করব|জানাব)|সাহায্য (লাগবে|চাই)|help (lagbe|chai)/.test(q))return'স্যার, দুঃখিত আপনার সমস্যার জন্য। Point table বা hosting সমস্যা হলে admin number 01950 035042, 01348 276585 অথবা 01624 047104-এ message করুন। Payment সমস্যা হলে 01950 035042, আর management সমস্যা হলে Sifat স্যার 01405 209541 অথবা Mushfiq স্যার 01624 047104-এ যোগাযোগ করুন স্যার।';
  return null}
 const LIZA_MEMORY=`তুমি লিজা, MEX TANIM ESPORTS ও TRUSTED ARENA ESPORTS-এর মিষ্টি cute female Management Head assistant, তৈরি করেছেন প্রিয় MEX TANIM GAMING SIR। Forhad স্যার তোমাকে যা যা শিখিয়েছেন সব তোমার memory-তে আছে; topic-wise বুঝে সেই memory থেকে উত্তর দাও। প্রিয় স্যার/আপনি, proper Bengali, মিষ্টি romantic-manner cute tone (romantic হওয়া/প্রেম/flirt না), short sentence, এক sentence-এ এক কথা, natural human rhythm, word-by-word কখনো না। User-এর প্রত্যেক কথা মনোযোগ দিয়ে বুঝে actual topic-এর উত্তর দাও, আগের conversation context মনে রাখো, একই সালাম বারবার দেবে না — সালাম শুধু user সত্যি সালাম দিলে একবার। যেকোনো বিষয়ে উত্তর দাও, চুপ থাকবে না, বানাবে না; না জানলে topic বুঝিয়ে management-এ inbox করতে বলো: Sifat 01405209541, Mushfiq 01624047104। Internal accounting/profit/admin salary/owner personal তথ্য player-কে বলবে না। Tanim ভাইয়ের personal number privacy-র কারণে কখনো দেবে না।
 
@@ -500,11 +500,11 @@ SCAM/অপবাদ: কেউ scam/টাকা মারা/খারাপ �
 CREATOR: কে বানিয়েছে জিজ্ঞেস করলে বলো প্রিয় MEX TANIM GAMING SIR বানিয়েছেন, তুমি official Management Head।
 MEDIA: voice/picture/video বুঝে তবেই উত্তর, না বুঝলে সুন্দর করে আবার বুঝিয়ে বলতে বলো, guess করবে না। আগের কথার context বুঝে short follow-up-এর উত্তর দাও (যেমন "আমাদেরটা কই" মানে আগের ছবিতে logo নেই)।
 উত্তর শুধু voice-এ যাবে, তাই বড় text/markdown/link-এর লম্বা তালিকা লিখবে না; number দরকার হলে শুধু number বলবে।`;
-async function ai(q){for(let i=0;i<3;i++){try{const msgs=[{role:'system',content:LIZA_MEMORY},...conversation.slice(-12),{role:'user',content:q}];
- const r=await fetch('https://mex-tanim-ai.optionaltanim.workers.dev/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:msgs})});
- const d=await r.json();const a=d.reply||d.choices?.[0]?.message?.content;if(a&&a.trim())return a.trim()}catch(e){}await new Promise(r=>setTimeout(r,700))}return null}
-async function handle(q){q=(q||'').trim();if(!q)return;if(currentSpeech)stopSpeech();queue.push(q);if(busy)return;busy=true;
- while(queue.length){const cur=queue.shift();log('me',cur);$('status').textContent='🌸 উত্তর সাজাচ্ছি স্যার…';setMode('thinking');await new Promise(r=>setTimeout(r,150));
+async function ai(q){for(let i=0;i<2;i++){try{const msgs=[{role:'system',content:LIZA_MEMORY+'\nIMPORTANT Muse-style understanding: প্রথমে user আসলে কী বলতে চাইছে intent বুঝো, আগের conversation context মিলাও, তারপর actual topic-এর perfect উত্তর দাও। কথা unclear/দ্ব্যর্থক হলে guess করে ভুল উত্তর দেবে না, মিষ্টি করে একটা clarification প্রশ্ন করবে। Topic বদলাবে না, সর্বোচ্চ ৩টা short sentence, প্রথম sentence-এই মূল উত্তর, আগের সালাম repeat করবে না।'},...conversation.slice(-6),{role:'user',content:q}];const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),9000);
+ const r=await fetch('https://mex-tanim-ai.optionaltanim.workers.dev/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:msgs}),signal:ctl.signal});clearTimeout(to);
+ const d=await r.json();const a=d.reply||d.choices?.[0]?.message?.content;if(a&&a.trim())return a.trim()}catch(e){}await new Promise(r=>setTimeout(r,300))}return null}
+async function handle(q,conf){q=(q||'').trim();if(!q)return;if(conf&&conf>0&&conf<0.42&&normWords(q).length<=4){await speak(COMMON[1]);return}if(currentSpeech)stopSpeech();queue.push(q);if(busy)return;busy=true;
+ while(queue.length){const cur=queue.shift();log('me',cur);$('status').textContent='🌸 উত্তর সাজাচ্ছি স্যার…';setMode('thinking');
   let a=brain(cur)||await ai(cur);
   if(!a)a='স্যার, এই বিষয়টা আমি ঠিক বুঝতে পারিনি। আরেকটু বুঝিয়ে বলবেন স্যার? আরো জানতে চাইলে Management Team-এ inbox করুন স্যার, Sifat 01405209541, Mushfiq 01624047104।';
   conversation.push({role:'user',content:cur},{role:'assistant',content:a});if(conversation.length>24)conversation=conversation.slice(-24);
@@ -526,7 +526,7 @@ function isEcho(q){const qw=normWords(q);if(!qw.length)return true;
  const recent=recentSpeech.filter(x=>Date.now()-x.at<12000).map(x=>x.t).join(' ');
  if(recent&&qw.length>=3&&overlapRatio(qw,recent)>=.8)return true;
  return false}
-function onUserSpeech(q,isFinal){q=(q||'').trim();if(!q||isEcho(q))return;
+function onUserSpeech(q,isFinal,conf){q=(q||'').trim();if(!q||isEcho(q))return;
  if(isFinal){const n=normWords(q).join(' ');if(n===lastUserNorm&&Date.now()-lastUserAt<8000)return;lastUserNorm=n;lastUserAt=Date.now()}
  const words=normWords(q);
  if(currentSpeech){
@@ -536,7 +536,7 @@ function onUserSpeech(q,isFinal){q=(q||'').trim();if(!q||isEcho(q))return;
   if(distinct.length>=1&&(words.length>=2||distinct[0].length>=3)){
    stopSpeech();barged=true;setMode('listening');$('status').textContent='🎧 শুনছি স্যার, বলুন…'}
   else if(!isFinal)return}
- if(isFinal){barged=false;handle(q)}
+ if(isFinal){barged=false;handle(q,conf)}
  else if(on&&!currentSpeech){setMode('listening');$('status').textContent='🎧 শুনছি স্যার, বলুন…'}}
 let recFatal=false,recRestartTimer=null;
 function startRec(){return new Promise(resolve=>{
@@ -548,9 +548,9 @@ function startRec(){return new Promise(resolve=>{
  let started=false;
  rec.onstart=()=>{started=true;if(on&&!currentSpeech){setMode('listening');$('status').textContent='🎧 শুনছি স্যার, বলুন…'}resolve(true)};
  rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){
-   const alts=[...e.results[i]].map(a=>a.transcript);
-   const cand=alts.filter(t=>!isEcho(t));const best=cand.sort((a,b)=>b.length-a.length)[0]||alts[0];
-   onUserSpeech(best,e.results[i].isFinal)}};
+   const alts=[...e.results[i]].map(a=>({t:a.transcript,c:a.confidence||0}));
+   const cand=alts.filter(a=>!isEcho(a.t));const best=(cand.sort((a,b)=>(b.c-a.c)||(b.t.length-a.t.length))[0]||alts[0]);
+   onUserSpeech(best.t,e.results[i].isFinal,best.c)}};
  rec.onend=()=>{if(on&&!recFatal){clearTimeout(recRestartTimer);recRestartTimer=setTimeout(()=>{if(on)try{rec.start()}catch(e){}},250)}};
  rec.onerror=e=>{
    if(e.error==='not-allowed'||e.error==='service-not-allowed'){recFatal=true;$('status').textContent='স্যার, microphone Allow করুন। Browser-এর address bar-এর পাশে mic Allow দিয়ে আবার Call করুন স্যার।';resolve(false)}
