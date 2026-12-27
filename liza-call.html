@@ -3695,7 +3695,7 @@ body.listening .neonEyes i{animation-duration:1.5s!important}
  var paths=wires?[].slice.call(wires.querySelectorAll('path.wire,path.wireGlow')):[];
  var pulses=wires?[].slice.call(wires.querySelectorAll('circle.pulse')):[];
  pulses.forEach(function(c){c.querySelectorAll('animateMotion').forEach(function(m){m.remove()})});
- var HUB=[50,48],angle=0,last=performance.now();
+ var HUB=[50,68],angle=0,last=performance.now();
  /* Owner 2026-12-28: always same flow rotate, no flicker — never pause
     on touch/hover/focus, never change speed while speaking. */
  function curve(p){
@@ -3710,7 +3710,7 @@ body.listening .neonEyes i{animation-duration:1.5s!important}
   }
   if(!frame._n||frame._n++%30===0){frame._W=stage.clientWidth;frame._H=stage.clientHeight}var W=frame._W,H=frame._H;
   if(W>0&&H>0){
-   var cx=W/2,cy=H*.48,rx=W/2+24,ry=H*.30;
+   var cx=W/2,cy=H*.68,rx=W/2+24,ry=H*.22;
    var pts=[];
    icons.forEach(function(a,i){
     var rad=(angle+i*(360/icons.length)+202.5)*Math.PI/180;
@@ -5260,4 +5260,18 @@ html body #lisaSpeakPage .spCallSlot{transform:translateY(-14px)!important}
  html body .btns{transform:translateY(-14px)!important}
  html body #lisaSpeakPage .spCallSlot{transform:translateY(-10px)!important}}
 </style>
+<!-- Icons below Lisa + Call button noticeably up — owner 2026-12-28 00:55 +06 -->
+<style>
+/* Orbit ellipse lowered in JS (cy 68%, ry 22%): icons circle around
+   Lisa's lower character/chair, never up by her face/head.
+   Call toggle lifted noticeably more (was -18px, barely visible). */
+html body .btns{transform:translateY(-52px)!important}
+html body #lisaSpeakPage .spCallSlot{transform:translateY(-36px)!important}
+@media(max-height:700px){
+ html body .btns{transform:translateY(-40px)!important}
+ html body #lisaSpeakPage .spCallSlot{transform:translateY(-28px)!important}}
+</style>
+<script>
+(function(){document.querySelectorAll('.arcWires .hubRing,.arcWires .hubCore').forEach(function(c){c.setAttribute('cy','68')})})();
+</script>
 </body></html>
