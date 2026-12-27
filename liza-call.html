@@ -1250,7 +1250,7 @@ fetchDemoVoice(POPUP_PROMPT).catch(()=>{});
 </script>
 <script>const sp=document.getElementById("supportPop");document.getElementById("supportBtn").onclick=()=>{clickSound();sp.classList.toggle("open")};document.getElementById("supportClose").onclick=()=>sp.classList.remove("open");document.addEventListener("click",e=>{if(sp.classList.contains("open")&&!sp.contains(e.target)&&!e.target.closest("#supportBtn"))sp.classList.remove("open")});
 document.addEventListener("pointerdown",e=>{const t=e.target.closest("a,button");if(t&&!["call","end","supportBtn"].includes(t.id))clickSound()},{passive:true});
-const prog=document.getElementById("scrollProgress");addEventListener("scroll",()=>{const h=document.documentElement;prog.style.width=(h.scrollTop/Math.max(1,h.scrollHeight-h.clientHeight)*100)+"%"},{passive:true});
+const prog=document.getElementById("scrollProgress");addEventListener("scroll",()=>{const h=document.documentElement;if(prog)prog.style.width=(h.scrollTop/Math.max(1,h.scrollHeight-h.clientHeight)*100)+"%"},{passive:true});
 </script><script>["gesturestart","gesturechange","gestureend"].forEach(e=>document.addEventListener(e,ev=>ev.preventDefault(),{passive:false}));document.addEventListener("dblclick",ev=>ev.preventDefault(),{passive:false});document.addEventListener("touchmove",ev=>{if(ev.touches&&ev.touches.length>1)ev.preventDefault()},{passive:false});</script>
 <script>
 /* ===== Conversation reliability fix — owner repeated 2026-12-27 19:43 +06 =====
@@ -3927,6 +3927,23 @@ h1{order:3;font-size:30px;line-height:1;margin:3px 0 0}
    }
   });
  }
+})();
+</script>
+
+<!-- Tools right-side stray text/mark totally removed — owner screenshot 2026-12-27 21:09 +06 -->
+<style>
+/* Nothing stray beside Tools: legacy top text/marks gone, orbit kept below top bar */
+.eyebrow,#scrollProgress,.orbit,#archerClock,#jarvisDock,.jarvisNode,
+.premiumIcons,.aiOrbSystem,.orbPanel,.neuralBrain,.neuralLabel{display:none!important}
+#archerToolsBtn,#archerHud{z-index:95!important}
+.lisaSocialOrbit{transform:translateY(16px)}
+.arcWires{transform:translateY(16px)}
+</style>
+<script>
+(function(){
+ document.querySelectorAll('.eyebrow,#scrollProgress,.orbit,#archerClock,#jarvisDock,'+
+  '.jarvisNode,.premiumIcons,.aiOrbSystem,.orbPanel,.neuralBrain,.neuralLabel')
+  .forEach(function(el){el.remove()});
 })();
 </script>
 </body></html>
