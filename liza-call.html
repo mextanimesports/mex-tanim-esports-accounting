@@ -249,6 +249,22 @@ h1{order:3;font-size:28px;line-height:1;margin:2px 0 0}
 #muteBtn{top:8px;right:8px;padding:6px 10px;font-size:11.5px}
 @media(max-height:700px){.stage{width:min(190px,54vw,22dvh)}h1{font-size:24px}.sub{display:none}.socialRow a{font-size:9.5px;padding:4px 2px}#call,#end{padding:11px 32px;font-size:16px}#supportBtn{bottom:92px}}
 @media(prefers-reduced-motion:reduce){body.speaking .mouth,body.speaking .avatar{animation-duration:.01ms}}
+
+/* Video-style talking: mouth/head/body gesture + camera zoom — owner video 2026-12-27 17:06 */
+.stage{transition:transform 1.1s cubic-bezier(.22,1,.36,1);will-change:transform}
+body.speaking .stage{transform:scale(1.13) translateY(4px)}
+body.listening .stage,body.thinking .stage{transform:scale(1)}
+.avatar{transform-origin:50% 62%}
+.avatar::after{content:"";position:absolute;left:49.6%;top:13.2%;width:17%;height:4.6%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,190,215,.5),transparent 72%);opacity:0;pointer-events:none;z-index:2;transition:opacity .45s ease}
+body.speaking .avatar::after{opacity:1;animation:smileGlow 1.6s ease-in-out infinite}
+@keyframes smileGlow{0%,100%{opacity:.55}50%{opacity:1}}
+body.speaking .mouth{opacity:.95;animation:mouthTalk2 .3s ease-in-out infinite}
+@keyframes mouthTalk2{0%,100%{transform:translate(-50%,-50%) scale(.78,.3)}28%{transform:translate(-50%,-50%) scale(1.1,1.9)}52%{transform:translate(-50%,-50%) scale(.92,.75)}76%{transform:translate(-50%,-50%) scale(1.04,1.45)}}
+body.speaking .avatar{animation:lizaTalkGesture 2.3s ease-in-out infinite}
+@keyframes lizaTalkGesture{0%,100%{transform:translateY(0) rotate(-1.1deg) scale(1)}18%{transform:translateY(-4px) rotate(.8deg) scale(1.012)}38%{transform:translateY(-1px) rotate(-.5deg) scale(1.018)}58%{transform:translateY(-5px) rotate(1.15deg) scale(1.01)}78%{transform:translateY(-2px) rotate(-.85deg) scale(1.015)}}
+body.listening .avatar{animation:lizaListenNod 3.2s ease-in-out infinite}
+@keyframes lizaListenNod{0%,100%{transform:translateY(0) rotate(-.35deg) scale(1)}50%{transform:translateY(-3px) rotate(.4deg) scale(1.005)}}
+@media(prefers-reduced-motion:reduce){body.speaking .stage{transform:none}body.speaking .avatar,body.speaking .mouth,body.speaking .avatar::after{animation-duration:.01ms}}
 </style></head><body>
 <div id="scrollProgress"></div><div class="orbit o1" aria-hidden="true"></div><div class="orbit o2" aria-hidden="true"></div><button id="muteBtn" type="button">🔊 Sound</button><main class="wrap">
 <div class="stage rise"><div class="avatar" id="av"><img src="liza.png" alt="Liza"><span class="mouth" aria-hidden="true"></span></div></div>
