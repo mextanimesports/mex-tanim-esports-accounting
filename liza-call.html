@@ -605,6 +605,26 @@ body.speaking .lisaClouds i{animation-duration:5.2s}
 @media(max-width:380px){.pIcon{width:33px;height:33px;border-radius:10px;font-size:16px}.pIcon.fb{font-size:21px}.lisaClouds{width:128%;height:64px}}
 @media(max-height:700px){.pIcon.cal,.pIcon.phone{display:none}.pIcon{width:32px;height:32px}}
 @media(prefers-reduced-motion:reduce){.lisaClouds i,.pIcon{animation:none}}
+
+/* Archer-style Command Center — owner 2026-12-27 19:49 +06, perfect position, no hijibiji */
+#archerToolsBtn{position:fixed;left:10px;top:10px;z-index:80;border:1px solid rgba(124,58,237,.45);background:rgba(255,255,255,.82);color:#4c1d95;border-radius:999px;padding:7px 11px;font:800 11px Manrope,sans-serif;box-shadow:0 10px 24px rgba(76,29,149,.22);backdrop-filter:blur(10px);animation:archerIn .6s cubic-bezier(.22,1,.36,1) both}
+#archerHud{position:fixed;right:10px;top:10px;z-index:79;display:flex;gap:5px;align-items:center;background:rgba(255,255,255,.72);border:1px solid rgba(124,58,237,.32);color:#4c1d95;border-radius:999px;padding:6px 9px;font:800 10px Manrope,sans-serif;box-shadow:0 10px 24px rgba(76,29,149,.16);backdrop-filter:blur(10px);animation:archerIn .6s .08s cubic-bezier(.22,1,.36,1) both}
+#archerHud i{width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.55);animation:hudPulse 1.8s infinite}
+body.speaking #archerHud i{background:#d946ef}body.thinking #archerHud i{background:#f59e0b}body.listening #archerHud i{background:#06b6d4}
+@keyframes hudPulse{70%{box-shadow:0 0 0 7px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+@keyframes archerIn{from{opacity:0;transform:translateY(-12px) scale(.94)}to{opacity:1;transform:none}}
+#archerPanel{position:fixed;left:10px;top:48px;z-index:81;width:min(318px,calc(100vw - 20px));max-height:min(72dvh,560px);overflow:auto;padding:12px;border-radius:22px;background:linear-gradient(155deg,rgba(255,255,255,.94),rgba(237,233,254,.92));border:1px solid rgba(124,58,237,.42);box-shadow:0 26px 64px rgba(76,29,149,.34);opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-10px) scale(.96);transform-origin:top left;transition:.32s cubic-bezier(.22,1,.36,1)}
+#archerPanel.open{opacity:1;visibility:visible;pointer-events:auto;transform:none}
+#archerPanel h3{margin:0 34px 2px 0;color:#3b0764;font-size:15px}#archerPanel p{margin:0 0 10px;color:#6d28d9;font-size:11px;line-height:1.35}
+#archerClose{position:absolute;right:9px;top:9px;width:28px;height:28px;border:0;border-radius:50%;background:#ede9fe;color:#5b21b6;font-weight:900}
+.archerGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.archerTool{border:1px solid rgba(124,58,237,.28);background:rgba(255,255,255,.82);color:#3b0764;border-radius:15px;padding:9px 4px;font:800 10.5px Manrope,sans-serif;box-shadow:0 8px 18px rgba(76,29,149,.1);animation:archerToolIn .45s cubic-bezier(.22,1,.36,1) both}
+.archerTool:active{transform:scale(.94)}.archerTool span{display:block;font-size:19px;line-height:1.15;margin-bottom:3px}
+@keyframes archerToolIn{from{opacity:0;transform:translateY(10px) scale(.92)}to{opacity:1;transform:none}}
+#archerFlow{display:none;margin-top:10px;padding:10px;border-radius:16px;background:rgba(76,29,149,.07);color:#4c1d95;font-size:11px;line-height:1.7}
+#archerFlow.show{display:block}#archerFlow b{background:#fff;border:1px solid rgba(124,58,237,.3);border-radius:999px;padding:3px 7px;white-space:nowrap}
+@media(max-height:640px){#archerPanel{max-height:76dvh}.archerTool{padding:7px 3px}.archerTool span{font-size:16px}}
+@media(prefers-reduced-motion:reduce){#archerToolsBtn,#archerHud,#archerHud i,.archerTool{animation:none}}
 </style></head><body>
 <div id="scrollProgress"></div><div class="aiOrbSystem" aria-hidden="true"><svg class="orbTrails" viewBox="0 0 430 860" preserveAspectRatio="none"><path d="M62 92 C140 92 160 140 215 158"/><path d="M368 92 C290 92 270 140 215 158"/><path d="M62 206 C135 206 158 178 215 162"/><path d="M368 206 C295 206 272 178 215 162"/><path d="M62 320 C140 300 165 205 212 166"/><path d="M368 320 C290 300 265 205 218 166"/><path d="M62 434 C145 390 175 235 212 170"/></svg><div class="aiOrb"><b>AI</b></div><div class="orbPanel p-chart"><span class="bars"><i></i><i></i><i></i><i></i></span><span class="ol">CHART</span></div><div class="orbPanel p-message"><span class="oi">💬</span><span class="ol">MESSAGE</span></div><div class="orbPanel p-mail"><span class="oi">✉️</span><span class="ol">MAIL</span></div><div class="orbPanel p-workflow"><span class="nodes">●─●─●</span><span class="ol">WORKFLOW</span></div><div class="orbPanel p-globe"><span class="oi">🌐</span><span class="ol">GLOBE</span></div><div class="orbPanel p-live"><span class="oi">🔴</span><span class="ol">LIVE</span></div><div class="orbPanel p-call"><span class="oi">📞</span><span class="ol">CALL</span></div></div><main class="wrap">
 <div class="stage rise"><div class="lisaClouds" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="avatar" id="av"><img src="liza.png" alt="Lisa"><span class="eyes" aria-hidden="true"></span><span class="mouth" aria-hidden="true"></span></div><div class="premiumIcons" aria-hidden="true"><span class="pIcon ig"><small></small></span><span class="pIcon tt">♪</span><span class="pIcon fb">f</span><span class="pIcon yt">▶</span><span class="pIcon cal">▦</span><span class="pIcon phone">▯</span></div></div>
@@ -634,6 +654,10 @@ body.speaking .lisaClouds i{animation-duration:5.2s}
 <a href="https://www.tiktok.com/@trusted.arena.esp?_r=1&_t=ZS-9CLuNNfzjb2" target="_blank" rel="noopener" style="animation-delay:.16s"><b>3</b> 🎵 TikTok</a>
 </div></section>
 <div class="note rise">প্রথমবার microphone Allow চাইবে স্যার, Allow করে দিন। Chrome browser-এ সবচেয়ে ভালো চলবে। সম্পূর্ণ free।</div>
+
+<button id="archerToolsBtn" type="button" aria-label="Lisa command tools">✦ Tools</button>
+<div id="archerHud" aria-label="Lisa status"><i></i><span id="archerMode">Ready</span><span id="archerClock"></span></div>
+<aside id="archerPanel" aria-label="Lisa Command Center"><button id="archerClose" type="button" aria-label="Tools বন্ধ করুন">✕</button><h3>✦ Lisa Command Center</h3><p>স্যার, tap করুন অথবা voice-এ বলুন — “WhatsApp খোলো”, “Tournament দেখাও”, “5 minute পর remind করো”।</p><div class="archerGrid" id="archerGrid"></div><div id="archerFlow"><b>🏆 Tournament</b> → <b>💳 Payment</b> → <b>📝 Team Form</b> → <b>✅ Confirmed</b> → <b>🎮 CG Group</b></div></aside>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -1304,5 +1328,55 @@ function startRec(){return new Promise(resolve=>{const SR=window.SpeechRecogniti
  try{rec.start()}catch(e){resolve(false)}
  clearInterval(recWatchdog);recWatchdog=setInterval(()=>{if(on&&!recFatal&&!recActive){try{rec.start()}catch(e){}}},2500);
  setTimeout(()=>{if(!started)resolve(true)},1000)})}
+</script>
+
+<script>
+/* Archer-style tools, web-possible only; no overlap: one Tools pill + hidden panel. */
+(function(){
+ const $id=id=>document.getElementById(id),panel=$id('archerPanel'),grid=$id('archerGrid');
+ const links={whatsapp:'https://whatsapp.com/channel/0029Vb6F0j54Y9lssQHIcv0s',telegram:'https://t.me/mextanimesports',youtube:'https://youtube.com/@mextanimesports?si=EINK6Db0qi8-J3Jk',store:'https://mextanimstore.com/'};
+ let wakeLock=null;
+ const say=t=>{try{if(typeof speak==='function')return speak(t)}catch(e){} const st=$id('status');if(st)st.textContent=t};
+ const ask=q=>{closePanel();try{return handle(q)}catch(e){say('স্যার, একটু পর আবার বলুন।')}};
+ const openLink=u=>{closePanel();window.open(u,'_blank','noopener')};
+ function closePanel(){panel.classList.remove('open')}
+ function togglePanel(){try{clickSound()}catch(e){} panel.classList.toggle('open')}
+ async function fullscreen(){closePanel();try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();say('স্যার, screen mode change হয়ে গেছে।')}catch(e){say('স্যার, এই browser-এ fullscreen হচ্ছে না।')}}
+ async function wake(){closePanel();try{if(wakeLock){await wakeLock.release();wakeLock=null;say('স্যার, screen wake lock বন্ধ করলাম।')}else{wakeLock=await navigator.wakeLock.request('screen');say('স্যার, screen এখন জেগে থাকবে।')}}catch(e){say('স্যার, এই browser-এ wake lock হচ্ছে না।')}}
+ async function share(){closePanel();const data={title:'Lisa Voice Call — MEX TANIM ESPORTS',text:'Lisa-র সাথে voice call করুন স্যার',url:location.href};try{if(navigator.share)await navigator.share(data);else{await navigator.clipboard.writeText(location.href);say('স্যার, Lisa call link copy হয়ে গেছে।')}}catch(e){}}
+ function remind(mins,text){const m=Math.max(1,Math.min(1440,mins||5));say('ঠিক আছে স্যার, '+m+' minute পর remind করব।');setTimeout(()=>say('স্যার, reminder: '+(text||'আপনার কাজটা মনে করুন স্যার।')),m*60000)}
+ function todo(){closePanel();const t=prompt('স্যার, to-do লিখুন');if(!t)return;const a=JSON.parse(localStorage.getItem('lisaTodos')||'[]');a.push({t,at:Date.now()});localStorage.setItem('lisaTodos',JSON.stringify(a));say('স্যার, to-do save হয়ে গেছে: '+t)}
+ function search(){closePanel();const q=prompt('স্যার, কী search করব?');if(q)window.open('https://www.google.com/search?q='+encodeURIComponent(q),'_blank','noopener')}
+ const tools=[
+  ['📞','Call',()=>{closePanel();$id('call')?.click()}],['🏆','Tournament',()=>ask('কোন টুর্নামেন্ট আছে')],['🔴','Live',()=>ask('live tournament আছে কিনা')],
+  ['💳','Payment',()=>ask('payment কিভাবে করব')],['🛟','Support',()=>{closePanel();$id('supportPop')?.classList.add('open')}],['🛍️','Store',()=>openLink(links.store)],
+  ['🎬','Promotion',()=>ask('promotion এর জন্য message দিলাম')],['📜','Rulebook',()=>ask('rulebook দাও')],['🎨','Logo',()=>ask('MEX TANIM ESPORTS logo দাও')],
+  ['🎮','CG',()=>ask('CG link দাও')],['💬','WhatsApp',()=>openLink(links.whatsapp)],['✈️','Telegram',()=>openLink(links.telegram)],
+  ['▶️','YouTube',()=>openLink(links.youtube)],['⏰','Reminder',()=>remind(5)],['✅','To-do',todo],
+  ['⛶','Fullscreen',fullscreen],['☀️','Wake',wake],['🔗','Share',share],
+  ['🔎','Search',search],['🧩','Workflow',()=>{$id('archerFlow').classList.toggle('show')}],['🕐','Time',()=>say('স্যার, এখন '+new Date().toLocaleTimeString('bn-BD',{hour:'numeric',minute:'2-digit'})+'।')]
+ ];
+ tools.forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.className='archerTool';b.style.animationDelay=(i*0.025)+'s';b.innerHTML='<span>'+t[0]+'</span>'+t[1];b.onclick=()=>{try{clickSound()}catch(e){}t[2]()};grid.appendChild(b)});
+ $id('archerToolsBtn').onclick=togglePanel;$id('archerClose').onclick=closePanel;
+ document.addEventListener('click',e=>{if(panel.classList.contains('open')&&!panel.contains(e.target)&&e.target.id!=='archerToolsBtn')closePanel()});
+ const clock=()=>{const d=new Date();$id('archerClock').textContent=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});$id('archerMode').textContent=document.body.classList.contains('speaking')?'Speaking':document.body.classList.contains('thinking')?'Thinking':document.body.classList.contains('listening')?'Listening':'Ready'};
+ clock();setInterval(clock,1000);new MutationObserver(clock).observe(document.body,{attributes:true,attributeFilter:['class']});
+ const oldHandle=handle;
+ handle=async function(q,conf){
+  const x=String(q||'').toLowerCase();
+  const rem=x.match(/(\d+)\s*(minute|min|মিনিট).*(remind|মনে কর|reminder)/)||x.match(/(remind|মনে কর|reminder).*?(\d+)\s*(minute|min|মিনিট)/);
+  if(rem){remind(parseInt(rem[1])||parseInt(rem[2])||5,q);return}
+  if(/(tools|command center|টুলস).*(খোল|open|দেখাও)|^(tools|টুলস)$/.test(x)){panel.classList.add('open');say('স্যার, Command Center খুলে দিলাম।');return}
+  if(/(tools|command center|টুলস).*(বন্ধ|close)/.test(x)){closePanel();say('স্যার, Tools বন্ধ করলাম।');return}
+  if(/(whatsapp|হোয়াটসঅ্যাপ).*(খোল|open|যাও)/.test(x)){openLink(links.whatsapp);return}
+  if(/(telegram|টেলিগ্রাম).*(খোল|open|যাও)/.test(x)){openLink(links.telegram);return}
+  if(/(youtube|ইউটিউব).*(খোল|open|যাও)/.test(x)){openLink(links.youtube);return}
+  if(/(store|স্টোর|shop).*(খোল|open|যাও)/.test(x)){openLink(links.store);return}
+  if(/fullscreen|full screen|ফুল স্ক্রিন/.test(x)){await fullscreen();return}
+  if(/screen.*(জেগে|wake|অন রাখ)|wake lock/.test(x)){await wake();return}
+  if(/^(সময়|time|কয়টা বাজে|কয়টা বাজে)/.test(x)){say('স্যার, এখন '+new Date().toLocaleTimeString('bn-BD',{hour:'numeric',minute:'2-digit'})+'।');return}
+  return oldHandle(q,conf);
+ };
+})();
 </script>
 </body></html>
