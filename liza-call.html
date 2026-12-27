@@ -1,6 +1,6 @@
 <!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Liza Voice Call — MEX TANIM ESPORTS</title>
-<link rel="preload" as="image" href="liza-bg.jpg"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--green:#16c784;--pink:#ff6fae;--ink:#eafff5}
@@ -11,9 +11,6 @@ body{margin:0;font-family:'Hind Siliguri',system-ui,sans-serif;color:var(--ink);
 .rise{opacity:0;transform:translateY(26px) rotateX(14deg);animation:rise .9s cubic-bezier(.2,.9,.25,1.2) forwards}
 @keyframes rise{to{opacity:1;transform:none}}
 .stage{position:relative;margin-top:30px;animation-delay:.15s;transform-style:preserve-3d}
-.ring{position:absolute;inset:-22px;border-radius:50%;border:2px solid rgba(255,111,174,.45);animation:ringPulse 2.4s ease-out infinite}
-.ring.r2{inset:-44px;border-color:rgba(22,199,132,.35);animation-delay:1.2s}
-@keyframes ringPulse{0%{transform:scale(.86);opacity:.9}100%{transform:scale(1.14);opacity:0}}
 .avatar{position:relative;width:168px;height:168px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:76px;background:radial-gradient(circle at 32% 26%,#ffe3f0,#ff8fbc 48%,#e0447f 82%);box-shadow:0 30px 60px rgba(224,68,127,.45),inset 0 -14px 28px rgba(120,10,60,.35),inset 0 10px 22px rgba(255,255,255,.55);animation:tilt 5s ease-in-out infinite;transform-style:preserve-3d}
 @keyframes tilt{0%,100%{transform:rotateY(-9deg) rotateX(5deg) translateY(0)}50%{transform:rotateY(9deg) rotateX(-4deg) translateY(-9px)}}
 body.speaking .avatar{animation:talkBob .55s ease-in-out infinite}
@@ -58,7 +55,6 @@ button:active{transform:scale(.93)}
 #end{background:linear-gradient(135deg,#ff6b6b,#e03131);box-shadow:0 18px 40px rgba(224,49,49,.45);display:none}
 .note{opacity:.72;font-size:13px;margin-top:20px;text-align:center;max-width:440px;line-height:1.6;animation-delay:.8s}
 .stage{width:min(330px,84vw);margin-top:18px}
-.ring{inset:6% -4% 18%;border-radius:50%}
 .avatar{width:100%;height:auto;aspect-ratio:620/691;border-radius:0;background:none;box-shadow:none;font-size:0;animation:breathe 4.6s ease-in-out infinite;transform-origin:50% 78%}
 .avatar img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 28px 42px rgba(0,0,0,.48));pointer-events:none;user-select:none}
 @keyframes breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-5px) scale(1.01)}}
@@ -100,11 +96,6 @@ button{padding:15px 30px;font-size:17px}
 
 /* Clean elegant avatar — no face overlays (owner 2026-12-27) */
 .stage{position:relative}
-.ring{position:absolute;inset:4% -3% 16%;border-radius:50%;border:2px solid rgba(143,245,200,.45);box-shadow:0 0 42px rgba(34,229,154,.35),inset 0 0 42px rgba(255,111,174,.18);animation:ringPulse 3.6s ease-in-out infinite;pointer-events:none}
-.ring.r2{inset:9% 2% 21%;border-color:rgba(255,111,174,.35);animation-delay:1.2s}
-@keyframes ringPulse{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(1.035);opacity:1}}
-body.speaking .ring{border-color:rgba(255,111,174,.7);box-shadow:0 0 54px rgba(255,111,174,.55)}
-body.listening .ring{border-color:rgba(34,229,154,.75);box-shadow:0 0 54px rgba(34,229,154,.5)}
 
 /* New full-body PNG Liza (owner 2026-12-27) — elegant, no face overlays */
 .stage{width:min(300px,80vw,32dvh);margin-top:2px}
@@ -116,27 +107,17 @@ body.speaking .avatar{animation:lizaSpeak 2.8s ease-in-out infinite}
 body.listening .avatar{animation:lizaListen 3.6s ease-in-out infinite}
 @keyframes lizaListen{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-4px) scale(1.004)}}
 body.thinking .avatar{animation:lizaFloat 2.6s ease-in-out infinite}
-.ring{inset:2% -6% 58%}
-.ring.r2{inset:7% -1% 63%}
-.stage::after{content:"";position:absolute;left:8%;right:8%;bottom:-4px;height:34px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(34,229,154,.42),rgba(255,111,174,.18) 52%,transparent 72%);filter:blur(7px);animation:groundGlow 3.6s ease-in-out infinite;pointer-events:none;z-index:-1}
-@keyframes groundGlow{0%,100%{opacity:.65;transform:scaleX(1)}50%{opacity:1;transform:scaleX(1.08)}}
-body.speaking .stage::after{background:radial-gradient(ellipse at center,rgba(255,111,174,.5),rgba(34,229,154,.2) 52%,transparent 72%)}
 h1{margin-top:8px}
 @media(max-height:740px){.stage{width:min(260px,74vw,30dvh)}}
 
-/* Holographic AI theme (owner references 2026-12-27) — transform/opacity only, no lag */
 body{background:#020812}
 .card,.tcard,#status,.socialRow a{backdrop-filter:none;background:linear-gradient(145deg,rgba(0,229,255,.13),rgba(124,58,237,.12) 55%,rgba(22,199,132,.12));border-color:rgba(0,229,255,.42);box-shadow:0 18px 42px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.28),0 0 24px rgba(0,190,255,.16)}
-.holoTag{position:absolute;z-index:3;padding:7px 11px;border-radius:12px;font-family:Manrope,sans-serif;font-size:11px;font-weight:800;letter-spacing:.08em;color:#dff9ff;background:linear-gradient(145deg,rgba(0,229,255,.20),rgba(124,58,237,.20));border:1px solid rgba(0,229,255,.55);box-shadow:0 12px 28px rgba(0,0,0,.35),0 0 20px rgba(0,190,255,.25);animation:holoFloat 4.6s ease-in-out infinite;pointer-events:none;white-space:nowrap}
-.holoTag.t1{left:-8px;top:16%}.holoTag.t2{right:-8px;top:30%;animation-delay:-1.4s}.holoTag.t3{left:-4px;top:58%;animation-delay:-2.6s}.holoTag.t4{right:-4px;top:72%;animation-delay:-.8s}
-@keyframes holoFloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-10px) rotate(1deg)}}
-body.speaking .holoTag{border-color:rgba(255,111,174,.75)}body.listening .holoTag{border-color:rgba(34,229,154,.8)}
 .socialDock{width:100%;text-align:center;align-self:center}.dockTitle{text-align:center}
 .socialRow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;justify-content:stretch}
 .socialRow a{justify-content:center;padding:10px 6px;font-size:12.5px;animation:cardIn .6s both}
 .socialRow a b{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:50%;background:linear-gradient(135deg,#00e5ff,#7c3aed);font-size:11px;flex:none}
 .note{text-align:center;align-self:center}
-#supportBtn{position:fixed;right:12px;bottom:96px;z-index:60;max-width:148px;padding:12px 14px;font-size:13.5px;line-height:1.35;border-radius:18px;background:linear-gradient(145deg,rgba(0,229,255,.92),rgba(124,58,237,.92));border:1px solid rgba(255,255,255,.55);box-shadow:0 18px 42px rgba(0,0,0,.45),0 0 28px rgba(0,190,255,.45);animation:holoFloat 4.2s ease-in-out infinite}
+#supportBtn{position:fixed;right:12px;bottom:96px;z-index:60;max-width:148px;padding:12px 14px;font-size:13.5px;line-height:1.35;border-radius:18px;background:linear-gradient(145deg,rgba(0,229,255,.92),rgba(124,58,237,.92));border:1px solid rgba(255,255,255,.55);box-shadow:0 18px 42px rgba(0,0,0,.45),0 0 28px rgba(0,190,255,.45);animation:floaty 4.2s ease-in-out infinite}
 #supportPop{position:fixed;right:12px;bottom:176px;z-index:61;width:min(318px,calc(100vw - 24px));padding:16px;border-radius:24px;background:linear-gradient(155deg,rgba(4,24,48,.97),rgba(18,8,48,.97));border:1px solid rgba(0,229,255,.55);box-shadow:0 28px 70px rgba(0,0,0,.6),0 0 36px rgba(0,190,255,.3);opacity:0;transform:translateY(18px) scale(.95);pointer-events:none;transition:opacity .28s,transform .28s}
 #supportPop.open{opacity:1;transform:none;pointer-events:auto}
 #supportPop h2{margin:0 0 4px;font-size:19px}#supportPop p{margin:0 0 12px;font-size:13px;opacity:.88}
@@ -144,7 +125,6 @@ body.speaking .holoTag{border-color:rgba(255,111,174,.75)}body.listening .holoTa
 .supportItem b.n{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#22e59a,#00b7ff);flex:none}
 .supportItem small{display:block;opacity:.85}.supportItem .wa{margin-left:auto;font-size:20px}
 #supportClose{position:absolute;top:8px;right:8px;padding:6px 11px;font-size:14px;background:rgba(255,255,255,.12)}
-@media(max-width:380px){.holoTag{font-size:10px;padding:6px 8px}.socialRow a{font-size:11.5px}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
 
 /* One PNG only (chair Liza), one support, one social — owner 2026-12-27 */
@@ -157,34 +137,32 @@ h1{margin-top:6px}
 #heard{display:none;max-width:92%;margin:2px 0 8px;padding:8px 14px;border-radius:999px;background:linear-gradient(145deg,rgba(34,229,154,.18),rgba(0,229,255,.14));border:1px solid rgba(34,229,154,.55);font-size:13.5px;text-align:center;animation:cardIn .45s both}
 #heard.show{display:block}#heard b{color:#8ff5c8}
 
-/* Purple hologram globe BG — owner reference 2026-12-27 16:29 */
 body{background:#0d0620}
-.holoTag{color:#f3e8ff;background:linear-gradient(145deg,rgba(168,85,247,.28),rgba(76,29,149,.28));border-color:rgba(216,180,254,.75);box-shadow:0 12px 28px rgba(0,0,0,.35),0 0 22px rgba(168,85,247,.45)}
 #supportBtn{background:linear-gradient(145deg,rgba(168,85,247,.95),rgba(109,40,217,.95));box-shadow:0 18px 42px rgba(0,0,0,.45),0 0 30px rgba(168,85,247,.55)}
 
-/* Blue hologram globe on chip circuit BG — owner reference 2026-12-27 16:29 */
 body{background:#020b1d}
-.holoTag{color:#e0f2fe;background:linear-gradient(145deg,rgba(0,190,255,.28),rgba(124,58,237,.28));border-color:rgba(125,211,252,.75);box-shadow:0 12px 28px rgba(0,0,0,.35),0 0 22px rgba(0,190,255,.45)}
 #supportBtn{background:linear-gradient(145deg,rgba(0,160,255,.95),rgba(124,58,237,.95));box-shadow:0 18px 42px rgba(0,0,0,.45),0 0 30px rgba(0,190,255,.55)}
-.stage::after{background:radial-gradient(ellipse at center,rgba(0,190,255,.48),rgba(168,85,247,.22) 52%,transparent 72%)}
 
-/* Actual owner blue globe circuit photo BG — old synthetic BG removed 2026-12-27 */
 body{background:#020b1d}
-.bg{position:fixed;inset:-4%;z-index:0;overflow:hidden;background:#020b1d;pointer-events:none}
-.bg::before{content:"";position:absolute;inset:0;background:url('liza-bg.jpg') center center/cover no-repeat;transform:scale(1.06);animation:bgPhotoZoom 18s ease-in-out infinite alternate;will-change:transform}
-.bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(1,8,24,.60),rgba(1,10,28,.36) 38%,rgba(1,8,22,.70) 78%,rgba(1,6,18,.93)),radial-gradient(620px 460px at 50% 34%,rgba(0,190,255,.10),transparent 65%);animation:bgPhotoPulse 7s ease-in-out infinite alternate;will-change:opacity}
-@keyframes bgPhotoZoom{from{transform:scale(1.04) translateY(0)}to{transform:scale(1.12) translateY(-1.2%)}}
-@keyframes bgPhotoPulse{from{opacity:.88}to{opacity:1}}
 .wrap{z-index:1}
 h1,.sub,.note,.dockTitle{text-shadow:0 3px 18px rgba(0,0,0,.85),0 1px 4px rgba(0,0,0,.9)}
 #status,#heard{background:rgba(2,18,40,.66);border-color:rgba(125,211,252,.55);box-shadow:0 14px 34px rgba(0,0,0,.42)}
 .card,.tcard,.socialRow a{background:linear-gradient(145deg,rgba(2,24,52,.72),rgba(18,8,48,.66));border-color:rgba(125,211,252,.48)}
-.ring{display:none}
-@media(prefers-reduced-motion:reduce){.bg::before,.bg::after{animation:none}}
+/* All backgrounds removed — plain clean dark gradient only (owner 2026-12-27 16:37) */
+html{background:#07111f}
+body{background:linear-gradient(180deg,#07111f 0%,#0a1a2e 52%,#07111f 100%)}
+.wrap{z-index:auto}
+.stage::before,.stage::after{content:none!important;display:none!important}
+body.speaking .stage,body.listening .stage{filter:none}
+.avatar img{filter:drop-shadow(0 24px 36px rgba(0,0,0,.45))}
+h1,.sub,.note,.dockTitle{text-shadow:none}
+#status,#heard,.card,.tcard,.socialRow a{backdrop-filter:none;background:#10233a;border-color:rgba(255,255,255,.18);box-shadow:0 14px 34px rgba(0,0,0,.28)}
+#supportBtn{background:linear-gradient(135deg,#16c784,#0d9d68);box-shadow:0 16px 38px rgba(0,0,0,.38)}
+#supportPop{background:#0b1d31;border-color:rgba(255,255,255,.2);box-shadow:0 28px 70px rgba(0,0,0,.55)}
+.supportItem{background:#102a44;border-color:rgba(255,255,255,.16)}
 </style></head><body>
-<div class="bg" aria-hidden="true"></div>
 <main class="wrap">
-<div class="stage rise"><div class="ring"></div><div class="ring r2"></div><span class="holoTag t1">🤖 AI ASSISTANT</span><span class="holoTag t2">🏆 TOURNAMENT</span><span class="holoTag t3">💳 PAYMENT</span><span class="holoTag t4">🎧 24/7 SUPPORT</span><div class="avatar" id="av"><img src="liza.png" alt="Liza"></div></div>
+<div class="stage rise"><div class="avatar" id="av"><img src="liza.png" alt="Liza"></div></div>
 <h1 class="rise">Liza</h1>
 <p class="sub rise">আপনারই লিজা — মিষ্টি করে, সবসময় আপনার পাশে আছি প্রিয় স্যার 💗🌸</p>
 <div class="wave rise" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
