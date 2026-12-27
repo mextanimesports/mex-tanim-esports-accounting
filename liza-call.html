@@ -5147,4 +5147,41 @@ body.speaking .lisaSocialOrbit a img,body.speaking .lisaSocialOrbit a svg.blobSt
  filter:drop-shadow(0 8px 12px rgba(15,10,40,.35))!important;transition:none!important}
 .arcWires path,.arcWires circle{visibility:visible!important}
 </style>
+<!-- Orbit icons NEVER on/off behind Lisa — owner 2026-12-28 00:47 +06
+     Root cause: .stage/.avatar transform-style:preserve-3d made the
+     browser depth-sort avatar vs icons while Lisa sways/rotates, so an
+     icon passing behind her popped in/out (on/off flicker) even though
+     no guard hid it. Fix: flat 2D stacking, orbit layer always above
+     avatar, icons display/visibility/opacity locked visible, container
+     transform/clip/mask removed. Constant 10deg/sec orbit untouched. -->
+<style>
+html body .stage{transform-style:flat!important}
+html body .stage .avatar{transform-style:flat!important;z-index:1!important}
+html body .stage .arcWires{z-index:0!important;transform:none!important;
+ clip-path:none!important;-webkit-clip-path:none!important;
+ mask-image:none!important;-webkit-mask-image:none!important;
+ visibility:visible!important;opacity:1!important;overflow:visible!important}
+html body .stage .lisaSocialOrbit{z-index:30!important;transform:none!important;
+ clip-path:none!important;-webkit-clip-path:none!important;
+ mask-image:none!important;-webkit-mask-image:none!important;
+ visibility:visible!important;opacity:1!important;overflow:visible!important;
+ pointer-events:none!important}
+html body .stage .lisaSocialOrbit a{display:flex!important;
+ visibility:visible!important;opacity:1!important;animation:none!important;
+ transition:none!important;will-change:transform;backface-visibility:visible!important;
+ -webkit-backface-visibility:visible!important;transform-style:flat!important}
+html body .stage .lisaSocialOrbit a img,
+html body .stage .lisaSocialOrbit a svg.blobStore{display:block!important;
+ visibility:visible!important;opacity:1!important;transition:none!important}
+</style>
+<script>
+(function(){
+ /* Strip any inline hide a legacy guard may have left; run once only,
+    no interval/rAF toggle loop that could itself blink. */
+ document.querySelectorAll('.lisaSocialOrbit a,.arcWires').forEach(function(el){
+  ['visibility','opacity','display','clip-path','-webkit-clip-path','mask-image','-webkit-mask-image']
+   .forEach(function(prop){el.style.removeProperty(prop)});
+ });
+})();
+</script>
 </body></html>
