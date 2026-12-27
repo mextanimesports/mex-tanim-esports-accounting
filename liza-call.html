@@ -1361,7 +1361,7 @@ function startRec(){return new Promise(resolve=>{const SR=window.SpeechRecogniti
  tools.forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.className='archerTool';b.style.animationDelay=(i*0.025)+'s';b.innerHTML='<span>'+t[0]+'</span>'+t[1];b.onclick=()=>{try{clickSound()}catch(e){}t[2]()};grid.appendChild(b)});
  $id('archerToolsBtn').onclick=togglePanel;$id('archerClose').onclick=closePanel;
  document.addEventListener('click',e=>{if(panel.classList.contains('open')&&!panel.contains(e.target)&&e.target.id!=='archerToolsBtn')closePanel()});
- const clock=()=>{const d=new Date();$id('archerClock').textContent=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});$id('archerMode').textContent=document.body.classList.contains('speaking')?'Speaking':document.body.classList.contains('thinking')?'Thinking':document.body.classList.contains('listening')?'Listening':'Ready'};
+ const clock=()=>{const d=new Date(),ck=$id('archerClock');if(ck)ck.textContent=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});$id('archerMode').textContent=document.body.classList.contains('speaking')?'Speaking':document.body.classList.contains('thinking')?'Thinking':document.body.classList.contains('listening')?'Listening':'Ready'};
  clock();setInterval(clock,1000);new MutationObserver(clock).observe(document.body,{attributes:true,attributeFilter:['class']});
  const oldHandle=handle;
  handle=async function(q,conf){
@@ -4038,5 +4038,42 @@ body.pageOpen .wave i,body.pageOpen .stage::before,body.pageOpen .stage::after{
  #supportBtn{bottom:156px}}
 @media(max-height:700px){
  #supportBtn{bottom:154px}}
+</style>
+
+<!-- Tools right-side black sliver totally removed, orbit clipped below top bar — owner screenshot 2026-12-27 21:13 +06 -->
+<style>
+/* Root cause: topmost black glossy orbit icon (and its connector) rose
+   beside the Tools pill, showing only a black sliver/text-like edge.
+   Fix: orbit + wires pushed down, ellipse slightly flattened, and
+   HARD-CLIPPED above the stage top so nothing can ever render beside
+   Tools/Ready. Negative side/bottom insets keep side icons uncut. */
+.eyebrow,#scrollProgress,.orbit,#archerClock,#jarvisDock,.jarvisNode,
+.premiumIcons,.aiOrbSystem,.orbPanel,.neuralBrain,.neuralLabel,
+#arcModeToggle,.orbitWires{display:none!important}
+#archerToolsBtn,#archerHud{z-index:120!important}
+.lisaSocialOrbit,.arcWires{
+ transform:translateY(22px) scaleY(.96)!important;
+ transform-origin:50% 42%!important;
+ clip-path:inset(6px -96px -96px -96px)!important;
+ -webkit-clip-path:inset(6px -96px -96px -96px)!important}
+</style>
+<script>
+(function(){
+ document.querySelectorAll('.eyebrow,#scrollProgress,.orbit,#archerClock,#jarvisDock,'+
+  '.jarvisNode,.premiumIcons,.aiOrbSystem,.orbPanel,.neuralBrain,.neuralLabel,'+
+  '#arcModeToggle,.orbitWires')
+  .forEach(function(el){el.remove()});
+})();
+</script>
+
+<!-- Call button a bit lower, perfect set — owner 2026-12-27 21:14 +06 -->
+<style>
+/* Call/End row moved 6px lower: gap above the social dock tightened
+   10px -> 4px (free space above the row absorbs it, dock stays put).
+   Still exact centre, no overlap with social title or Support. */
+.socialDock{margin-top:4px!important}
+#supportBtn{bottom:156px}
+@media(max-width:380px){#supportBtn{bottom:150px}}
+@media(max-height:700px){#supportBtn{bottom:148px}}
 </style>
 </body></html>
