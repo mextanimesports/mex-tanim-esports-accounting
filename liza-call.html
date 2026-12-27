@@ -2597,7 +2597,7 @@ body.answer-page-open #lisaEndFab{display:none!important}
   try{
    if(navigator.permissions&&navigator.permissions.query){
     try{
-     const p=await navigator.permissions.query({name:'microphone'});
+     const p=await Promise.race([navigator.permissions.query({name:'microphone'}),new Promise(r=>setTimeout(()=>r({state:'prompt'}),800))]);
      if(p.state==='granted'){micFatal=false;recFatal=false;return true}
      if(p.state==='denied'){
       status('স্যার, microphone Block করা আছে। Browser setting থেকে Microphone Allow করে আবার tap করুন স্যার।');
@@ -2605,8 +2605,9 @@ body.answer-page-open #lisaEndFab{display:none!important}
      }
     }catch(e){}
    }
-   const stream=await navigator.mediaDevices.getUserMedia({
-    audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+   const stream=await Promise.race([navigator.mediaDevices.getUserMedia({
+    audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}),
+    new Promise((_,rej)=>setTimeout(()=>rej(new Error('mic-timeout')),12000))]);
    /* Release immediately: holding the mic track can block SpeechRecognition
       on Android Chrome. Permission stays granted for the recognizer. */
    stream.getTracks().forEach(t=>t.stop());
@@ -2614,6 +2615,7 @@ body.answer-page-open #lisaEndFab{display:none!important}
    await new Promise(r=>setTimeout(r,160));
    return true;
   }catch(e){
+   if(e&&e.message==='mic-timeout'){micFatal=false;recFatal=false;return true}
    status('স্যার, microphone Allow করুন। Allow না দিলে আমি আপনার কথা শুনতে পারব না স্যার।');
    hud('Mic Allow');return false;
   }finally{micAsking=false}
@@ -3706,7 +3708,7 @@ body.listening .neonEyes i{animation-duration:1.5s!important}
   if(!document.hidden){
    angle=(angle+10*dt/1000)%360; /* constant 10 deg/sec, same flow always */
   }
-  var W=stage.clientWidth,H=stage.clientHeight;
+  if(!frame._n||frame._n++%30===0){frame._W=stage.clientWidth;frame._H=stage.clientHeight}var W=frame._W,H=frame._H;
   if(W>0&&H>0){
    var cx=W/2,cy=H*.48,rx=W/2+24,ry=H*.30;
    var pts=[];
@@ -3718,7 +3720,6 @@ body.listening .neonEyes i{animation-duration:1.5s!important}
     /* Upright always, GPU layer, constant opacity: no depth fade flicker
        while passing behind Lisa. */
     a.style.transform='translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0) translate(-50%,-50%) scale('+scale.toFixed(3)+')';
-    a.style.opacity='1';
     /* map stage px -> arcWires SVG coords (viewBox -24 0 148 100, left:-72, width:100%+144) */
     pts.push([-24+(x+72)/(W+144)*148,y/H*100]);
    });
@@ -4425,8 +4426,8 @@ body.pageOpen .wave i,body.pageOpen .stage::before,body.pageOpen .stage::after{
  var btns=document.querySelector('.btns'),call=document.getElementById('call'),end=document.getElementById('end');
  function syncButtons(){
   ['lisaEndFab','instantPageEnd','answerPageEnd'].forEach(function(id){var e=document.getElementById(id);if(e)e.remove()});
-  if(call){call.style.display='block';call.disabled=!!on;if(!on)call.textContent='📞 Call করুন'}
-  if(end){end.style.setProperty('display','none','important');end.style.setProperty('visibility','hidden','important');end.disabled=!on;end.textContent='⏹ Call শেষ করুন'}
+  if(call){if(call.style.display!=='block')call.style.display='block';if(call.disabled)call.disabled=false;if(!on&&call.textContent!=='📞 Call করুন')call.textContent='📞 Call করুন'}
+  if(end){end.style.setProperty('display','none','important');end.style.setProperty('visibility','hidden','important');if(end.disabled)end.disabled=false;if(end.textContent!=='⏹ Call শেষ করুন')end.textContent='⏹ Call শেষ করুন'}
  }
  setInterval(syncButtons,350);syncButtons();
  /* Text fallback so conversation never stops if mic/recognition fails. */
@@ -4849,27 +4850,21 @@ body.pageOpen .wave i,body.pageOpen .stage::before,body.pageOpen .stage::after{
    var wantText=on?'⏹ Call শেষ করুন':'📞 Call করুন';
    if(call.textContent!==wantText)call.textContent=wantText;
    call.classList.toggle('in-call',!!on);
-   /* brief lock after Call tap so a double-tap cannot instantly end
-      the call while mic/recognition/greeting are starting */
-   var lock=on&&(Date.now()-callStartedAt<1200);
-   if(call.disabled!==lock)call.disabled=lock;
-   call.style.display='block';
+   if(call.disabled)call.disabled=false; /* button NEVER disabled */
+   if(call.style.display!=='block')call.style.display='block';
   }
  }
  setInterval(syncToggle,150);syncToggle();
  /* Earlier sync interval keeps re-enabling two buttons; correct it
     immediately whenever it touches the toggle button. */
- if(call&&window.MutationObserver){
-  new MutationObserver(function(){syncToggle()})
-   .observe(call,{attributes:true,attributeFilter:['disabled','style','class'],childList:true});
- }
+ /* MutationObserver on #call REMOVED: syncToggle writes style/class,
+    observer fired syncToggle again -> microtask loop froze the page. */
  /* Tap while in call = End: trigger the existing stop-all handler on the
     hidden #end. Its 900ms end-guard makes the following click a no-op,
     so the same tap cannot restart the call. */
  document.addEventListener('pointerdown',function(e){
   if(!on)return;
   if(!(e.target.closest&&e.target.closest('#call')))return;
-  if(Date.now()-callStartedAt<1200)return;
   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
   try{clickSound()}catch(err){}
   if(end){
@@ -5182,6 +5177,76 @@ html body .stage .lisaSocialOrbit a svg.blobStore{display:block!important;
   ['visibility','opacity','display','clip-path','-webkit-clip-path','mask-image','-webkit-mask-image']
    .forEach(function(prop){el.style.removeProperty(prop)});
  });
+})();
+</script>
+<!-- Deep call-state simplify — owner 2026-12-28 00:49 +06
+     Screenshot: Call শেষ pale/disabled stuck, Lisa silent, End dead, web freeze.
+     Root causes fixed above + this final guard: ONE button, NEVER disabled,
+     tap in-call ALWAYS ends (dispatch stop-all, force-reset fallback),
+     greeting watchdog speaks even if mic/recognition await hangs,
+     change-only DOM writes, no observer/interval toggle loops. -->
+<style>
+html body #call{opacity:1!important;filter:none!important;pointer-events:auto!important}
+html body #call:disabled{opacity:1!important;filter:none!important}
+</style>
+<script>
+(function(){
+ var call=document.getElementById('call'),end=document.getElementById('end');
+ if(!call)return;
+ var onSince=0,greeted=false,greetTried=0;
+ function st(t){var e=document.getElementById('status');if(e&&e.textContent!==t)e.textContent=t}
+ function sync(){
+  if(call.disabled)call.disabled=false;
+  if(end&&end.disabled)end.disabled=false;
+  var want=(typeof on!=='undefined'&&on)?'⏹ Call শেষ করুন':'📞 Call করুন';
+  if(call.textContent!==want)call.textContent=want;
+  var inc=typeof on!=='undefined'&&!!on;
+  if(call.classList.contains('in-call')!==inc)call.classList.toggle('in-call',inc);
+  if(inc&&!onSince){onSince=Date.now();greeted=false;greetTried=0}
+  if(!inc){onSince=0;greeted=false}
+  if(inc&&typeof currentSpeech!=='undefined'&&currentSpeech===GREETING)greeted=true;
+  /* Greeting watchdog: call on 6s, Lisa still has not spoken greeting
+     (mic/recognition await hung) -> speak it now, voice was unlocked
+     inside the Call tap gesture. Max 2 tries per call. */
+  if(inc&&!greeted&&greetTried<2&&Date.now()-onSince>6000
+     &&!currentSpeech&&!busy&&!(queue&&queue.length)){
+   greetTried++;greeted=true;
+   st('🌸 লিসা বলছে স্যার…');
+   try{var r=speak(GREETING);if(r&&r.catch)r.catch(function(){})}catch(e){}
+  }
+  /* Stuck-status guard: in call but idle text still showing. */
+  if(inc&&!currentSpeech&&!busy){
+   var e=document.getElementById('status');
+   if(e&&/Call করতে নিচের/.test(e.textContent))st('🎧 শুনছি স্যার, বলুন…');
+  }
+ }
+ setInterval(sync,500);sync();
+ /* End ALWAYS: capture pointerdown on the one button while in call.
+    Primary: dispatch to hidden #end (existing stop-all sets
+    listeningWanted=false, kills recognizer/AI/speech/panels).
+    Fallback after 120ms if still on: force-reset local state. */
+ document.addEventListener('pointerdown',function(e){
+  if(typeof on==='undefined'||!on)return;
+  if(!(e.target.closest&&e.target.closest('#call')))return;
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  try{clickSound()}catch(err){}
+  if(end){
+   try{end.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true}))}
+   catch(err2){var ev=document.createEvent('Event');ev.initEvent('pointerdown',true,true);end.dispatchEvent(ev)}
+  }
+  setTimeout(function(){
+   if(typeof on!=='undefined'&&on){
+    on=false;busy=false;queue=[];
+    try{stopSpeech()}catch(err){}
+    try{rec&&rec.abort()}catch(err){}
+    try{rec&&rec.stop()}catch(err){}
+    rec=null;
+    try{setMode('')}catch(err){}
+    st('Call শেষ স্যার');
+   }
+   sync();
+  },120);
+ },true);
 })();
 </script>
 </body></html>
