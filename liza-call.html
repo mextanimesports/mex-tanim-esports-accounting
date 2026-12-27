@@ -485,70 +485,7 @@ body.speaking .mouth{opacity:.46;animation:mouthSmooth .86s cubic-bezier(.37,0,.
 #answerCard.tpl .tplLink{color:#7c3aed;font-weight:700;word-break:break-all}
 @media(max-height:760px){#answerCard.tpl{bottom:104px}#answerCard.tpl #answerLines{max-height:34dvh}#answerCard.tpl .tplLine{font-size:11.5px}}
 
-/* Purple AI orb + floating panels/icons orbit — owner videos 2026-12-27 19:17 +06
-   Glowing AI orb beside Lisa, glass photo/icon panels + phone/message/mail/call/globe
-   icons floating in orbit, light-trail network lines connecting them to the orb.
-   Answer/magic panels recolored purple and emerge from orb side. Transform/opacity
-   only, small elements, pointer-events none — smooth, not messy, no lag. */
-.aiOrbSystem{position:absolute;inset:-4% -16% -2%;z-index:0;pointer-events:none;overflow:visible}
-.orbTrails{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.orbTrails path{fill:none;stroke:rgba(168,85,247,.55);stroke-width:1.6;stroke-linecap:round;stroke-dasharray:5 7;filter:drop-shadow(0 0 5px rgba(168,85,247,.85));animation:trailFlow 3.2s linear infinite}
-.orbTrails path:nth-child(2n){stroke:rgba(217,70,239,.5);animation-duration:4.1s}
-.orbTrails circle{fill:#e9d5ff;filter:drop-shadow(0 0 6px #a855f7)}
-@keyframes trailFlow{to{stroke-dashoffset:-48}}
-.aiOrb{position:absolute;right:1%;top:30%;width:76px;height:76px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;font-size:21px;letter-spacing:.06em;text-shadow:0 0 12px #fff,0 2px 8px rgba(76,29,149,.8);background:radial-gradient(circle at 36% 30%,#fff 0 8%,#f5d0fe 18%,#c084fc 42%,#7c3aed 68%,rgba(76,29,149,.92) 100%);box-shadow:0 0 28px rgba(192,132,252,.95),0 0 62px rgba(147,51,234,.65),0 0 110px rgba(217,70,239,.35),inset 0 0 22px rgba(255,255,255,.75);animation:orbFloat 4.6s ease-in-out infinite}
-.aiOrb::before,.aiOrb::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
-.aiOrb::before{inset:-13px;border:2px solid rgba(216,180,254,.85);border-top-color:transparent;border-bottom-color:rgba(240,171,252,.95);box-shadow:0 0 18px rgba(168,85,247,.7);animation:orbRing 7s linear infinite}
-.aiOrb::after{inset:-25px;border:1.5px dashed rgba(192,132,252,.65);animation:orbRingRev 11s linear infinite}
-@keyframes orbFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-8px) scale(1.045)}}
-@keyframes orbRing{to{transform:rotate(360deg)}}
-@keyframes orbRingRev{to{transform:rotate(-360deg)}}
-body.speaking .aiOrb,body.thinking .aiOrb{box-shadow:0 0 38px rgba(232,121,249,1),0 0 84px rgba(147,51,234,.85),0 0 140px rgba(217,70,239,.5),inset 0 0 26px rgba(255,255,255,.9)}
-body.speaking .orbTrails path{stroke:rgba(232,121,249,.85);animation-duration:1.5s}
-.orbPanel{position:absolute;display:grid;place-items:center;text-align:center;color:#4c1d95;background:linear-gradient(150deg,rgba(255,255,255,.9),rgba(237,233,254,.68));border:1px solid rgba(192,132,252,.9);border-radius:14px;box-shadow:0 14px 30px rgba(76,29,149,.3),0 0 22px rgba(168,85,247,.5),inset 0 1px 0 #fff;backdrop-filter:blur(6px);animation:panelOrbit 5.4s ease-in-out infinite;will-change:transform}
-.orbPanel .oi{font-size:19px;line-height:1.05;display:block;filter:drop-shadow(0 3px 6px rgba(124,58,237,.5))}
-.orbPanel .ol{font-size:7.5px;font-weight:900;letter-spacing:.07em;display:block;margin-top:2px;color:#7c3aed}
-.orbPanel.photo{width:58px;height:46px;padding:5px;grid-template-columns:1fr 1fr;gap:3px}
-.orbPanel.photo i{display:block;height:100%;min-height:15px;border-radius:5px;background:linear-gradient(140deg,#f0abfc,#818cf8 55%,#38bdf8)}
-.orbPanel.photo i:nth-child(2){background:linear-gradient(140deg,#fda4af,#c084fc 60%,#7c3aed)}
-.orbPanel.photo i:nth-child(3){background:linear-gradient(140deg,#a5b4fc,#e879f9 60%,#f472b6)}
-.orbPanel.photo i:nth-child(4){background:linear-gradient(140deg,#67e8f9,#a78bfa 60%,#e879f9)}
-.orbPanel.icon{width:46px;height:46px;border-radius:15px}
-.orbPanel.op1{left:0;top:9%;animation-delay:.1s}
-.orbPanel.op2{right:2%;top:6%;animation-delay:.7s}
-.orbPanel.op3{left:-1%;top:38%;animation-delay:1.2s}
-.orbPanel.op4{right:0;top:56%;animation-delay:.45s}
-.orbPanel.op5{left:3%;top:66%;animation-delay:1.6s}
-.orbPanel.op6{right:6%;top:76%;animation-delay:.95s}
-@keyframes panelOrbit{0%,100%{transform:translate(0,0) rotate(-2deg)}33%{transform:translate(4px,-8px) rotate(2deg)}66%{transform:translate(-3px,-4px) rotate(-1deg)}}
-body.speaking .orbPanel,body.thinking .orbPanel{animation-duration:3.4s;box-shadow:0 16px 34px rgba(76,29,149,.36),0 0 30px rgba(217,70,239,.7),inset 0 1px 0 #fff}
-/* Answer + magic elements emerge from orb side, purple magical */
-#answerCard{transform-origin:92% 0;transform:translate(52px,-14px) scale(.88);border-color:rgba(192,132,252,.85);box-shadow:0 18px 42px rgba(76,29,149,.34),0 0 34px rgba(168,85,247,.55),inset 0 0 24px rgba(216,180,254,.45)}
-#answerCard.show{transform:none}
-.magicEl{background:linear-gradient(150deg,rgba(255,255,255,.92),rgba(243,232,255,.74));border-color:rgba(192,132,252,.95);box-shadow:0 12px 28px rgba(76,29,149,.3),0 0 24px rgba(168,85,247,.6),inset 0 0 16px rgba(216,180,254,.55);color:#6d28d9}
-.magicEl::after{background:linear-gradient(rgba(192,132,252,.9),transparent)}
-.magicParticle{background:#e879f9;box-shadow:0 0 12px #e879f9,0 0 22px rgba(168,85,247,.9)}
-.magicTrail{border-top-color:rgba(217,70,239,.8);filter:drop-shadow(0 0 9px rgba(217,70,239,.85))}
-@media(max-height:760px){.aiOrb{width:64px;height:64px;font-size:18px}.orbPanel.photo{width:50px;height:40px}.orbPanel.icon{width:40px;height:40px}.orbPanel .oi{font-size:16px}}
-@media(max-height:640px){.aiOrb{width:56px;height:56px}.orbPanel.op5{display:none}}
-@media(prefers-reduced-motion:reduce){.aiOrb,.aiOrb::before,.aiOrb::after,.orbPanel,.orbTrails path{animation:none}}
-
-/* Dashboard chart + workflow node panels — owner third video 2026-12-27 19:18 +06 */
-.orbPanel.chart{width:56px;height:44px;padding:6px 7px;left:-2%;top:24%;animation-delay:.3s}
-.orbPanel.chart .bars{display:flex;align-items:flex-end;gap:3px;height:22px}
-.orbPanel.chart .bars i{flex:1;border-radius:3px 3px 1px 1px;background:linear-gradient(180deg,#e879f9,#7c3aed);box-shadow:0 0 7px rgba(217,70,239,.75);transform-origin:50% 100%;animation:chartBar 2.6s ease-in-out infinite}
-.orbPanel.chart .bars i:nth-child(1){height:45%}.orbPanel.chart .bars i:nth-child(2){height:75%;animation-delay:.25s}.orbPanel.chart .bars i:nth-child(3){height:58%;animation-delay:.5s}.orbPanel.chart .bars i:nth-child(4){height:96%;animation-delay:.75s}
-@keyframes chartBar{0%,100%{transform:scaleY(.82)}50%{transform:scaleY(1)}}
-.orbPanel.flow{width:58px;height:44px;padding:6px;right:-1%;top:70%;animation-delay:1.05s}
-.orbPanel.flow .nodes{position:relative;width:42px;height:24px;margin:0 auto}
-.orbPanel.flow .nodes::before{content:"";position:absolute;left:5px;right:5px;top:50%;height:2px;background:linear-gradient(90deg,#c084fc,#e879f9,#7c3aed);box-shadow:0 0 8px rgba(217,70,239,.9);transform:translateY(-50%)}
-.orbPanel.flow .nodes i{position:absolute;top:50%;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#c084fc 55%,#7c3aed);box-shadow:0 0 10px rgba(168,85,247,.95);transform:translate(-50%,-50%);animation:nodePulse 2.2s ease-in-out infinite}
-.orbPanel.flow .nodes i:nth-child(1){left:6px}.orbPanel.flow .nodes i:nth-child(2){left:21px;animation-delay:.35s}.orbPanel.flow .nodes i:nth-child(3){left:36px;animation-delay:.7s}
-@keyframes nodePulse{0%,100%{scale:.88}50%{scale:1.14}}
-@media(max-height:760px){.orbPanel.chart,.orbPanel.flow{transform:scale(.88)}}
-@media(max-height:640px){.orbPanel.chart{display:none}}
-@media(prefers-reduced-motion:reduce){.orbPanel.chart .bars i,.orbPanel.flow .nodes i{animation:none}}
-
+/* Extra orb/floating/side icons removed 2026-12-27 19:30 +06 - clean no overlap */
 /* Advanced instant conversation + small panels + contact popup — owner 2026-12-27 19:23 +06 */
 #answerCard.show{pointer-events:auto}
 #answerCard{padding-right:34px}
@@ -584,18 +521,7 @@ body.speaking .orbPanel,body.thinking .orbPanel{animation-duration:3.4s;box-shad
 @media(max-height:760px){#contactPop{bottom:104px;padding-top:10px}.contactItem{padding:6px 9px}}
 @media(prefers-reduced-motion:reduce){#panelClose,.miniChip,.contactItem{animation:none}#contactPop{transition:none}}
 
-/* Side channel/tournament icons + small magical tournament list — owner 2026-12-27 19:25 +06 */
-#sideIconRail{position:fixed;left:8px;top:34%;z-index:66;display:flex;flex-direction:column;gap:8px;pointer-events:auto}
-.sideIcon{width:46px;height:46px;border:1px solid rgba(255,255,255,.9);border-radius:16px;display:grid;place-items:center;text-decoration:none;color:#fff;cursor:pointer;box-shadow:0 12px 28px rgba(76,29,149,.38),0 0 18px rgba(217,70,239,.42),inset 0 1px 0 rgba(255,255,255,.75);backdrop-filter:blur(7px);animation:sideIconFloat 4.2s ease-in-out infinite;will-change:transform}
-.sideIcon .si{font-size:21px;line-height:1;display:block;filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))}
-.sideIcon .sl{font-size:6.5px;font-weight:900;letter-spacing:.05em;line-height:1;margin-top:2px;text-transform:uppercase}
-.sideIcon.yt{background:linear-gradient(145deg,#ff3b30,#c40000)}
-.sideIcon.wa{background:linear-gradient(145deg,#25d366,#128c4a)}
-.sideIcon.tour{background:linear-gradient(145deg,#a855f7,#6d28d9)}
-.sideIcon.live{background:linear-gradient(145deg,#ec4899,#be123c)}
-.sideIcon:nth-child(2){animation-delay:.45s}.sideIcon:nth-child(3){animation-delay:.9s}.sideIcon:nth-child(4){animation-delay:1.35s}
-.sideIcon:active{transform:scale(.9)}
-@keyframes sideIconFloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-6px) rotate(1.5deg)}}
+/* Tournament panel (only when needed) */
 #tournamentPanel{position:fixed;left:10px;right:10px;bottom:112px;z-index:71;max-width:400px;margin:0 auto;padding:12px 36px 10px 12px;border-radius:20px;background:linear-gradient(150deg,rgba(255,255,255,.97),rgba(243,232,255,.94));border:1px solid rgba(168,85,247,.8);box-shadow:0 24px 58px rgba(76,29,149,.42),0 0 36px rgba(217,70,239,.5);color:#2e1065;opacity:0;visibility:hidden;pointer-events:none;transform:translate(-34px,24px) scale(.92);transform-origin:8% 100%;transition:opacity .38s cubic-bezier(.22,1,.36,1),transform .38s cubic-bezier(.22,1,.36,1),visibility 0s linear .38s}
 #tournamentPanel.open{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:opacity .38s cubic-bezier(.22,1,.36,1),transform .38s cubic-bezier(.22,1,.36,1),visibility 0s}
 #tournamentPanel h3{margin:0 0 8px;font-size:15px;line-height:1.25}
@@ -605,12 +531,13 @@ body.speaking .orbPanel,body.thinking .orbPanel{animation-duration:3.4s;box-shad
 .tourRow small{display:block;font-size:10px;line-height:1.3;color:#6d28d9;font-weight:800}
 .tourRow .fee{font-size:11px;font-weight:900;color:#7c3aed;text-align:right;line-height:1.3;white-space:nowrap}
 .liveWatch{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:9px;padding:9px;border-radius:14px;background:linear-gradient(90deg,#ff3b30,#ec4899);color:#fff;text-decoration:none;font-size:12.5px;font-weight:900;box-shadow:0 12px 26px rgba(225,29,72,.4)}
-@media(max-height:760px){#sideIconRail{top:31%;gap:6px}.sideIcon{width:42px;height:42px;border-radius:14px}.sideIcon .si{font-size:19px}#tournamentPanel{bottom:100px}.tourRow{padding:5px 7px}}
-@media(max-height:640px){#sideIconRail{top:28%}.sideIcon{width:38px;height:38px}.sideIcon .sl{display:none}.tourRow small{font-size:9px}}
-@media(prefers-reduced-motion:reduce){.sideIcon,.tourRow{animation:none}#tournamentPanel{transition:none}}
+@media(max-height:760px){#tournamentPanel{bottom:100px}.tourRow{padding:5px 7px}}
+@media(max-height:640px){.tourRow small{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.tourRow{animation:none}#tournamentPanel{transition:none}}
+.aiOrbSystem,.aiOrb,.orbPanel,.orbTrails,#sideIconRail,.sideIcon,.orbit,#magicLayer{display:none!important}
 </style></head><body>
-<div id="scrollProgress"></div><div class="orbit o1" aria-hidden="true"></div><div class="orbit o2" aria-hidden="true"></div><main class="wrap">
-<div class="stage rise"><div class="aiOrbSystem" aria-hidden="true"><svg class="orbTrails" viewBox="0 0 400 520" preserveAspectRatio="none"><path d="M338 196 C 280 130, 170 90, 62 66"/><path d="M348 186 C 360 130, 356 92, 350 58"/><path d="M330 210 C 240 200, 120 205, 48 218"/><path d="M344 228 C 362 262, 360 292, 356 318"/><path d="M332 240 C 250 320, 140 350, 66 372"/><path d="M340 252 C 350 340, 344 390, 338 424"/><circle cx="62" cy="66" r="3.5"/><circle cx="350" cy="58" r="3.5"/><circle cx="48" cy="218" r="3.5"/><circle cx="356" cy="318" r="3.5"/><circle cx="66" cy="372" r="3.5"/><circle cx="338" cy="424" r="3.5"/><path d="M334 204 C 250 170, 130 150, 54 142"/><path d="M342 246 C 356 320, 356 368, 354 402"/><circle cx="54" cy="142" r="3.5"/><circle cx="354" cy="402" r="3.5"/></svg><div class="orbPanel photo op1"><i></i><i></i><i></i><i></i></div><div class="orbPanel icon op2"><span><span class="oi">▶️</span><span class="ol">LIVE</span></span></div><div class="orbPanel icon op3"><span><span class="oi">💬</span><span class="ol">MESSAGE</span></span></div><div class="orbPanel icon op4"><span><span class="oi">📞</span><span class="ol">CALL</span></span></div><div class="orbPanel icon op5"><span><span class="oi">✉️</span><span class="ol">MAIL</span></span></div><div class="orbPanel icon op6"><span><span class="oi">🌐</span><span class="ol">GLOBE</span></span></div><div class="orbPanel chart"><span><span class="bars"><i></i><i></i><i></i><i></i></span><span class="ol">CHART</span></span></div><div class="orbPanel flow"><span><span class="nodes"><i></i><i></i><i></i></span><span class="ol">WORKFLOW</span></span></div><div class="aiOrb">AI</div></div><div class="avatar" id="av"><img src="liza.png" alt="Lisa"><span class="eyes" aria-hidden="true"></span><span class="mouth" aria-hidden="true"></span></div></div>
+<div id="scrollProgress"></div><main class="wrap">
+<div class="stage rise"><div class="avatar" id="av"><img src="liza.png" alt="Lisa"><span class="eyes" aria-hidden="true"></span><span class="mouth" aria-hidden="true"></span></div></div>
 <h1 class="rise">Lisa</h1>
 <p class="sub rise">আপনারই লিসা — মিষ্টি করে, সবসময় আপনার পাশে আছি প্রিয় স্যার 💗🌸</p>
 <div class="wave rise" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -624,7 +551,7 @@ body.speaking .orbPanel,body.thinking .orbPanel{animation-duration:3.4s;box-shad
 <a class="supportItem" href="https://wa.me/8801624047104" target="_blank" rel="noopener" style="animation-delay:.07s"><b class="n">২</b><span>Mushfiq স্যার<small>Management · Hosting · 01624047104</small></span><span class="wa">💬</span></a>
 <a class="supportItem" href="https://wa.me/8801950035042" target="_blank" rel="noopener" style="animation-delay:.14s"><b class="n">৩</b><span>Payment Support<small>Payment · Hosting · Point Table · 01950035042</small></span><span class="wa">💬</span></a>
 <a class="supportItem" href="https://wa.me/8801348276585" target="_blank" rel="noopener" style="animation-delay:.21s"><b class="n">৪</b><span>Hosting &amp; Point Table<small>01348276585</small></span><span class="wa">💬</span></a></aside>
-<nav id="sideIconRail" aria-label="Channel and tournament shortcuts"><a class="sideIcon yt" href="https://youtube.com/@mextanimesports?si=EINK6Db0qi8-J3Jk" target="_blank" rel="noopener" aria-label="MEX TANIM ESPORTS YouTube channel"><span><span class="si">▶️</span><span class="sl">YouTube</span></span></a><a class="sideIcon wa" href="https://whatsapp.com/channel/0029Vb6F0j54Y9lssQHIcv0s" target="_blank" rel="noopener" aria-label="MEX TANIM ESPORTS WhatsApp channel"><span><span class="si">💬</span><span class="sl">WhatsApp</span></span></a><button class="sideIcon tour" id="tournamentIcon" type="button" aria-label="Available tournaments দেখুন"><span><span class="si">🏆</span><span class="sl">Tour</span></span></button><button class="sideIcon live" id="liveIcon" type="button" aria-label="Live tournament দেখুন"><span><span class="si">🔴</span><span class="sl">Live</span></span></button></nav><aside id="tournamentPanel" aria-label="Available tournaments"><button id="tournamentClose" class="panelX" type="button" aria-label="Tournament panel বন্ধ করুন">✕</button><h3 id="tournamentTitle">🏆 Available Tournaments স্যার</h3><div id="tournamentList"></div><a id="liveWatch" class="liveWatch" href="https://youtube.com/@mextanimesports?si=EINK6Db0qi8-J3Jk" target="_blank" rel="noopener" style="display:none">▶️ YouTube-এ Live দেখুন স্যার</a></aside><section class="socialDock rise"><div class="dockTitle">🔥 MEX TANIM ESPORTS</div><div class="socialRow">
+<aside id="tournamentPanel" aria-label="Available tournaments"><button id="tournamentClose" class="panelX" type="button" aria-label="Tournament panel বন্ধ করুন">✕</button><h3 id="tournamentTitle">🏆 Available Tournaments স্যার</h3><div id="tournamentList"></div><a id="liveWatch" class="liveWatch" href="https://youtube.com/@mextanimesports?si=EINK6Db0qi8-J3Jk" target="_blank" rel="noopener" style="display:none">▶️ YouTube-এ Live দেখুন স্যার</a></aside><section class="socialDock rise"><div class="dockTitle">🔥 MEX TANIM ESPORTS</div><div class="socialRow">
 <a href="https://whatsapp.com/channel/0029Vb6F0j54Y9lssQHIcv0s" target="_blank" rel="noopener"><b>1</b> 💬 WhatsApp</a>
 <a href="https://youtube.com/@mextanimesports?si=EINK6Db0qi8-J3Jk" target="_blank" rel="noopener" style="animation-delay:.08s"><b>2</b> ▶️ YouTube</a>
 <a href="https://www.facebook.com/share/1EG7j6hYqr/" target="_blank" rel="noopener" style="animation-delay:.16s"><b>3</b> 📘 Facebook</a>
@@ -677,14 +604,7 @@ function magicItemsFor(t){const x=(t||'').toLowerCase();
  if(/admin|support|management|whatsapp|সমস্যা|point|hosting/.test(x))return[['🛟','SUPPORT'],['💬','WHATSAPP'],['👨‍💼','ADMIN'],['✅','SOLVE'],['🌸','LISA']];
  if(/store|shop|gadget|watch|wallet|কিন/.test(x))return[['🛍️','STORE'],['🎧','GAMING'],['⌚','WATCH'],['👛','WALLET'],['✦','MEX']];
  return[['✦','AI'],['💡','ANSWER'],['🌸','LISA'],['🏆','MEX'],['💬','SUPPORT']]}
-function spawnMagic(t){const layer=$('magicLayer');if(!layer)return;layer.innerHTML='';
- const trail=document.createElement('div');trail.className='magicTrail';layer.appendChild(trail);
- magicItemsFor(t).forEach((it,i)=>{const el=document.createElement('div');el.className='magicEl p'+(i+1);
-  el.style.animationDelay=(i*.16)+'s,'+(0.72+i*.16)+'s';
-  el.innerHTML='<span class="mi">'+it[0]+'</span><span class="ml">'+it[1]+'</span>';layer.appendChild(el)});
- for(let i=0;i<14;i++){const p=document.createElement('span');p.className='magicParticle';
-  p.style.left=(8+((i*37)%84))+'%';p.style.top=(62-((i*13)%34))+'%';p.style.animationDelay=(i*.11)+'s';layer.appendChild(p)}
- layer.classList.add('show')}
+function spawnMagic(t){/* extra floating icons removed 2026-12-27 19:30 +06 - clean, no overlap */clearMagic()}
 function clearMagic(){const layer=$('magicLayer');if(layer){layer.classList.remove('show');layer.innerHTML=''}}
 
 let answerHideTimer=null;
