@@ -3946,4 +3946,71 @@ h1{order:3;font-size:30px;line-height:1;margin:3px 0 0}
   .forEach(function(el){el.remove()});
 })();
 </script>
+
+<!-- Smooth one-click page transitions, no home flicker — owner 2026-12-27 21:10 +06 -->
+<style>
+/* Destination pages always above Tools page: crossfade, never home flash between */
+#archerPanel{z-index:130!important;will-change:transform,opacity;backface-visibility:hidden;
+ transition:opacity .42s cubic-bezier(.22,1,.36,1),transform .42s cubic-bezier(.22,1,.36,1),visibility 0s linear .42s!important}
+#archerPanel.open{transition:opacity .42s cubic-bezier(.22,1,.36,1),transform .42s cubic-bezier(.22,1,.36,1),visibility 0s!important}
+#archerPanel.hold{opacity:1!important;visibility:visible!important;pointer-events:none!important;transform:translate(-50%,0) scale(1)!important}
+.toolCat{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#instantPage{z-index:149!important;will-change:opacity}
+#answerPage{z-index:150!important;will-change:opacity}
+#jarvisPanel{z-index:145!important;will-change:transform,opacity;backface-visibility:hidden}
+#supportPop,#tournamentPanel{z-index:145!important;will-change:transform,opacity}
+#contactPop{z-index:146!important;will-change:transform,opacity}
+#phoneCtlPage{z-index:160!important}
+#phoneCtlPage.open{animation:pcFade .3s ease both}
+.pcCard{will-change:transform,opacity}
+/* Pause heavy home animation while any page is open: no jhir-jhir repaint */
+body.pageOpen .lisaSocialOrbit,body.pageOpen .arcWires,body.pageOpen .avatar,
+body.pageOpen .wave i,body.pageOpen .stage::before,body.pageOpen .stage::after{
+ animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){#archerPanel{transition:none!important}}
+</style>
+<script>
+(function(){
+ var $=function(id){return document.getElementById(id)};
+ var tools=$('archerPanel');
+ var destIds=['answerPage','instantPage','jarvisPanel','supportPop','contactPop','tournamentPanel','phoneCtlPage'];
+ var holdTimer=null;
+ function destOpen(){return destIds.some(function(id){var el=$(id);return el&&el.classList.contains('open')})}
+ function syncBody(){
+  var any=destOpen()||(tools&&tools.classList.contains('open'));
+  document.body.classList.toggle('pageOpen',!!any);
+ }
+ /* Tool click: hold Tools page visually until destination page is open
+    above it, then close Tools underneath — home never flashes between. */
+ document.addEventListener('click',function(e){
+  var btn=e.target.closest&&e.target.closest('.archerTool');
+  if(btn&&tools&&tools.classList.contains('open')){
+   tools.classList.add('hold');
+   clearTimeout(holdTimer);
+   holdTimer=setTimeout(function(){
+    tools.classList.remove('hold','open');syncBody();
+   },1400);
+  }
+ },true);
+ /* When destination opens, release hold after its fade-in completes */
+ var mo=new MutationObserver(function(){
+  syncBody();
+  if(tools&&tools.classList.contains('hold')&&destOpen()){
+   clearTimeout(holdTimer);
+   holdTimer=setTimeout(function(){
+    tools.classList.remove('hold','open');syncBody();
+   },460);
+  }
+  /* Instant page crossfades under answer page, then closes */
+  var ap=$('answerPage'),ip=$('instantPage');
+  if(ap&&ip&&ap.classList.contains('open')&&ip.classList.contains('open')){
+   setTimeout(function(){ip.classList.remove('open');syncBody()},460);
+  }
+ });
+ destIds.concat(['archerPanel']).forEach(function(id){
+  var el=$(id);if(el)mo.observe(el,{attributes:true,attributeFilter:['class']});
+ });
+ syncBody();
+})();
+</script>
 </body></html>
