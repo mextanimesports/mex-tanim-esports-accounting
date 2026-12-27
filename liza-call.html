@@ -1,16 +1,11 @@
 <!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Liza Voice Call — MEX TANIM ESPORTS</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="liza-bg.jpg"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--green:#16c784;--pink:#ff6fae;--ink:#eafff5}
 html,body{height:100%}
 body{margin:0;font-family:'Hind Siliguri',system-ui,sans-serif;color:var(--ink);overflow-x:hidden;background:#04150e}
-.bg{position:fixed;inset:0;background:radial-gradient(720px 520px at 85% -10%,rgba(255,111,174,.38),transparent 60%),radial-gradient(820px 620px at -15% 110%,rgba(22,199,132,.42),transparent 60%),linear-gradient(160deg,#06281c,#0a3a28 52%,#04150e);animation:bgMove 14s ease-in-out infinite alternate}
-@keyframes bgMove{from{filter:hue-rotate(0deg) brightness(1)}to{filter:hue-rotate(-14deg) brightness(1.12)}}
-.orb{position:fixed;border-radius:50%;filter:blur(2px);opacity:.5;animation:floaty 7s ease-in-out infinite}
-.orb.a{width:120px;height:120px;left:-40px;top:16%;background:radial-gradient(circle at 35% 30%,#8ff5c8,#16c784)}
-.orb.b{width:80px;height:80px;right:-24px;top:58%;background:radial-gradient(circle at 35% 30%,#ffd3e6,#ff6fae);animation-delay:-3s}
 @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-22px)}}
 .wrap{position:relative;min-height:100dvh;max-width:520px;margin:0 auto;padding:26px 20px 30px;display:flex;flex-direction:column;align-items:center;perspective:900px}
 .rise{opacity:0;transform:translateY(26px) rotateX(14deg);animation:rise .9s cubic-bezier(.2,.9,.25,1.2) forwards}
@@ -41,7 +36,6 @@ body.listening .wave i{animation:waveBar 1.5s ease-in-out infinite;opacity:.85}
 .card a{display:inline-block;margin-top:10px;padding:11px 22px;border-radius:999px;background:linear-gradient(135deg,#22e59a,#0d9d68);color:#fff;text-decoration:none;font-weight:700;animation:callPulse 1.8s ease-in-out infinite}
 .card button{padding:11px 22px;font-size:15px;margin-top:10px;background:linear-gradient(135deg,#ff8fbc,#e0447f)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
-.chip{padding:8px 14px;border-radius:999px;background:rgba(22,199,132,.2);border:1px solid rgba(143,245,200,.5);font-weight:700;animation:cardIn .6s both}
 .tgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
 .tcard{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:14px 10px;text-align:center;backdrop-filter:blur(14px);animation:cardIn .65s cubic-bezier(.2,.9,.3,1.25) both}
 .tcard .ic{font-size:30px;animation:floaty 3.5s ease-in-out infinite}
@@ -75,8 +69,6 @@ body.listening .avatar{animation:listenTilt 3.4s ease-in-out infinite}
 body.thinking .avatar{animation:breathe 2.4s ease-in-out infinite}
 body.speaking h1{margin-top:2px}
 
-.sparkle{position:fixed;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle,#fff,#8ff5c8 55%,transparent 72%);opacity:0;animation:spark 5s ease-in-out infinite;pointer-events:none;z-index:1}
-@keyframes spark{0%,100%{opacity:0;transform:translateY(12px) scale(.6)}45%{opacity:.95}60%{opacity:.5;transform:translateY(-26px) scale(1.25)}}
 .socialDock,.mgmtDock{width:100%;margin-top:22px;text-align:center;animation-delay:.85s}
 .dockTitle{font-family:Manrope,sans-serif;font-weight:800;letter-spacing:.14em;font-size:12px;opacity:.9;margin-bottom:10px}
 .socialRow{display:flex;flex-wrap:wrap;gap:9px;justify-content:center}
@@ -134,12 +126,6 @@ h1{margin-top:8px}
 
 /* Holographic AI theme (owner references 2026-12-27) — transform/opacity only, no lag */
 body{background:#020812}
-.bg{animation:none;background:radial-gradient(620px 460px at 82% -8%,rgba(124,58,237,.42),transparent 62%),radial-gradient(680px 520px at 8% 104%,rgba(0,190,255,.30),transparent 62%),radial-gradient(520px 420px at 50% 42%,rgba(22,199,132,.20),transparent 65%),linear-gradient(165deg,#020812,#071a33 48%,#03140d)}
-.bg::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,229,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,255,.07) 1px,transparent 1px);background-size:44px 44px;transform:perspective(700px) rotateX(58deg) scale(1.6);transform-origin:50% 100%;opacity:.55;animation:gridDrift 9s linear infinite}
-.bg::after{content:"";position:absolute;left:50%;top:21%;width:min(88vw,390px);aspect-ratio:1;border-radius:50%;transform:translateX(-50%);background:repeating-radial-gradient(circle,transparent 0 34px,rgba(0,229,255,.13) 35px 36px),repeating-conic-gradient(from 0deg,rgba(0,229,255,.10) 0 2deg,transparent 2deg 24deg);border:1px solid rgba(0,229,255,.28);box-shadow:0 0 70px rgba(0,190,255,.25),inset 0 0 70px rgba(124,58,237,.28);animation:globeSpin 26s linear infinite;opacity:.8}
-@keyframes gridDrift{from{background-position:0 0}to{background-position:0 44px}}
-@keyframes globeSpin{to{transform:translateX(-50%) rotate(360deg)}}
-.orb{filter:none;opacity:.35}.sparkle{will-change:transform,opacity}
 .card,.tcard,#status,.socialRow a{backdrop-filter:none;background:linear-gradient(145deg,rgba(0,229,255,.13),rgba(124,58,237,.12) 55%,rgba(22,199,132,.12));border-color:rgba(0,229,255,.42);box-shadow:0 18px 42px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.28),0 0 24px rgba(0,190,255,.16)}
 .holoTag{position:absolute;z-index:3;padding:7px 11px;border-radius:12px;font-family:Manrope,sans-serif;font-size:11px;font-weight:800;letter-spacing:.08em;color:#dff9ff;background:linear-gradient(145deg,rgba(0,229,255,.20),rgba(124,58,237,.20));border:1px solid rgba(0,229,255,.55);box-shadow:0 12px 28px rgba(0,0,0,.35),0 0 20px rgba(0,190,255,.25);animation:holoFloat 4.6s ease-in-out infinite;pointer-events:none;white-space:nowrap}
 .holoTag.t1{left:-8px;top:16%}.holoTag.t2{right:-8px;top:30%;animation-delay:-1.4s}.holoTag.t3{left:-4px;top:58%;animation-delay:-2.6s}.holoTag.t4{right:-4px;top:72%;animation-delay:-.8s}
@@ -173,64 +159,30 @@ h1{margin-top:6px}
 
 /* Purple hologram globe BG — owner reference 2026-12-27 16:29 */
 body{background:#0d0620}
-.bg{background:radial-gradient(640px 480px at 50% 18%,rgba(168,85,247,.50),transparent 62%),radial-gradient(720px 560px at 88% -6%,rgba(124,58,237,.45),transparent 60%),radial-gradient(680px 540px at 4% 104%,rgba(76,29,149,.55),transparent 62%),linear-gradient(165deg,#160a33,#0d0620 52%,#070313)}
-.bg::before{background:linear-gradient(rgba(192,132,252,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(192,132,252,.10) 1px,transparent 1px);background-size:42px 42px}
-.bg::after{top:16%;border-color:rgba(216,180,254,.45);background:repeating-radial-gradient(circle,transparent 0 32px,rgba(216,180,254,.16) 33px 34px),repeating-conic-gradient(from 0deg,rgba(192,132,252,.14) 0 2deg,transparent 2deg 20deg);box-shadow:0 0 90px rgba(168,85,247,.45),inset 0 0 80px rgba(124,58,237,.40)}
-.globe{position:fixed;left:50%;top:15%;width:min(82vw,360px);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;border:1.5px solid rgba(233,213,255,.75);box-shadow:0 0 60px rgba(168,85,247,.65),inset 0 0 60px rgba(168,85,247,.35);pointer-events:none;z-index:0;animation:globePulse 5s ease-in-out infinite}
-.globe::before,.globe::after{content:"";position:absolute;inset:0;border-radius:50%;border:1px solid rgba(216,180,254,.55)}
-.globe::before{transform:scaleX(.42);animation:meridian 9s ease-in-out infinite alternate}
-.globe::after{transform:scaleY(.42);animation:parallel 11s ease-in-out infinite alternate}
-@keyframes globePulse{0%,100%{opacity:.75}50%{opacity:1}}
-@keyframes meridian{from{transform:scaleX(.18)}to{transform:scaleX(.78)}}
-@keyframes parallel{from{transform:scaleY(.20)}to{transform:scaleY(.72)}}
-.panel{position:fixed;z-index:0;pointer-events:none;border:1.5px solid rgba(216,180,254,.55);border-radius:10px;background:linear-gradient(160deg,rgba(168,85,247,.14),rgba(124,58,237,.05));box-shadow:0 0 24px rgba(168,85,247,.35),inset 0 0 18px rgba(168,85,247,.18);animation:panelFloat 6s ease-in-out infinite;will-change:transform,opacity}
-.panel::before{content:"";position:absolute;left:10px;right:10px;bottom:10px;height:38%;background:linear-gradient(to top,rgba(233,213,255,.75) 0 3px,transparent 3px),repeating-linear-gradient(90deg,rgba(216,180,254,.65) 0 4px,transparent 4px 11px);background-size:100% 100%,100% 72%;background-repeat:no-repeat;background-position:bottom left;opacity:.8}
-.panel::after{content:"";position:absolute;left:10px;top:9px;width:34%;height:7px;border-radius:99px;background:rgba(233,213,255,.85);box-shadow:0 13px 0 rgba(216,180,254,.45)}
-.panel.p1{width:74px;height:96px;left:4%;top:13%}
-.panel.p2{width:64px;height:80px;right:5%;top:10%;animation-delay:-2s}
-.panel.p3{width:88px;height:64px;right:3%;top:34%;animation-delay:-4s}
-.panel.p4{width:70px;height:88px;left:3%;top:42%;animation-delay:-1s}
-.panel.p5{width:58px;height:58px;right:10%;top:56%;animation-delay:-3s}
-@keyframes panelFloat{0%,100%{transform:translateY(0) rotate(-1deg);opacity:.75}50%{transform:translateY(-14px) rotate(1.5deg);opacity:1}}
 .holoTag{color:#f3e8ff;background:linear-gradient(145deg,rgba(168,85,247,.28),rgba(76,29,149,.28));border-color:rgba(216,180,254,.75);box-shadow:0 12px 28px rgba(0,0,0,.35),0 0 22px rgba(168,85,247,.45)}
-.sparkle{background:radial-gradient(circle,#fff,#d8b4fe 55%,transparent 72%)}
-.orb.a{background:radial-gradient(circle at 35% 30%,#e9d5ff,#9333ea)}
-.orb.b{background:radial-gradient(circle at 35% 30%,#f5d0fe,#c026d3)}
 #supportBtn{background:linear-gradient(145deg,rgba(168,85,247,.95),rgba(109,40,217,.95));box-shadow:0 18px 42px rgba(0,0,0,.45),0 0 30px rgba(168,85,247,.55)}
-@media(max-width:380px){.panel.p3,.panel.p5{display:none}.panel{opacity:.6}}
-@media(prefers-reduced-motion:reduce){.panel,.globe,.globe::before,.globe::after{animation:none}}
 
 /* Blue hologram globe on chip circuit BG — owner reference 2026-12-27 16:29 */
 body{background:#020b1d}
-.bg{background:radial-gradient(640px 480px at 50% 16%,rgba(0,190,255,.42),transparent 62%),radial-gradient(720px 560px at 88% -6%,rgba(124,58,237,.40),transparent 60%),radial-gradient(680px 540px at 4% 104%,rgba(0,90,200,.45),transparent 62%),linear-gradient(165deg,#03142e,#020b1d 52%,#0d0620)}
-.bg::before{background:linear-gradient(rgba(56,189,248,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,.10) 1px,transparent 1px);background-size:42px 42px}
-.bg::after{border-color:rgba(125,211,252,.45);background:repeating-radial-gradient(circle,transparent 0 32px,rgba(56,189,248,.16) 33px 34px),repeating-conic-gradient(from 0deg,rgba(56,189,248,.13) 0 2deg,transparent 2deg 20deg);box-shadow:0 0 90px rgba(0,190,255,.45),inset 0 0 80px rgba(124,58,237,.35)}
-.circuit{position:fixed;left:-20%;right:-20%;bottom:-6%;height:46%;z-index:0;pointer-events:none;transform:perspective(620px) rotateX(62deg);transform-origin:50% 100%;opacity:.85;background:
- radial-gradient(circle at 18% 30%,#7dd3fc 0 3px,transparent 4px),radial-gradient(circle at 72% 22%,#38bdf8 0 3px,transparent 4px),radial-gradient(circle at 46% 58%,#a855f7 0 3px,transparent 4px),radial-gradient(circle at 86% 66%,#7dd3fc 0 3px,transparent 4px),radial-gradient(circle at 28% 78%,#38bdf8 0 3px,transparent 4px),
- repeating-linear-gradient(90deg,transparent 0 54px,rgba(56,189,248,.34) 55px 57px,transparent 58px 112px),
- repeating-linear-gradient(0deg,transparent 0 38px,rgba(56,189,248,.28) 39px 41px,transparent 42px 82px),
- linear-gradient(180deg,transparent,rgba(0,90,200,.20));
- background-size:180px 140px,220px 160px,200px 150px,240px 170px,190px 150px,112px 100%,100% 82px,100% 100%;
- animation:circuitFlow 7s linear infinite;will-change:background-position,opacity}
-@keyframes circuitFlow{from{background-position:0 0,0 0,0 0,0 0,0 0,0 0,0 0,0 0}to{background-position:0 140px,0 160px,0 150px,0 170px,0 150px,112px 0,0 82px,0 0}}
-.chip{position:fixed;left:50%;top:47%;width:min(72vw,300px);height:26px;transform:translateX(-50%) perspective(500px) rotateX(58deg);z-index:0;pointer-events:none;border-radius:8px;background:linear-gradient(180deg,#0b2a52,#04142e);border:1px solid rgba(125,211,252,.8);box-shadow:0 0 34px rgba(0,190,255,.75),0 18px 34px rgba(0,0,0,.55),inset 0 0 18px rgba(56,189,248,.45);animation:chipGlow 3.8s ease-in-out infinite}
-.chip::before,.chip::after{content:"";position:absolute;left:6%;right:6%;height:5px;background:repeating-linear-gradient(90deg,#7dd3fc 0 5px,transparent 5px 13px);opacity:.9}
-.chip::before{top:-7px}.chip::after{bottom:-7px}
-@keyframes chipGlow{0%,100%{opacity:.78}50%{opacity:1}}
-.globe{border-color:rgba(186,230,253,.85);box-shadow:0 0 70px rgba(0,190,255,.70),inset 0 0 66px rgba(124,58,237,.38);background:radial-gradient(circle at 38% 30%,rgba(186,230,253,.20),transparent 42%),repeating-linear-gradient(0deg,transparent 0 17px,rgba(56,189,248,.18) 18px),repeating-linear-gradient(90deg,transparent 0 17px,rgba(56,189,248,.14) 18px)}
-.globe::before,.globe::after{border-color:rgba(125,211,252,.60)}
-.panel{border-color:rgba(125,211,252,.55);background:linear-gradient(160deg,rgba(0,190,255,.14),rgba(124,58,237,.08));box-shadow:0 0 24px rgba(0,190,255,.35),inset 0 0 18px rgba(56,189,248,.18)}
-.panel::before{background:linear-gradient(to top,rgba(186,230,253,.75) 0 3px,transparent 3px),repeating-linear-gradient(90deg,rgba(125,211,252,.65) 0 4px,transparent 4px 11px);background-size:100% 100%,100% 72%;background-repeat:no-repeat;background-position:bottom left}
-.panel::after{background:rgba(186,230,253,.85);box-shadow:0 13px 0 rgba(125,211,252,.45)}
 .holoTag{color:#e0f2fe;background:linear-gradient(145deg,rgba(0,190,255,.28),rgba(124,58,237,.28));border-color:rgba(125,211,252,.75);box-shadow:0 12px 28px rgba(0,0,0,.35),0 0 22px rgba(0,190,255,.45)}
-.sparkle{background:radial-gradient(circle,#fff,#7dd3fc 55%,transparent 72%)}
-.orb.a{background:radial-gradient(circle at 35% 30%,#bae6fd,#0284c7)}
-.orb.b{background:radial-gradient(circle at 35% 30%,#e9d5ff,#9333ea)}
 #supportBtn{background:linear-gradient(145deg,rgba(0,160,255,.95),rgba(124,58,237,.95));box-shadow:0 18px 42px rgba(0,0,0,.45),0 0 30px rgba(0,190,255,.55)}
 .stage::after{background:radial-gradient(ellipse at center,rgba(0,190,255,.48),rgba(168,85,247,.22) 52%,transparent 72%)}
-@media(prefers-reduced-motion:reduce){.circuit,.chip{animation:none}}
+
+/* Actual owner blue globe circuit photo BG — old synthetic BG removed 2026-12-27 */
+body{background:#020b1d}
+.bg{position:fixed;inset:-4%;z-index:0;overflow:hidden;background:#020b1d;pointer-events:none}
+.bg::before{content:"";position:absolute;inset:0;background:url('liza-bg.jpg') center center/cover no-repeat;transform:scale(1.06);animation:bgPhotoZoom 18s ease-in-out infinite alternate;will-change:transform}
+.bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(1,8,24,.60),rgba(1,10,28,.36) 38%,rgba(1,8,22,.70) 78%,rgba(1,6,18,.93)),radial-gradient(620px 460px at 50% 34%,rgba(0,190,255,.10),transparent 65%);animation:bgPhotoPulse 7s ease-in-out infinite alternate;will-change:opacity}
+@keyframes bgPhotoZoom{from{transform:scale(1.04) translateY(0)}to{transform:scale(1.12) translateY(-1.2%)}}
+@keyframes bgPhotoPulse{from{opacity:.88}to{opacity:1}}
+.wrap{z-index:1}
+h1,.sub,.note,.dockTitle{text-shadow:0 3px 18px rgba(0,0,0,.85),0 1px 4px rgba(0,0,0,.9)}
+#status,#heard{background:rgba(2,18,40,.66);border-color:rgba(125,211,252,.55);box-shadow:0 14px 34px rgba(0,0,0,.42)}
+.card,.tcard,.socialRow a{background:linear-gradient(145deg,rgba(2,24,52,.72),rgba(18,8,48,.66));border-color:rgba(125,211,252,.48)}
+.ring{display:none}
+@media(prefers-reduced-motion:reduce){.bg::before,.bg::after{animation:none}}
 </style></head><body>
-<div class="bg"></div><div class="circuit"></div><div class="chip"></div><div class="globe"></div><div class="panel p1"></div><div class="panel p2"></div><div class="panel p3"></div><div class="panel p4"></div><div class="panel p5"></div><div class="orb a"></div><div class="orb b"></div><span class="sparkle" style="left:12%;top:18%;animation-delay:0s"></span><span class="sparkle" style="left:84%;top:14%;animation-delay:1.2s"></span><span class="sparkle" style="left:70%;top:38%;animation-delay:2.1s"></span><span class="sparkle" style="left:18%;top:62%;animation-delay:2.8s"></span><span class="sparkle" style="left:90%;top:72%;animation-delay:0.6s"></span><span class="sparkle" style="left:38%;top:8%;animation-delay:1.7s"></span>
+<div class="bg" aria-hidden="true"></div>
 <main class="wrap">
 <div class="stage rise"><div class="ring"></div><div class="ring r2"></div><span class="holoTag t1">🤖 AI ASSISTANT</span><span class="holoTag t2">🏆 TOURNAMENT</span><span class="holoTag t3">💳 PAYMENT</span><span class="holoTag t4">🎧 24/7 SUPPORT</span><div class="avatar" id="av"><img src="liza.png" alt="Liza"></div></div>
 <h1 class="rise">Liza</h1>
