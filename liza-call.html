@@ -1379,4 +1379,278 @@ function startRec(){return new Promise(resolve=>{const SR=window.SpeechRecogniti
  };
 })();
 </script>
+<!-- Jarvis + Archer phone skills — owner videos 2026-12-27 20:07 +06, web-possible, perfect position, no hijibiji -->
+<style>
+/* Blue Jarvis HUD accents on light BG */
+.aiOrbSystem{background:linear-gradient(rgba(14,165,233,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(14,165,233,.055) 1px,transparent 1px);background-size:34px 34px}
+.aiOrb{background:radial-gradient(circle at 34% 28%,#fff 0 7%,#a5f3fc 18%,#38bdf8 45%,#2563eb 76%,#172554);box-shadow:0 0 34px rgba(56,189,248,.85),0 0 82px rgba(37,99,235,.5),inset 0 -14px 28px rgba(23,37,84,.55),inset 0 10px 22px rgba(255,255,255,.7)}
+.aiOrb::before{border-color:rgba(56,189,248,.75);border-top-color:#fff}
+.aiOrb::after{border-color:rgba(37,99,235,.4);border-left-color:#22d3ee;border-right-color:transparent}
+body.jarvis-male .aiOrb{background:radial-gradient(circle at 34% 28%,#e0f2fe 0 6%,#60a5fa 22%,#1d4ed8 58%,#020617);box-shadow:0 0 38px rgba(59,130,246,.95),0 0 90px rgba(29,78,216,.6),inset 0 -14px 28px rgba(2,6,23,.7),inset 0 10px 22px rgba(255,255,255,.55)}
+.orbTrails path{stroke:rgba(14,165,233,.62);filter:drop-shadow(0 0 5px rgba(56,189,248,.85))}
+.orbPanel{border-color:rgba(14,165,233,.78);color:#075985;box-shadow:0 12px 28px rgba(2,132,199,.26),0 0 20px rgba(56,189,248,.48),inset 0 0 16px rgba(255,255,255,.8)}
+.orbPanel .bars i{background:linear-gradient(#67e8f9,#2563eb)}
+#archerToolsBtn,#archerHud{border-color:rgba(14,165,233,.55);color:#075985}
+/* Top-center mini dock: Camera / Screen / Transcript / Stop — between Tools and HUD */
+#jarvisDock{position:fixed;left:50%;top:9px;transform:translateX(-50%);z-index:82;display:flex;gap:5px}
+#jarvisDock button{width:38px;height:42px;padding:3px 0 2px;border-radius:13px;border:1px solid rgba(14,165,233,.65);background:rgba(255,255,255,.86);color:#075985;font:800 7px Manrope,sans-serif;line-height:1.1;box-shadow:0 10px 24px rgba(2,132,199,.24),0 0 16px rgba(56,189,248,.35);backdrop-filter:blur(10px);animation:archerIn .6s cubic-bezier(.22,1,.36,1) both}
+#jarvisDock button span{display:block;font-size:16px;line-height:1.15}
+#jarvisDock button:active{transform:scale(.92)}
+#jarvisDock #jarvisStopBtn{border-color:rgba(239,68,68,.7);color:#b91c1c;background:rgba(255,241,242,.9)}
+/* Memory / Chat / Soul / Setting nodes connected to Lisa core */
+.jarvisNode{position:fixed;z-index:3;width:56px;padding:6px 2px 5px;border-radius:14px;border:1px solid rgba(14,165,233,.75);background:linear-gradient(150deg,rgba(255,255,255,.92),rgba(224,242,254,.78));color:#075985;font:900 7.5px Manrope,sans-serif;letter-spacing:.05em;text-align:center;box-shadow:0 12px 28px rgba(2,132,199,.26),0 0 18px rgba(56,189,248,.45);animation:orbPanelFloat 4.6s ease-in-out infinite}
+.jarvisNode span{display:block;font-size:16px;line-height:1.1}
+.jarvisNode::after{content:"";position:absolute;top:50%;width:26px;border-top:1.5px dashed rgba(14,165,233,.75);filter:drop-shadow(0 0 4px rgba(56,189,248,.9))}
+.jarvisNode.n-memory{left:calc(50% - 128px);top:86px}.jarvisNode.n-memory::after{left:100%}
+.jarvisNode.n-chat{right:calc(50% - 128px);top:86px;animation-delay:.5s}.jarvisNode.n-chat::after{right:100%}
+.jarvisNode.n-soul{left:calc(50% - 132px);top:154px;animation-delay:1s}.jarvisNode.n-soul::after{left:100%}
+.jarvisNode.n-setting{right:calc(50% - 132px);top:154px;animation-delay:1.5s}.jarvisNode.n-setting::after{right:100%}
+/* Jarvis result panel — one panel only, above answer area, left of support PNG */
+#jarvisPanel{position:fixed;left:10px;bottom:112px;z-index:84;width:min(322px,calc(100vw - 104px));max-height:54dvh;overflow:auto;padding:12px;border-radius:20px;background:linear-gradient(155deg,rgba(255,255,255,.96),rgba(224,242,254,.94));border:1px solid rgba(14,165,233,.75);box-shadow:0 26px 64px rgba(2,132,199,.34),0 0 34px rgba(56,189,248,.45);color:#0c4a6e;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(16px) scale(.96);transform-origin:bottom left;transition:.34s cubic-bezier(.22,1,.36,1)}
+#jarvisPanel.open{opacity:1;visibility:visible;pointer-events:auto;transform:none}
+#jarvisPanel h3{margin:0 34px 3px 0;color:#082f49;font-size:15px}
+#jarvisPanel .jsub{margin:0 0 9px;color:#0284c7;font-size:10.5px;font-weight:800;letter-spacing:.04em}
+#jarvisClose{position:absolute;right:8px;top:8px;width:28px;height:28px;padding:0;border-radius:50%;background:#e0f2fe;color:#0369a1;font-size:14px;font-weight:900}
+.jrow{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;margin-top:7px;border-radius:13px;background:rgba(255,255,255,.82);border:1px solid rgba(14,165,233,.35);font-size:12.5px;animation:jarvisRow .45s cubic-bezier(.22,1,.36,1) both}
+.jrow b{color:#082f49}.jrow .up{color:#059669;font-weight:900}.jrow .down{color:#dc2626;font-weight:900}
+@keyframes jarvisRow{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+.jbtn{display:inline-flex;align-items:center;gap:6px;margin:9px 6px 0 0;padding:9px 13px;border-radius:999px;background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff!important;text-decoration:none;font-size:12.5px;font-weight:800;box-shadow:0 12px 26px rgba(37,99,235,.35)}
+.jbtn.alt{background:linear-gradient(135deg,#7c3aed,#d946ef)}
+.jtext{font-size:13px;line-height:1.55;color:#0c4a6e;white-space:pre-wrap}
+.jstep{display:flex;gap:9px;align-items:center;padding:7px 9px;margin-top:6px;border-radius:12px;background:rgba(224,242,254,.75);border:1px solid rgba(14,165,233,.3);font-size:12px;opacity:.45;transition:.3s}
+.jstep.on{opacity:1;background:#fff;box-shadow:0 8px 20px rgba(2,132,199,.2)}
+.jstep i{width:22px;height:22px;flex:none;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#38bdf8,#2563eb);color:#fff;font-style:normal;font-weight:900;font-size:11px}
+#jarvisPanel video{width:100%;max-height:240px;border-radius:16px;background:#082f49;object-fit:cover;border:1px solid rgba(56,189,248,.8);box-shadow:0 0 24px rgba(56,189,248,.5)}
+.jchart{width:100%;height:120px;margin-top:8px;border-radius:14px;background:linear-gradient(180deg,rgba(8,47,73,.94),rgba(12,74,110,.92));box-shadow:inset 0 0 24px rgba(56,189,248,.35)}
+@media(max-width:380px){#jarvisDock button{width:34px;height:39px}.jarvisNode{width:50px}.jarvisNode.n-memory{left:calc(50% - 118px)}.jarvisNode.n-chat{right:calc(50% - 118px)}.jarvisNode.n-soul{left:calc(50% - 122px)}.jarvisNode.n-setting{right:calc(50% - 122px)}}
+@media(max-height:700px){.jarvisNode.n-soul,.jarvisNode.n-setting{display:none}.jarvisNode.n-memory,.jarvisNode.n-chat{top:76px}#jarvisPanel{bottom:100px;max-height:58dvh}}
+@media(prefers-reduced-motion:reduce){#jarvisDock button,.jarvisNode,.jrow{animation:none}}
+</style>
+<nav id="jarvisDock" aria-label="Lisa Jarvis tools">
+<button id="jarvisCamBtn" type="button"><span>📷</span>Camera</button>
+<button id="jarvisScreenBtn" type="button"><span>🖥️</span>Screen</button>
+<button id="jarvisTranscriptBtn" type="button"><span>📝</span>Transcript</button>
+<button id="jarvisStopBtn" type="button"><span>⏹️</span>Stop AI</button>
+</nav>
+<button class="jarvisNode n-memory" type="button" data-jnode="memory"><span>🧠</span>MEMORY</button>
+<button class="jarvisNode n-chat" type="button" data-jnode="chat"><span>💬</span>CHAT</button>
+<button class="jarvisNode n-soul" type="button" data-jnode="soul"><span>🌸</span>SOUL</button>
+<button class="jarvisNode n-setting" type="button" data-jnode="setting"><span>⚙️</span>SETTING</button>
+<aside id="jarvisPanel" aria-label="Lisa Jarvis panel"><button id="jarvisClose" type="button" aria-label="Panel বন্ধ করুন">✕</button><h3 id="jarvisTitle">✦ Lisa Jarvis</h3><p class="jsub" id="jarvisSub">BLUE HUD · FAST ANSWER</p><div id="jarvisBody"></div></aside>
+<script>
+/* Jarvis/Archer skills — web-possible only. Live data: free public APIs, never invented.
+   Transcript = Lisa answers only; user speech + thought stay hidden (owner rule). */
+(function(){
+ const $id=id=>document.getElementById(id),panel=$id('jarvisPanel'),body=$id('jarvisBody'),title=$id('jarvisTitle'),sub=$id('jarvisSub');
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const say=t=>{try{if(typeof speak==='function')return speak(t,{noContact:true})}catch(e){} const st=$id('status');if(st)st.textContent=t};
+ let camStream=null,screenStream=null,stepTimer=null;
+ function show(t,s,html){title.textContent=t;sub.textContent=s||'BLUE HUD · FAST ANSWER';body.innerHTML=html;panel.classList.add('open');panel.scrollTop=0}
+ function close(){panel.classList.remove('open');clearInterval(stepTimer)}
+ $id('jarvisClose').onclick=()=>{try{clickSound()}catch(e){}close()};
+ function loading(t,steps){show(t,'WORKING · STEP 1/'+steps.length,steps.map((x,i)=>'<div class="jstep'+(i===0?' on':'')+'"><i>'+(i+1)+'</i>'+esc(x)+'</div>').join(''));
+  let i=0;clearInterval(stepTimer);stepTimer=setInterval(()=>{i++;const els=body.querySelectorAll('.jstep');if(i>=els.length){clearInterval(stepTimer);return}els[i].classList.add('on');sub.textContent='WORKING · STEP '+(i+1)+'/'+steps.length},650)}
+ async function fetchJSON(url,ms){const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),ms||9000);
+  try{const r=await fetch(url,{signal:ctl.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(to)}}
+ const cleanQ=q=>String(q||'').replace(/^(lisa|লিসা|jarvis|জার্ভিস)[,\s]*/i,'').trim();
+ function stripCmd(q,words){let x=cleanQ(q);words.forEach(w=>{x=x.replace(w,' ')});return x.replace(/\s+/g,' ').replace(/^(টা|টি|এর|তে|এ|করো|কর|দাও|দেখাও|খোলো|open|search|খুঁজো|বের করো)\s+/i,'').trim()}
+ /* ---- Live tools ---- */
+ async function market(){loading('📈 Market Live',['Free market API connect করছি','BTC · ETH · SOL price নিচ্ছি','Panel সাজাচ্ছি']);
+  try{const d=await fetchJSON('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana&vs_currencies=usd&include_24hr_change=true');
+   const rows=[['₿ Bitcoin','bitcoin'],['Ξ Ethereum','ethereum'],['◎ Solana','solana']].map(([n,k],i)=>{const v=d[k];if(!v)return'';
+    const ch=v.usd_24h_change||0;return '<div class="jrow" style="animation-delay:'+(i*.08)+'s"><span><b>'+n+'</b><br><small>24h '+(ch>=0?'+':'')+ch.toFixed(2)+'%</small></span><span class="'+(ch>=0?'up':'down')+'">$'+Number(v.usd).toLocaleString()+'</span></div>'}).join('');
+   show('📈 Market Live','LIVE · COINGECKO FREE API',rows+'<a class="jbtn" target="_blank" rel="noopener" href="https://www.coingecko.com/">Full Market খুলুন</a>');
+   say('স্যার, Bitcoin এখন '+Math.round(d.bitcoin.usd).toLocaleString()+' dollar, Ethereum '+Math.round(d.ethereum.usd).toLocaleString()+' dollar। Panel-এ live price দিলাম স্যার।');
+  }catch(e){show('📈 Market Live','LIVE DATA UNAVAILABLE','<div class="jtext">স্যার, free market API এখন response দিচ্ছে না, তাই বানানো price বলব না।</div><a class="jbtn" target="_blank" rel="noopener" href="https://www.coingecko.com/">CoinGecko খুলুন</a>');say('স্যার, live market data এখন পাচ্ছি না, বানানো price বলব না স্যার।')}}
+ async function chart(){loading('📊 BTC Chart',['Live chart data নিচ্ছি','Blue HUD chart আঁকছি']);
+  try{const d=await fetchJSON('https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=usd&days=1');
+   const pts=(d.prices||[]).filter((_,i)=>i%4===0).map(p=>p[1]);if(pts.length<3)throw new Error('empty');
+   const mn=Math.min(...pts),mx=Math.max(...pts),rg=(mx-mn)||1;
+   const line=pts.map((v,i)=>(i/(pts.length-1)*300).toFixed(1)+','+(105-(v-mn)/rg*92).toFixed(1)).join(' ');
+   const last=pts[pts.length-1],first=pts[0],ch=(last-first)/first*100;
+   show('📊 BTC 24h Chart','LIVE · COINGECKO FREE API','<svg class="jchart" viewBox="0 0 300 120" preserveAspectRatio="none"><polyline points="'+line+'" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linejoin="round"/></svg><div class="jrow"><span><b>Bitcoin এখন</b></span><span class="'+(ch>=0?'up':'down')+'">$'+Math.round(last).toLocaleString()+' ('+(ch>=0?'+':'')+ch.toFixed(2)+'%)</span></div>');
+   say('স্যার, Bitcoin chart panel-এ দিলাম। এখন price '+Math.round(last).toLocaleString()+' dollar স্যার।');
+  }catch(e){show('📊 BTC Chart','LIVE DATA UNAVAILABLE','<div class="jtext">স্যার, live chart data এখন পাচ্ছি না।</div>');say('স্যার, live chart data এখন পাচ্ছি না স্যার।')}}
+ async function weather(lat,lon,label){loading('🌤️ Weather',['Free weather API connect করছি',(label||'Dhaka')+'-র live weather নিচ্ছি']);
+  try{const d=await fetchJSON('https://api.open-meteo.com/v1/forecast?latitude='+(lat||23.8103)+'&longitude='+(lon||90.4125)+'&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&timezone=Asia%2FDhaka');
+   const c=d.current||{};const cond={0:'পরিষ্কার আকাশ',1:'প্রায় পরিষ্কার',2:'আংশিক মেঘলা',3:'মেঘলা',45:'কুয়াশা',48:'কুয়াশা',51:'হালকা গুঁড়ি বৃষ্টি',53:'গুঁড়ি বৃষ্টি',55:'গুঁড়ি বৃষ্টি',61:'হালকা বৃষ্টি',63:'বৃষ্টি',65:'ভারী বৃষ্টি',80:'বৃষ্টির ঝাপটা',81:'বৃষ্টির ঝাপটা',82:'ভারী বৃষ্টির ঝাপটা',95:'বজ্রবৃষ্টি'}[c.weather_code]||'আবহাওয়া';
+   show('🌤️ '+(label||'Dhaka')+' Weather','LIVE · OPEN-METEO FREE API',
+    '<div class="jrow"><span><b>🌡️ তাপমাত্রা</b><br><small>'+esc(cond)+'</small></span><b>'+esc(c.temperature_2m)+'°C</b></div>'+
+    '<div class="jrow"><span><b>💧 আর্দ্রতা</b></span><b>'+esc(c.relative_humidity_2m)+'%</b></div>'+
+    '<div class="jrow"><span><b>🌬️ বাতাস</b></span><b>'+esc(c.wind_speed_10m)+' km/h</b></div>'+
+    '<button class="jbtn" type="button" id="jMyWeather">📍 আমার location</button>');
+   const b=$id('jMyWeather');if(b)b.onclick=()=>{if(!navigator.geolocation){say('স্যার, location পাচ্ছি না।');return}
+    navigator.geolocation.getCurrentPosition(p=>weather(p.coords.latitude,p.coords.longitude,'আপনার এলাকা'),()=>say('স্যার, location Allow করলে আপনার এলাকার weather দেব।'))};
+   say('স্যার, '+(label||'Dhaka')+'-তে এখন '+c.temperature_2m+' degree, '+cond+'।');
+  }catch(e){show('🌤️ Weather','LIVE DATA UNAVAILABLE','<div class="jtext">স্যার, live weather এখন পাচ্ছি না, বানিয়ে বলব না।</div>');say('স্যার, live weather এখন পাচ্ছি না স্যার।')}}
+ async function headlines(){loading('📰 Today Headlines',['Live headline নিচ্ছি','Panel সাজাচ্ছি']);
+  try{const d=await fetchJSON('https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=6');
+   const hits=(d.hits||[]).filter(h=>h.title).slice(0,6);if(!hits.length)throw new Error('empty');
+   show('📰 Today Headlines','LIVE · HACKER NEWS FRONT PAGE',hits.map((h,i)=>'<div class="jrow" style="animation-delay:'+(i*.07)+'s"><span><b>'+(i+1)+'.</b> '+esc(h.title)+'</span>'+(h.url?'<a href="'+esc(h.url)+'" target="_blank" rel="noopener">↗</a>':'')+'</div>').join(''));
+   say('স্যার, আজকের headline panel-এ দিলাম। প্রথমটা হলো, '+hits[0].title+'।');
+  }catch(e){show('📰 Today Headlines','LIVE DATA UNAVAILABLE','<div class="jtext">স্যার, live headline এখন পাচ্ছি না।</div>');say('স্যার, live headline এখন পাচ্ছি না স্যার।')}}
+ function timePanel(){const d=new Date();
+  show('🕐 Time & Date','LISA HUD CLOCK','<div class="jrow"><span><b>এখন সময়</b></span><b>'+esc(d.toLocaleTimeString('bn-BD',{hour:'numeric',minute:'2-digit',second:'2-digit'}))+'</b></div><div class="jrow"><span><b>আজ</b></span><b>'+esc(d.toLocaleDateString('bn-BD',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+'</b></div>');
+  say('স্যার, এখন '+d.toLocaleTimeString('bn-BD',{hour:'numeric',minute:'2-digit'})+'।')}
+ function workflowPanel(){show('🧩 Workflow','TOURNAMENT FLOW · STEP BY STEP',
+  ['🏆 Tournament select','💳 Payment Send Money','📝 Team Form','✅ Slot Confirmed','🎮 CG Group','🏅 Match + Point Table'].map((x,i)=>'<div class="jstep on" style="animation-delay:'+(i*.08)+'s"><i>'+(i+1)+'</i>'+x+'</div>').join(''));
+  say('স্যার, workflow panel-এ serial করে দিলাম। Tournament, payment, team form, confirmed, তারপর CG group স্যার।')}
+ function searchPanel(q){const query=stripCmd(q,[/search|খুঁজো|খোজো|বের করো|google|গুগল|web|ওয়েব/gi])||'MEX TANIM ESPORTS';
+  show('🔎 Web Search','BROWSER AGENT · READY','<div class="jtext">স্যার, search ready: <b>'+esc(query)+'</b></div><a class="jbtn" target="_blank" rel="noopener" href="https://www.google.com/search?q='+encodeURIComponent(query)+'">Google Search খুলুন</a><a class="jbtn alt" target="_blank" rel="noopener" href="https://duckduckgo.com/?q='+encodeURIComponent(query)+'">DuckDuckGo</a>');
+  say('স্যার, '+query+' search ready করে panel-এ দিলাম।')}
+ function browserAgent(q){const daraz=/daraz|দারাজ/i.test(q);
+  const query=stripCmd(q,[/daraz|দারাজ|browser agent|ব্রাউজার এজেন্ট|search|খুঁজো|খোজো|product|প্রোডাক্ট|কিনতে চাই|দাম/gi])||'gaming accessories';
+  const url=daraz?'https://www.daraz.com.bd/catalog/?q='+encodeURIComponent(query):'https://www.google.com/search?q='+encodeURIComponent(query);
+  loading('🤖 Browser Agent',['আপনার কথা বুঝলাম: '+query,(daraz?'Daraz':'Web')+' search তৈরি করছি','Result page ready করছি']);
+  setTimeout(()=>{show('🤖 Browser Agent','STEP 3/3 · RESULT READY','<div class="jtext">স্যার, <b>'+esc(query)+'</b> '+(daraz?'Daraz':'web')+' search ready। নিচে tap করলেই result page খুলবে, price ওখানেই live দেখবেন — আমি বানানো দাম বলব না স্যার।</div><a class="jbtn" target="_blank" rel="noopener" href="'+url+'">'+(daraz?'🛒 Daraz Result খুলুন':'🔎 Result খুলুন')+'</a>');
+   say('স্যার, '+query+' search ready। Panel থেকে result খুলুন স্যার।')},2100)}
+ async function research(q){const query=stripCmd(q,[/deep research|research|রিসার্চ|গবেষণা|বিস্তারিত জানতে চাই|details/gi])||cleanQ(q);
+  loading('🔬 Deep Research',['Topic বুঝছি: '+query,'Free AI model দিয়ে analysis করছি','Result panel সাজাচ্ছি']);
+  try{const a=typeof ai==='function'?await ai('Deep research করে সহজ Bengali-তে বিস্তারিত বুঝিয়ে বলো: '+query):'';
+   if(!a)throw new Error('empty');
+   show('🔬 Deep Research','RESULT · FREE AI MODEL','<div class="jtext">'+esc(a)+'</div><a class="jbtn" target="_blank" rel="noopener" href="https://www.google.com/search?q='+encodeURIComponent(query)+'">Web-এ আরও দেখুন</a>');
+   say(String(a).split(/(?<=[।.!?])\s+/).slice(0,2).join(' '));
+  }catch(e){show('🔬 Deep Research','AI UNAVAILABLE','<div class="jtext">স্যার, research AI এখন response দিচ্ছে না। Web search দিয়ে দেখুন স্যার।</div><a class="jbtn" target="_blank" rel="noopener" href="https://www.google.com/search?q='+encodeURIComponent(query)+'">Web Search খুলুন</a>');say('স্যার, deep research এখন হচ্ছে না, web search panel-এ দিলাম স্যার।')}}
+ function maps(q){const dest=stripCmd(q,[/google maps|maps|ম্যাপ|route|রুট|directions|direction|কীভাবে যাব|কিভাবে যাব|যেতে চাই|নিয়ে যাও|পথ দেখাও/gi])||'Dhaka';
+  const url='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(dest);
+  show('🗺️ Maps Route','GOOGLE MAPS DIRECTIONS','<div class="jtext">স্যার, <b>'+esc(dest)+'</b> যাওয়ার route ready। Tap করলেই Google Maps-এ direction খুলবে স্যার।</div><a class="jbtn" target="_blank" rel="noopener" href="'+url+'">🗺️ Route খুলুন</a><a class="jbtn alt" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(dest)+'">Place দেখুন</a>');
+  say('স্যার, '+dest+' যাওয়ার route panel-এ ready করে দিলাম।')}
+ function youtube(q){const music=/music|গান|song|peaceful|শান্ত/i.test(q);
+  let query=stripCmd(q,[/youtube|ইউটিউব|video|ভিডিও|খোলো|open|search|খুঁজো|play|চালাও|দেখাও/gi]);
+  if(music&&!/peaceful|শান্ত/i.test(query))query=(query+' peaceful music').trim();
+  if(!query)query=music?'peaceful music':'MEX TANIM ESPORTS';
+  const url='https://www.youtube.com/results?search_query='+encodeURIComponent(query);
+  show(music?'🎵 YouTube Music':'▶️ YouTube','VOICE SEARCH READY','<div class="jtext">স্যার, YouTube-এ <b>'+esc(query)+'</b> search ready। Tap করলেই video list খুলবে, পছন্দেরটা play করুন স্যার।</div><a class="jbtn" target="_blank" rel="noopener" href="'+url+'">▶️ YouTube খুলুন</a>');
+  say('স্যার, YouTube-এ '+query+' search ready করে দিলাম।')}
+ function openApp(name){const apps={
+   facebook:['📘 Facebook','https://www.facebook.com/','intent://www.facebook.com/#Intent;package=com.facebook.katana;scheme=https;end'],
+   instagram:['📸 Instagram','https://www.instagram.com/','intent://www.instagram.com/#Intent;package=com.instagram.android;scheme=https;end'],
+   playstore:['▶️ Play Store','https://play.google.com/store','intent://play.google.com/store#Intent;package=com.android.vending;scheme=https;end'],
+   settings:['⚙️ Settings','https://www.google.com/search?q=android+settings','intent:#Intent;action=android.settings.SETTINGS;end'],
+   whatsapp:['💬 WhatsApp','https://whatsapp.com/channel/0029Vb6F0j54Y9lssQHIcv0s','intent://send/#Intent;package=com.whatsapp;scheme=whatsapp;end']};
+  const a=apps[name];if(!a)return;
+  show(a[0]+' খুলুন','APP OPEN · WEB POSSIBLE','<div class="jtext">স্যার, tap করলেই app খোলার চেষ্টা হবে। App না থাকলে web version খুলবে স্যার।</div><a class="jbtn" href="'+a[2]+'">App খুলুন</a><a class="jbtn alt" target="_blank" rel="noopener" href="'+a[1]+'">Web খুলুন</a>');
+  say('স্যার, '+a[0].replace(/^\S+\s/,'')+' খোলার button panel-এ দিলাম।')}
+ /* ---- Camera / Screen vision ---- */
+ async function visionAsk(kind){const stream=kind==='screen'?screenStream:camStream;const v=$id('jarvisVideo');
+  if(!stream||!v||!v.videoWidth){say('স্যার, আগে '+(kind==='screen'?'screen share':'camera')+' চালু করুন, তারপর আমি দেখে বলব স্যার।');return}
+  show(kind==='screen'?'🖥️ Screen Vision':'📷 Camera Vision','LISA দেখছে · VISION AI','<div class="jtext">স্যার, একটু অপেক্ষা করুন, আমি ভালো করে দেখে বুঝে বলছি…</div>');
+  try{const c=document.createElement('canvas');const scale=Math.min(1,720/v.videoWidth);
+   c.width=Math.round(v.videoWidth*scale);c.height=Math.round(v.videoHeight*scale);
+   c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+   const b64=c.toDataURL('image/jpeg',.82).split(',')[1];
+   const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),60000);
+   const r=await fetch('https://mex-tanim-ai.optionaltanim.workers.dev/vision',{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl.signal,
+    body:JSON.stringify({images:[{base64:b64,mime:'image/jpeg'}],prompt:'তুমি লিসা। ছবিটা মনোযোগ দিয়ে দেখো। যা স্পষ্ট দেখা যাচ্ছে শুধু সেটাই সহজ Bengali-তে ২-৩টা ছোট sentence-এ বলো, স্যার বলে সম্বোধন করো। না বুঝলে বানাবে না, স্পষ্ট করে আবার দেখাতে বলো।'})});
+   clearTimeout(to);if(!r.ok)throw new Error('HTTP '+r.status);
+   const d=await r.json();const out=String(d.text||d?.choices?.[0]?.message?.content||'').trim();if(!out)throw new Error('empty');
+   show(kind==='screen'?'🖥️ Screen Vision':'📷 Camera Vision','LISA ANSWER · VISION AI','<div class="jtext">'+esc(out)+'</div><button class="jbtn" type="button" id="jVisionAgain">আবার দেখো</button>');
+   const b=$id('jVisionAgain');if(b)b.onclick=()=>visionAsk(kind);say(out);
+  }catch(e){show('👁️ Vision','VISION UNAVAILABLE','<div class="jtext">স্যার, এখন ছবিটা ঠিকমতো বুঝতে পারছি না, ভুল বলব না। আরেকবার স্পষ্ট করে দেখান স্যার।</div>');say('স্যার, এখন ঠিকমতো বুঝতে পারছি না, আরেকবার স্পষ্ট করে দেখান স্যার।')}}
+ async function camera(){show('📷 Live Camera','FRONT CAMERA · ALLOW করুন','<video id="jarvisVideo" autoplay playsinline muted></video><button class="jbtn" type="button" id="jCamAsk">👁️ দেখে বলো</button><button class="jbtn alt" type="button" id="jCamStop">Camera বন্ধ</button>');
+  const b=$id('jCamAsk');if(b)b.onclick=()=>visionAsk('camera');
+  const s=$id('jCamStop');if(s)s.onclick=()=>{if(camStream)camStream.getTracks().forEach(t=>t.stop());camStream=null;close();say('স্যার, camera বন্ধ করলাম।')};
+  try{if(!camStream)camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});
+   const v=$id('jarvisVideo');if(v)v.srcObject=camStream;say('স্যার, camera চালু। আমাকে দেখান, তারপর বলুন দেখে বলো।');
+  }catch(e){show('📷 Live Camera','CAMERA ALLOW লাগবে','<div class="jtext">স্যার, camera Allow না করলে আমি দেখতে পারব না। Browser-এর camera permission Allow করে আবার Camera tap করুন স্যার।</div>');say('স্যার, camera Allow করুন, তাহলেই আমি দেখে বলতে পারব স্যার।')}}
+ async function screenShare(){show('🖥️ Share Screen','SCREEN PREVIEW · ALLOW করুন','<video id="jarvisVideo" autoplay playsinline muted></video><button class="jbtn" type="button" id="jScrAsk">👁️ Screen দেখে বলো</button><button class="jbtn alt" type="button" id="jScrStop">Share বন্ধ</button>');
+  const b=$id('jScrAsk');if(b)b.onclick=()=>visionAsk('screen');
+  const s=$id('jScrStop');if(s)s.onclick=()=>{if(screenStream)screenStream.getTracks().forEach(t=>t.stop());screenStream=null;close();say('স্যার, screen share বন্ধ করলাম।')};
+  try{if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)throw new Error('unsupported');
+   if(!screenStream)screenStream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:false});
+   const v=$id('jarvisVideo');if(v)v.srcObject=screenStream;say('স্যার, screen share চালু। বলুন screen দেখে বলো, আমি বুঝিয়ে দেব স্যার।');
+  }catch(e){show('🖥️ Share Screen','এই BROWSER-এ হচ্ছে না','<div class="jtext">স্যার, এই phone browser screen share Allow করছে না। Camera দিয়ে দেখালে আমি দেখে বলতে পারব স্যার।</div><button class="jbtn" type="button" id="jScrCam">📷 Camera খুলুন</button>');
+   const c=$id('jScrCam');if(c)c.onclick=camera;say('স্যার, এই browser-এ screen share হচ্ছে না। Camera দিয়ে দেখান স্যার।')}}
+ /* ---- Transcript (Lisa only) / Memory / Chat / Soul / Setting / Tasks ---- */
+ function lisaAnswers(){const out=[];
+  try{(conversation||[]).filter(m=>m.role==='assistant').forEach(m=>out.push(String(m.content||'')))}catch(e){}
+  if(!out.length)try{(history||[]).filter(h=>/^liza:/.test(h)).forEach(h=>out.push(h.replace(/^liza:\s*/,'')))}catch(e){}
+  return out.filter(Boolean).slice(-12)}
+ function transcript(){const a=lisaAnswers();
+  show('📝 Transcript','LISA ANSWER ONLY · আপনার কথা hidden',a.length?a.map((x,i)=>'<div class="jrow" style="animation-delay:'+(i*.05)+'s"><span>'+esc(x.slice(0,220))+'</span></div>').join(''):'<div class="jtext">স্যার, এখনো কোনো answer হয়নি। Call করে কথা বলুন, আমার answer গুলো এখানে serial করে থাকবে স্যার।</div>')}
+ function memoryPanel(){let todos=[];try{todos=JSON.parse(localStorage.getItem('lisaTodos')||'[]')}catch(e){}
+  show('🧠 Lisa Memory','MEX TANIM ESPORTS · SAVED KNOWLEDGE',
+   '<div class="jrow"><span><b>🏆 Tournaments</b><br><small>Scrim · Champion Rush · BD Drone · Blast</small></span><b>Daily</b></div>'+
+   '<div class="jrow"><span><b>💳 Payment</b><br><small>Send Money 01611657757</small></span><b>bKash/Nagad</b></div>'+
+   '<div class="jrow"><span><b>🛟 Management</b><br><small>Sifat 01405209541 · Mushfiq 01624047104</small></span><b>Support</b></div>'+
+   '<div class="jrow"><span><b>📜 Rulebook · Store · Promotion · Logo · CG</b></span><b>Saved</b></div>'+
+   '<div class="jrow"><span><b>✅ আপনার tasks</b></span><b>'+todos.length+'টি</b></div>');
+  say('স্যার, আমার memory-তে tournament, payment, support, rulebook, store, promotion, logo আর CG — সব saved আছে স্যার।')}
+ function chatPanel(){const a=lisaAnswers().slice(-6);
+  show('💬 Lisa Chat','RECENT LISA ANSWER',a.length?a.map(x=>'<div class="jrow"><span>🌸 '+esc(x.slice(0,200))+'</span></div>').join(''):'<div class="jtext">স্যার, Call করে কথা বলুন, আমি এখানে answer serial করে রাখব স্যার।</div>')}
+ function soulPanel(){const cur=localStorage.getItem('lisaSoul')||'মিষ্টি cute';
+  show('🌸 Lisa Soul','PERSONALITY · এখন: '+esc(cur),
+   ['মিষ্টি cute','শান্ত calm','Energetic'].map(x=>'<button class="jbtn'+(x===cur?'':' alt')+'" type="button" data-soul="'+esc(x)+'">'+esc(x)+'</button>').join('')+
+   '<div class="jtext" style="margin-top:9px">স্যার, আমি সবসময় প্রিয় স্যার বলে মিষ্টি করে, proper Bengali-তে, short sentence-এ কথা বলি স্যার।</div>');
+  body.querySelectorAll('[data-soul]').forEach(b=>b.onclick=()=>{localStorage.setItem('lisaSoul',b.dataset.soul);soulPanel();say('ঠিক আছে স্যার, আমার soul এখন '+b.dataset.soul+' করে save করলাম স্যার।')})}
+ function settingPanel(){const male=document.body.classList.contains('jarvis-male');
+  show('⚙️ Lisa Setting','ORB · TRANSCRIPT · STOP',
+   '<div class="jrow"><span><b>🔵 Orb</b><br><small>Default Female Lisa</small></span><b>'+(male?'Male':'Female')+'</b></div>'+
+   '<button class="jbtn" type="button" id="jOrbF">🌸 Female Orb</button><button class="jbtn alt" type="button" id="jOrbM">🔵 Male Orb</button>'+
+   '<button class="jbtn" type="button" id="jSetTranscript">📝 Transcript</button><button class="jbtn alt" type="button" id="jSetStop">⏹️ Stop AI</button>');
+  $id('jOrbF').onclick=()=>setOrb(false);$id('jOrbM').onclick=()=>setOrb(true);
+  $id('jSetTranscript').onclick=transcript;$id('jSetStop').onclick=stopAI}
+ function setOrb(male){document.body.classList.toggle('jarvis-male',!!male);
+  const b=document.querySelector('.aiOrb b');if(b)b.textContent=male?'♂':'AI';
+  localStorage.setItem('lisaOrb',male?'male':'female');settingPanel();
+  say(male?'স্যার, male orb করে দিলাম। আমার voice কিন্তু লিসারই থাকবে স্যার।':'স্যার, female Lisa orb করে দিলাম স্যার।')}
+ if(localStorage.getItem('lisaOrb')==='male'){document.body.classList.add('jarvis-male');const b=document.querySelector('.aiOrb b');if(b)b.textContent='♂'}
+ function tasksPanel(){let todos=[];try{todos=JSON.parse(localStorage.getItem('lisaTodos')||'[]')}catch(e){}
+  show('✅ Today Tasks','আপনার SAVED TASKS · '+todos.length+'টি',
+   (todos.length?todos.map((t,i)=>'<div class="jrow"><span><b>'+(i+1)+'.</b> '+esc(t.t||t)+'</span><button type="button" data-done="'+i+'" style="background:#e0f2fe;color:#0369a1;padding:5px 10px;font-size:11px">Done</button></div>').join(''):'<div class="jtext">স্যার, আজ কোনো task save নেই। নিচে tap করে add করুন স্যার।</div>')+
+   '<button class="jbtn" type="button" id="jAddTask">➕ Task add করুন</button>');
+  body.querySelectorAll('[data-done]').forEach(b=>b.onclick=()=>{todos.splice(+b.dataset.done,1);localStorage.setItem('lisaTodos',JSON.stringify(todos));tasksPanel()});
+  const add=$id('jAddTask');if(add)add.onclick=()=>{const t=prompt('স্যার, task লিখুন');if(!t)return;todos.push({t,at:Date.now()});localStorage.setItem('lisaTodos',JSON.stringify(todos));tasksPanel();say('স্যার, task save হয়ে গেছে: '+t)}}
+ function stopAI(){try{stopSpeech()}catch(e){}
+  try{queue=[];busy=false}catch(e){}
+  const end=$id('end');let wasOn=false;try{wasOn=!!on}catch(e){}
+  if(wasOn&&end)end.click();
+  show('⏹️ Stop AI','LISA STOPPED','<div class="jtext">স্যার, আমি থেমে গেছি। আবার কথা বলতে Call button-এ tap করুন স্যার।</div>');
+  const st=$id('status');if(st)st.textContent='⏹️ Lisa stopped স্যার'}
+ /* ---- Buttons / nodes / tools grid ---- */
+ $id('jarvisCamBtn').onclick=()=>{try{clickSound()}catch(e){}camera()};
+ $id('jarvisScreenBtn').onclick=()=>{try{clickSound()}catch(e){}screenShare()};
+ $id('jarvisTranscriptBtn').onclick=()=>{try{clickSound()}catch(e){}transcript()};
+ $id('jarvisStopBtn').onclick=()=>{try{clickSound()}catch(e){}stopAI()};
+ document.querySelectorAll('[data-jnode]').forEach(b=>b.onclick=()=>{try{clickSound()}catch(e){}
+  ({memory:memoryPanel,chat:chatPanel,soul:soulPanel,setting:settingPanel}[b.dataset.jnode]||memoryPanel)()});
+ const grid=$id('archerGrid');
+ if(grid){[['📈','Market',market],['🌤️','Weather',()=>weather()],['📰','Headlines',headlines],['📊','Chart',chart],
+  ['📷','Camera',camera],['🖥️','Screen',screenShare],['📝','Transcript',transcript],['✅','Tasks',tasksPanel],
+  ['🗺️','Maps',()=>maps('Dhaka')],['🔬','Research',()=>research('MEX TANIM ESPORTS')],['🛒','Daraz',()=>browserAgent('daraz gaming accessories')],
+  ['🎵','Music',()=>youtube('peaceful music')],['📘','Facebook',()=>openApp('facebook')],['📸','Instagram',()=>openApp('instagram')],
+  ['⏹️','Stop AI',stopAI]].forEach(([ic,nm,fn],i)=>{const b=document.createElement('button');b.type='button';b.className='archerTool';
+   b.style.animationDelay=(i*.025)+'s';b.innerHTML='<span>'+ic+'</span>'+nm;
+   b.onclick=()=>{try{clickSound()}catch(e){}$id('archerPanel')?.classList.remove('open');fn()};grid.appendChild(b)})}
+ /* ---- Voice commands: fast intercept before general AI ---- */
+ const prevHandle=handle;
+ handle=async function(q,conf){const raw=String(q||''),x=raw.toLowerCase();
+  if(/(stop ai|stop lisa|থামো|বন্ধ করো|চুপ করো)/.test(x)&&x.length<40){stopAI();return}
+  if(/(camera|ক্যামেরা).*(দেখে বল|দেখো|কী দেখ|কি দেখ)|দেখে বলো/.test(x)&&(camStream||screenStream)){await visionAsk(screenStream&&!camStream?'screen':'camera');return}
+  if(/(live camera|camera|ক্যামেরা).*(খোল|চালু|open|on)|^camera$|^ক্যামেরা$/.test(x)){await camera();return}
+  if(/(share screen|screen share|স্ক্রিন শেয়ার|screen).*(খোল|চালু|দেখাও|open)|^screen share$/.test(x)){await screenShare();return}
+  if(/transcript|ট্রান্সক্রিপ্ট/.test(x)){transcript();return}
+  if(/(market|মার্কেট|bitcoin|বিটকয়েন|btc|ethereum|crypto|ক্রিপ্টো).*(price|দাম|কত|দেখাও|live)?/.test(x)&&/(market|মার্কেট|bitcoin|বিটকয়েন|btc|crypto|ক্রিপ্টো)/.test(x)){await market();return}
+  if(/chart|চার্ট|graph|গ্রাফ/.test(x)){await chart();return}
+  if(/weather|আবহাওয়া|আবহাওয়া|তাপমাত্রা|বৃষ্টি হবে/.test(x)){await weather();return}
+  if(/headline|হেডলাইন|আজকের খবর|news|নিউজ|খবর দেখাও/.test(x)){await headlines();return}
+  if(/workflow|ওয়ার্কফ্লো|কাজের ধাপ/.test(x)){workflowPanel();return}
+  if(/(today tasks|আজকের task|আজকের কাজ|task list|টাস্ক)/.test(x)){tasksPanel();return}
+  if(/(google maps|maps|ম্যাপ|route|রুট|directions|কীভাবে যাব|কিভাবে যাব)/.test(x)){maps(raw);return}
+  if(/youtube|ইউটিউব/.test(x)){youtube(raw);return}
+  if(/(peaceful music|শান্ত গান|গান চালাও|music play|গান শুনতে চাই)/.test(x)){youtube(raw);return}
+  if(/facebook|ফেসবুক/.test(x)&&/(খোল|open|যাও|app)/.test(x)){openApp('facebook');return}
+  if(/instagram|ইনস্টাগ্রাম/.test(x)){openApp('instagram');return}
+  if(/play store|প্লে স্টোর/.test(x)){openApp('playstore');return}
+  if(/(settings|সেটিংস|সেটিং).*(খোল|open)/.test(x)){openApp('settings');return}
+  if(/daraz|দারাজ|browser agent|ব্রাউজার এজেন্ট/.test(x)){browserAgent(raw);return}
+  if(/deep research|research|রিসার্চ|গবেষণা/.test(x)){await research(raw);return}
+  if(/(web search|google search|search করো|খুঁজে দাও|খুজে দাও)/.test(x)){searchPanel(raw);return}
+  if(/(male orb|ছেলে orb|male mode)/.test(x)){setOrb(true);return}
+  if(/(female orb|মেয়ে orb|female mode|lisa orb)/.test(x)){setOrb(false);return}
+  if(/^(memory|মেমোরি|তোমার memory)/.test(x)){memoryPanel();return}
+  if(/^(soul|সোল|personality)/.test(x)){soulPanel();return}
+  return prevHandle(q,conf)};
+})();
+</script>
 </body></html>
