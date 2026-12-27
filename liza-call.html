@@ -134,8 +134,6 @@ h1{margin-top:6px}
 .socialDock{margin-top:20px}
 #supportBtn{bottom:104px}
 @media(max-height:740px){.stage{width:min(280px,78vw,34dvh)}}
-#heard{display:none;max-width:92%;margin:2px 0 8px;padding:8px 14px;border-radius:999px;background:linear-gradient(145deg,rgba(34,229,154,.18),rgba(0,229,255,.14));border:1px solid rgba(34,229,154,.55);font-size:13.5px;text-align:center;animation:cardIn .45s both}
-#heard.show{display:block}#heard b{color:#8ff5c8}
 
 body{background:#0d0620}
 #supportBtn{background:linear-gradient(145deg,rgba(168,85,247,.95),rgba(109,40,217,.95));box-shadow:0 18px 42px rgba(0,0,0,.45),0 0 30px rgba(168,85,247,.55)}
@@ -146,7 +144,7 @@ body{background:#020b1d}
 body{background:#020b1d}
 .wrap{z-index:1}
 h1,.sub,.note,.dockTitle{text-shadow:0 3px 18px rgba(0,0,0,.85),0 1px 4px rgba(0,0,0,.9)}
-#status,#heard{background:rgba(2,18,40,.66);border-color:rgba(125,211,252,.55);box-shadow:0 14px 34px rgba(0,0,0,.42)}
+#status{background:rgba(2,18,40,.66);border-color:rgba(125,211,252,.55);box-shadow:0 14px 34px rgba(0,0,0,.42)}
 .card,.tcard,.socialRow a{background:linear-gradient(145deg,rgba(2,24,52,.72),rgba(18,8,48,.66));border-color:rgba(125,211,252,.48)}
 /* All backgrounds removed — plain clean dark gradient only (owner 2026-12-27 16:37) */
 html{background:#07111f}
@@ -156,7 +154,7 @@ body{background:linear-gradient(180deg,#07111f 0%,#0a1a2e 52%,#07111f 100%)}
 body.speaking .stage,body.listening .stage{filter:none}
 .avatar img{filter:drop-shadow(0 24px 36px rgba(0,0,0,.45))}
 h1,.sub,.note,.dockTitle{text-shadow:none}
-#status,#heard,.card,.tcard,.socialRow a{backdrop-filter:none;background:#10233a;border-color:rgba(255,255,255,.18);box-shadow:0 14px 34px rgba(0,0,0,.28)}
+#status,.card,.tcard,.socialRow a{backdrop-filter:none;background:#10233a;border-color:rgba(255,255,255,.18);box-shadow:0 14px 34px rgba(0,0,0,.28)}
 #supportBtn{background:linear-gradient(135deg,#16c784,#0d9d68);box-shadow:0 16px 38px rgba(0,0,0,.38)}
 #supportPop{background:#0b1d31;border-color:rgba(255,255,255,.2);box-shadow:0 28px 70px rgba(0,0,0,.55)}
 .supportItem{background:#102a44;border-color:rgba(255,255,255,.16)}
@@ -182,9 +180,8 @@ h1{color:#fff;font-weight:800;text-shadow:0 10px 34px rgba(168,85,247,.45)}
 body.speaking .stage{filter:drop-shadow(0 0 36px rgba(232,121,249,.5))}
 body.listening .stage{filter:drop-shadow(0 0 36px rgba(168,85,247,.55))}
 .wave i,.think i{background:linear-gradient(#f0abfc,#a855f7)}
-#status,#heard,.card,.tcard,.socialRow a{background:rgba(43,10,38,.52);border:1px solid rgba(216,180,254,.34);border-radius:24px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 22px 48px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.14);transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s,border-color .35s}
-#status,#heard{border-radius:999px}
-#heard b{color:#f0abfc}
+#status,.card,.tcard,.socialRow a{background:rgba(43,10,38,.52);border:1px solid rgba(216,180,254,.34);border-radius:24px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 22px 48px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.14);transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s,border-color .35s}
+#status{border-radius:999px}
 .card,.tcard{animation:ptCard .7s cubic-bezier(.22,1,.36,1) both}
 @keyframes ptCard{from{opacity:0;filter:blur(8px);transform:translateY(22px) scale(.96)}to{opacity:1;filter:blur(0);transform:none}}
 .card:hover,.tcard:hover,.socialRow a:hover{transform:translateY(-4px);border-color:rgba(240,171,252,.65);box-shadow:0 28px 56px rgba(0,0,0,.5),0 0 28px rgba(168,85,247,.38)}
@@ -213,7 +210,7 @@ body{overscroll-behavior:none}
 .wrap{height:100dvh;min-height:0;max-width:430px;margin:0 auto;padding:8px 12px 10px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0}
 .rise{filter:none;animation:compactRise .55s cubic-bezier(.22,1,.36,1) both}
 @keyframes compactRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-.card,.tcard,#status,#heard,.socialRow a,#supportPop,#muteBtn{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:0 10px 24px rgba(0,0,0,.34)}
+.card,.tcard,#status,.socialRow a,#supportPop,#muteBtn{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:0 10px 24px rgba(0,0,0,.34)}
 .orbit{opacity:.55}
 .eyebrow{order:1;font-size:21px;line-height:1;margin:0}
 .stage{order:2;width:min(218px,58vw,23.5dvh);margin:2px 0 0;flex:none}
@@ -231,7 +228,6 @@ h1{order:3;font-size:28px;line-height:1;margin:2px 0 0}
 .wave{order:5;height:22px;margin:4px 0 0;gap:4px}.wave i{width:5px}
 @keyframes waveBar{0%,100%{height:7px}50%{height:21px}}
 #status{order:6;font-size:12.5px;line-height:1.3;margin:3px 0 0;padding:6px 13px;max-width:94%}
-#heard{order:7;font-size:11.5px;line-height:1.3;margin:4px 0 0;padding:5px 11px;max-width:94%}
 .think{order:8;margin:3px 0 0}.think i{width:8px;height:8px}
 .btns{order:9;position:static;margin:7px 0 0;flex:none}
 #call,#end{padding:13px 36px;font-size:17px}
@@ -287,7 +283,6 @@ h1{font-size:27px;margin:0}
 .sub{font-size:11.5px;line-height:1.25;margin:1px 4px 0}
 .wave{height:18px;margin:2px 0 0}
 #status{font-size:12px;margin:2px 0 0;padding:5px 12px}
-#heard{margin:3px 0 0;padding:4px 10px}
 .btns{margin:6px 0 0}
 #call,#end{padding:12px 34px;font-size:16.5px}
 .socialDock{margin-top:8px;padding-top:0}
@@ -297,6 +292,20 @@ h1{font-size:27px;margin:0}
 #supportPop{bottom:158px}
 @media(max-height:760px){.stage{width:min(252px,68vw,34dvh)}.sub{display:none}h1{font-size:24px}.wave{height:15px}#call,#end{padding:10px 30px;font-size:15.5px}.socialRow a{font-size:9.5px;padding:4px 2px}#supportBtn{bottom:100px}#supportPop{bottom:146px}}
 @media(max-height:640px){.stage{width:min(218px,60vw,32dvh)}.eyebrow{font-size:16px}h1{font-size:21px}.wave{display:none}#status{font-size:11px;padding:4px 10px}.btns{margin-top:5px}#supportBtn{bottom:92px}}
+
+/* Answer explanation card; user speech never shown — owner 2026-12-27 17:14 */
+#answerCard{position:fixed;left:12px;right:116px;bottom:126px;z-index:44;max-width:330px;margin:0 auto;padding:9px 12px 10px;border-radius:18px;background:linear-gradient(145deg,rgba(85,27,124,.82),rgba(30,6,38,.88));border:1px solid rgba(216,180,254,.5);box-shadow:0 18px 42px rgba(0,0,0,.5),0 0 26px rgba(168,85,247,.35);opacity:0;transform:translateY(18px) scale(.96);pointer-events:none;transition:opacity .45s cubic-bezier(.22,1,.36,1),transform .45s cubic-bezier(.22,1,.36,1)}
+#answerCard.show{opacity:1;transform:none;animation:ansFloat 3.2s ease-in-out infinite}
+@keyframes ansFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.ansHead{font-size:10.5px;font-weight:800;letter-spacing:.04em;color:#f0abfc;margin-bottom:4px}
+#answerLines{display:flex;flex-direction:column;gap:3px;max-height:86px;overflow:hidden}
+.ansLine{font-size:13px;line-height:1.45;color:#fff;animation:ansIn .5s cubic-bezier(.22,1,.36,1) both}
+.ansLine.old{font-size:11.5px;color:rgba(233,213,255,.55);animation:none}
+@keyframes ansIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+.ansLine mark{background:linear-gradient(90deg,rgba(232,121,249,.45),rgba(124,58,237,.45));color:#fff;font-weight:800;border-radius:6px;padding:0 4px}
+body.speaking #info{bottom:238px;max-height:26dvh}
+@media(max-height:760px){#answerCard{bottom:112px;padding:8px 10px}.ansLine{font-size:12px}#answerLines{max-height:74px}body.speaking #info{bottom:218px}}
+@media(prefers-reduced-motion:reduce){#answerCard.show{animation:none}.ansLine{animation-duration:.01ms}}
 </style></head><body>
 <div id="scrollProgress"></div><div class="orbit o1" aria-hidden="true"></div><div class="orbit o2" aria-hidden="true"></div><button id="muteBtn" type="button">🔊 Sound</button><main class="wrap">
 <div class="stage rise"><div class="avatar" id="av"><img src="liza.png" alt="Liza"><span class="mouth" aria-hidden="true"></span></div></div>
@@ -304,7 +313,7 @@ h1{font-size:27px;margin:0}
 <p class="sub rise">আপনারই লিজা — মিষ্টি করে, সবসময় আপনার পাশে আছি প্রিয় স্যার 💗🌸</p>
 <div class="wave rise" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <div id="status" class="rise">Call করতে নিচের button-এ tap করুন স্যার</div>
-<div id="heard" aria-live="polite"></div>
+<div id="answerCard" aria-live="polite"><div class="ansHead">🌸 লিজা বুঝিয়ে বলছে স্যার</div><div id="answerLines"></div></div>
 <div class="think" aria-hidden="true"><i></i><i></i><i></i></div><div id="info" class="rise"></div><div id="log" aria-hidden="true"></div>
 <div class="btns rise"><button id="call">📞 Call করুন</button><button id="end">Call শেষ করুন</button></div>
 <button id="supportBtn" type="button">🛟 Support লাগলে<br>এখানে click করেন</button>
@@ -329,7 +338,7 @@ h1{font-size:27px;margin:0}
 </main>
 <script>
 const $=id=>document.getElementById(id);
-let rec=null,on=false,busy=false,queue=[],history=[],conversation=[],speakGen=0,currentSpeech='',currentSentence='',recentSpeech=[],speakStartedAt=0,lastSpeakEndAt=0,barged=false,audioEl=null,actx=null,lastHeardNorm='',lastHeardAt=0,salamAnswered=false,greetingSpeaking=false,greetingEndedAt=0;
+let rec=null,on=false,busy=false,queue=[],history=[],conversation=[],speakGen=0,currentSpeech='',currentSentence='',recentSpeech=[],speakStartedAt=0,lastSpeakEndAt=0,barged=false,audioEl=null,actx=null,lastUserNorm='',lastUserAt=0,salamAnswered=false,greetingSpeaking=false,greetingEndedAt=0;
 function log(who,t){/* invisible internal transcript only — never shown as text */history.push(who+': '+t)}
 let soundMuted=false;function clickSound(){if(soundMuted)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.setValueAtTime(720,t);o.frequency.exponentialRampToValueAtTime(880,t+.05);g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+.07);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+.08)}catch(e){}}
 function setMode(m){document.body.classList.toggle('speaking',m==='speaking');document.body.classList.toggle('listening',m==='listening');document.body.classList.toggle('thinking',m==='thinking')}
@@ -352,20 +361,35 @@ function fetchDemoVoice(sentence){
  ttsCache.set(sentence,pr);return pr}
 const GREETING='আসসালামু আলাইকুম প্রিয় স্যার। আমি আপনারই লিজা। স্যার, আপনি আমার থেকে কী জানতে চান? MEX TANIM ESPORTS আপনাকে কীভাবে সাহায্য করতে পারে, সেটা জানান স্যার।';
 function preloadGreeting(){splitSentences(GREETING).forEach(x=>fetchDemoVoice(x).catch(()=>{}))}
-async function playEdgeDemo(sentence,gen){
+async function playEdgeDemo(sentence,gen,onStart){
  const url=await fetchDemoVoice(sentence);
  if(gen!==speakGen)return false;
  return new Promise((resolve,reject)=>{const a=new Audio(url);audioEl=a;
-  a.onended=()=>resolve(gen===speakGen);a.onerror=()=>reject(new Error('demo play'));
+  a.onended=()=>resolve(gen===speakGen);a.onerror=()=>reject(new Error('demo play'));if(onStart)onStart();
   a.play().catch(reject)})}
+
+let answerHideTimer=null;
+function highlightAnswer(t){let h=esc(t);
+ h=h.replace(/([০-৯0-9][০-৯0-9,]*\s*(?:টাকা|টা|PM|AM|%|শতাংশ)?)/g,'<mark>$1</mark>');
+ h=h.replace(/(Mini Daily Scrim|Champion Rush|BD Drone|Special Blast|Mini Blast|Send Money|bKash|Nagad|Rocket|WhatsApp|Management|MEX TANIM ESPORTS|TRUSTED ARENA ESPORTS|Sifat|Mushfiq)/g,'<mark>$1</mark>');
+ return h}
+function showAnswerLine(sentence){const card=$('answerCard'),box=$('answerLines');if(!card||!box)return;
+ clearTimeout(answerHideTimer);
+ [...box.children].forEach(el=>el.classList.add('old'));
+ const line=document.createElement('div');line.className='ansLine';line.innerHTML=highlightAnswer(sentence);
+ box.appendChild(line);
+ while(box.children.length>2)box.removeChild(box.firstChild);
+ card.classList.add('show')}
+function hideAnswerSoon(ms){clearTimeout(answerHideTimer);answerHideTimer=setTimeout(()=>{const c=$('answerCard');if(c)c.classList.remove('show')},ms||2600)}
+function clearAnswer(){clearTimeout(answerHideTimer);const c=$('answerCard'),b=$('answerLines');if(c)c.classList.remove('show');if(b)b.innerHTML=''}
 async function speakSentence(sentence,gen){
- try{return await playEdgeDemo(sentence,gen)}
+ try{return await playEdgeDemo(sentence,gen,()=>showAnswerLine(sentence))}
  catch(e){if(gen!==speakGen)return false;
   $('status').textContent='স্যার, voice আসতে একটু সমস্যা হচ্ছে, আবার চেষ্টা করছি…';
-  try{return await playEdgeDemo(sentence,gen)}catch(e2){
+  try{return await playEdgeDemo(sentence,gen,()=>showAnswerLine(sentence))}catch(e2){
    if(gen===speakGen)$('status').textContent='স্যার, voice এখন আসছে না। একটু পর আবার বলুন, আমি শুনছি…';
    return false}}}
-function stopSpeech(){speakGen++;if(greetingSpeaking){greetingSpeaking=false;greetingEndedAt=Date.now()}currentSpeech='';currentSentence='';lastSpeakEndAt=Date.now();
+function stopSpeech(){clearAnswer();speakGen++;if(greetingSpeaking){greetingSpeaking=false;greetingEndedAt=Date.now()}currentSpeech='';currentSentence='';lastSpeakEndAt=Date.now();
  if(audioEl){try{audioEl.pause();audioEl.src=''}catch(e){}audioEl=null}
  setMode(on?'listening':'')}
 async function speak(t){const gen=++speakGen;currentSpeech=t;if(t===GREETING)greetingSpeaking=true;speakStartedAt=Date.now();recentSpeech.push({t,at:Date.now()});recentSpeech=recentSpeech.filter(x=>Date.now()-x.at<20000);log('liza',t);setMode('speaking');$('status').textContent='🌸 লিজা বলছে স্যার…';
@@ -373,7 +397,7 @@ async function speak(t){const gen=++speakGen;currentSpeech=t;if(t===GREETING)gre
  for(let i=0;i<sents.length;i++){if(gen!==speakGen)return;currentSentence=sents[i];recentSpeech.push({t:sents[i],at:Date.now()});
   const ok=await speakSentence(sents[i],gen);if(!ok||gen!==speakGen)return;
   if(i<sents.length-1)await new Promise(r=>setTimeout(r,pauseMs(sents[i],i)))}
- if(gen===speakGen){if(t===GREETING){greetingSpeaking=false;greetingEndedAt=Date.now()}currentSpeech='';currentSentence='';lastSpeakEndAt=Date.now();setMode(on?'listening':'')}}
+ if(gen===speakGen){if(t===GREETING){greetingSpeaking=false;greetingEndedAt=Date.now()}currentSpeech='';currentSentence='';lastSpeakEndAt=Date.now();hideAnswerSoon();setMode(on?'listening':'');if(on)$('status').textContent='🎧 শুনছি স্যার, বলুন…'}}
 
 /* Animated visual info only: numbers/links/tournament cards. Speech stays voice-only, no big text. */
 function esc(x){return x.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
@@ -439,11 +463,10 @@ MEDIA: voice/picture/video বুঝে তবেই উত্তর, না ব
 async function ai(q){for(let i=0;i<3;i++){try{const msgs=[{role:'system',content:LIZA_MEMORY},...conversation.slice(-12),{role:'user',content:q}];
  const r=await fetch('https://mex-tanim-ai.optionaltanim.workers.dev/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:msgs})});
  const d=await r.json();const a=d.reply||d.choices?.[0]?.message?.content;if(a&&a.trim())return a.trim()}catch(e){}await new Promise(r=>setTimeout(r,700))}return null}
-function showHeard(q){const h=$('heard');if(!h)return;h.innerHTML='🎧 শুনলাম স্যার: <b>'+esc(q.length>90?q.slice(0,90)+'…':q)+'</b>';h.classList.add('show')}
-async function handle(q){q=(q||'').trim();if(!q)return;showHeard(q);if(currentSpeech)stopSpeech();queue.push(q);if(busy)return;busy=true;
- while(queue.length){const cur=queue.shift();log('me',cur);showHeard(cur);$('status').textContent='🌸 বুঝেছি স্যার, উত্তর দিচ্ছি…';setMode('thinking');await new Promise(r=>setTimeout(r,150));
+async function handle(q){q=(q||'').trim();if(!q)return;if(currentSpeech)stopSpeech();queue.push(q);if(busy)return;busy=true;
+ while(queue.length){const cur=queue.shift();log('me',cur);$('status').textContent='🌸 উত্তর সাজাচ্ছি স্যার…';setMode('thinking');await new Promise(r=>setTimeout(r,150));
   let a=brain(cur)||await ai(cur);
-  if(!a)a='স্যার, আপনি বললেন, '+cur+'। এই বিষয়টা আমি ঠিক বুঝতে পারিনি স্যার, আরেকটু বুঝিয়ে বলবেন? আরো জানতে চাইলে Management Team-এ inbox করুন স্যার, Sifat 01405209541, Mushfiq 01624047104।';
+  if(!a)a='স্যার, এই বিষয়টা আমি ঠিক বুঝতে পারিনি। আরেকটু বুঝিয়ে বলবেন স্যার? আরো জানতে চাইলে Management Team-এ inbox করুন স্যার, Sifat 01405209541, Mushfiq 01624047104।';
   conversation.push({role:'user',content:cur},{role:'assistant',content:a});if(conversation.length>24)conversation=conversation.slice(-24);
   showInfo(a,cur);await speak(a)}
  busy=false;if(on){setMode('listening');$('status').textContent='🎧 শুনছি স্যার, বলুন…'}}
@@ -464,15 +487,14 @@ function isEcho(q){const qw=normWords(q);if(!qw.length)return true;
  if(recent&&qw.length>=3&&overlapRatio(qw,recent)>=.8)return true;
  return false}
 function onUserSpeech(q,isFinal){q=(q||'').trim();if(!q||isEcho(q))return;
- if(isFinal){const n=normWords(q).join(' ');if(n===lastHeardNorm&&Date.now()-lastHeardAt<8000)return;lastHeardNorm=n;lastHeardAt=Date.now()}
- else showHeard(q);
+ if(isFinal){const n=normWords(q).join(' ');if(n===lastUserNorm&&Date.now()-lastUserAt<8000)return;lastUserNorm=n;lastUserAt=Date.now()}
  const words=normWords(q);
  if(currentSpeech){
   // Instant barge-in: any distinct word not in Liza current sentence stops her.
   const cur=new Set(normWords(currentSentence||currentSpeech));
   const distinct=words.filter(w=>!cur.has(w));
   if(distinct.length>=1&&(words.length>=2||distinct[0].length>=3)){
-   stopSpeech();barged=true;setMode('listening');$('status').textContent='জি স্যার, শুনছি… বলুন'}
+   stopSpeech();barged=true;setMode('listening');$('status').textContent='🎧 শুনছি স্যার, বলুন…'}
   else if(!isFinal)return}
  if(isFinal){barged=false;handle(q)}
  else if(on&&!currentSpeech){setMode('listening');$('status').textContent='🎧 শুনছি স্যার, বলুন…'}}
