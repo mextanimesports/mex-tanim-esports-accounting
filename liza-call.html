@@ -669,16 +669,16 @@ function clickSound(){try{actx=actx||new(window.AudioContext||window.webkitAudio
 function setMode(m){document.body.classList.toggle('speaking',m==='speaking');document.body.classList.toggle('listening',m==='listening');document.body.classList.toggle('thinking',m==='thinking')}
 function splitSentences(t){return t.replace(/[*_#]/g,'').split(/(?<=[।.!?])\s+/).map(x=>x.trim()).filter(Boolean)}
 function pauseMs(sent,i){let b=/\?$/.test(sent.trim())?320:/!$/.test(sent.trim())?290:250;return Math.min(350,b+((sent.length+i*7)%4)*20+(sent.length>70?20:0))}
-/* ONLY Lisa lady demo voice: Edge bn-BD-NabanitaNeural pitch +40Hz rate -18% via Worker /tts.
+/* ONLY Lisa lady demo voice: Edge bn-BD-NabanitaNeural pitch +45Hz rate -16% Jesika-matched via Worker /tts.
    No other voice, no male/AI voice fallback. If /tts fails: retry /tts only. */
-/* Demo voice primary: Edge bn-BD-NabanitaNeural pitch +40Hz rate -18% via Worker /tts
+/* Demo voice primary: Edge bn-BD-NabanitaNeural pitch +45Hz rate -16% Jesika-matched via Worker /tts
    (browser-direct Edge wss is 403 on phone Chrome UA; Worker sets Edge UA). */
 const ttsCache=new Map();
 function fetchDemoVoice(sentence){
  if(ttsCache.has(sentence))return ttsCache.get(sentence);
  const pr=(async()=>{let lastErr;
   for(let i=0;i<3;i++){try{
-   const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),9000);const r=await fetch('https://mex-tanim-ai.optionaltanim.workers.dev/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:sentence}),signal:ctl.signal});clearTimeout(to);
+   const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),9000);const r=await fetch('https://mex-tanim-ai.optionaltanim.workers.dev/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:sentence,lang:'bn',voice:'bn-BD-NabanitaNeural',profile:'jesika',pitch:'+45Hz',rate:'-16%'}),signal:ctl.signal});clearTimeout(to);
    if(!r.ok)throw new Error('tts '+r.status);
    const blob=await r.blob();if(!blob.size)throw new Error('tts empty');
    return URL.createObjectURL(blob)}catch(e){lastErr=e;await new Promise(r=>setTimeout(r,250*(i+1)))}}
@@ -2070,7 +2070,7 @@ body::after{background:radial-gradient(ellipse at center,transparent 58%,rgba(76
   const key=lang+'|'+text;
   if(langCache.has(key))return langCache.get(key);
   const pr=(async()=>{let lastErr;
-   const payloads=lang==='en'?[{text,lang:'en',voice:'en-US-AriaNeural'},{text}]:[{text,lang:'bn',voice:'bn-BD-NabanitaNeural'},{text}];
+   const payloads=lang==='en'?[{text,lang:'en',voice:'en-US-AriaNeural'},{text}]:[{text,lang:'bn',voice:'bn-BD-NabanitaNeural',profile:'jesika',pitch:'+45Hz',rate:'-16%'},{text}];
    for(const payload of payloads){
     for(let i=0;i<2;i++){try{
      const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),9000);
@@ -4593,7 +4593,7 @@ body.pageOpen .wave i,body.pageOpen .stage::before,body.pageOpen .stage::after{
   if(voiceCache.has(key))return voiceCache.get(key);
   var payloads=lang==='en'
    ?[{text:text,lang:'en',voice:'en-US-AriaNeural'},{text:text}]
-   :[{text:text},{text:text}];
+   :[{text:text,lang:'bn',voice:'bn-BD-NabanitaNeural',profile:'jesika',pitch:'+45Hz',rate:'-16%'},{text:text}];
   var pr=(async function(){
    var lastErr=null;
    for(var i=0;i<payloads.length;i++){
