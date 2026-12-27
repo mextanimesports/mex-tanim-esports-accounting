@@ -3005,4 +3005,40 @@ body.answer-page-open #lisaEndFab{display:none!important}
 })();
 </script>
 
+
+<style>
+/* Premium cross connected to call + human speaking structure — owner 2026-12-27 20:29 */
+.btns{align-items:center;gap:10px}
+#panelClose{position:relative!important;top:auto!important;right:auto!important;flex:0 0 auto;width:44px;height:44px;margin-left:2px;border:2px solid rgba(255,255,255,.95);background:radial-gradient(circle at 32% 26%,#fff,#fbcfe8 34%,#d946ef 72%,#7c3aed);color:#fff;font-size:20px;box-shadow:0 12px 28px rgba(124,58,237,.48),0 0 0 5px rgba(217,70,239,.16),0 0 24px rgba(217,70,239,.55);animation:crossDockIn .45s cubic-bezier(.22,1,.36,1) both,crossPulse 2.2s ease-in-out .5s infinite}
+#panelClose::before{content:"";position:absolute;left:-14px;top:50%;width:14px;height:3px;transform:translateY(-50%);border-radius:99px;background:linear-gradient(90deg,rgba(168,85,247,.15),#d946ef);box-shadow:0 0 10px rgba(217,70,239,.8)}
+#panelClose::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px solid rgba(217,70,239,.45);animation:crossRing 2.2s ease-out infinite;pointer-events:none}
+#panelClose:active{transform:scale(.9) rotate(90deg)}
+@keyframes crossDockIn{from{opacity:0;transform:translateX(18px) scale(.6) rotate(-120deg)}to{opacity:1;transform:none}}
+@keyframes crossPulse{0%,100%{box-shadow:0 12px 28px rgba(124,58,237,.48),0 0 0 5px rgba(217,70,239,.14),0 0 20px rgba(217,70,239,.45)}50%{box-shadow:0 14px 32px rgba(124,58,237,.55),0 0 0 8px rgba(217,70,239,.22),0 0 34px rgba(217,70,239,.75)}}
+@keyframes crossRing{from{transform:scale(.82);opacity:.9}to{transform:scale(1.28);opacity:0}}
+/* Human speaking: whole body + feathered head/face + hands layers, mouth, blink */
+.avatar::before,.avatar::after{opacity:1!important}
+.avatar::before{z-index:2;clip-path:inset(0 22% 80% 22% round 48% 48% 40% 40%);-webkit-mask-image:radial-gradient(ellipse 72% 88% at 50% 46%,#000 58%,transparent 96%);mask-image:radial-gradient(ellipse 72% 88% at 50% 46%,#000 58%,transparent 96%);transform-origin:50% 18%}
+.avatar::after{z-index:2;clip-path:inset(34% 20% 48% 20% round 44%);-webkit-mask-image:radial-gradient(ellipse 78% 82% at 50% 50%,#000 52%,transparent 96%);mask-image:radial-gradient(ellipse 78% 82% at 50% 50%,#000 52%,transparent 96%);transform-origin:50% 44%}
+body.speaking .avatar{animation:lisaHumanBody 4.6s cubic-bezier(.37,0,.63,1) infinite;transform-origin:50% 70%}
+@keyframes lisaHumanBody{0%,100%{transform:rotate(-.55deg) translate(0,0) scale(1)}18%{transform:rotate(.25deg) translate(.8px,-2px) scale(1.008)}38%{transform:rotate(.75deg) translate(1.6px,-3.4px) scale(1.014)}56%{transform:rotate(.1deg) translate(.4px,-1.6px) scale(1.007)}76%{transform:rotate(-.8deg) translate(-1.4px,-.8px) scale(1.003)}}
+body.speaking .avatar::before{animation:lisaHumanHead 3.9s cubic-bezier(.37,0,.63,1) infinite!important}
+@keyframes lisaHumanHead{0%,100%{transform:rotate(-1.15deg) translate(-.6px,0)}20%{transform:rotate(.55deg) translate(.5px,.9px)}42%{transform:rotate(1.35deg) translate(.9px,1.5px)}63%{transform:rotate(.2deg) translate(.2px,.4px)}82%{transform:rotate(-1.5deg) translate(-.9px,1px)}}
+body.listening .avatar::before{animation:lizaListenHead 4.8s ease-in-out infinite!important}
+body.speaking .avatar::after{animation:lisaHumanHands 3.4s cubic-bezier(.37,0,.63,1) infinite!important}
+@keyframes lisaHumanHands{0%,100%{transform:translate(0,0) rotate(-.6deg)}24%{transform:translate(1.2px,-3px) rotate(.8deg)}48%{transform:translate(.4px,-1.4px) rotate(.25deg)}72%{transform:translate(-1.4px,-3.8px) rotate(-1deg)}}
+.mouth{width:4.8%;height:.82%;left:49.7%;top:14.08%;z-index:6;filter:blur(.45px)}
+body.speaking .mouth{opacity:.78;animation:mouthHuman .58s cubic-bezier(.37,0,.63,1) infinite}
+@keyframes mouthHuman{0%,100%{transform:translate(-50%,-50%) scale(.88,.22)}16%{transform:translate(-50%,-50%) scale(.98,.72)}32%{transform:translate(-50%,-50%) scale(1.04,.38)}49%{transform:translate(-50%,-50%) scale(.94,.95)}66%{transform:translate(-50%,-50%) scale(1,.46)}83%{transform:translate(-50%,-50%) scale(.96,.8)}}
+.eyes{animation:lizaBlink 4.6s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){#panelClose,#panelClose::after,body.speaking .avatar,body.speaking .avatar::before,body.speaking .avatar::after,body.speaking .mouth,.eyes{animation:none!important}}
+</style>
+<script>
+(function(){
+ /* Cross dock: move global panel-close into the call button row, connected
+    to the call icon in empty space — never floating over text/HUD. */
+ var pc=document.getElementById('panelClose'),btns=document.querySelector('.btns');
+ if(pc&&btns&&pc.parentNode!==btns)btns.appendChild(pc);
+})();
+</script>
 </body></html>
