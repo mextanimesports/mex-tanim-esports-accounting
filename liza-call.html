@@ -548,6 +548,66 @@ body.speaking .orbPanel,body.thinking .orbPanel{animation-duration:3.4s;box-shad
 @media(max-height:760px){.orbPanel.chart,.orbPanel.flow{transform:scale(.88)}}
 @media(max-height:640px){.orbPanel.chart{display:none}}
 @media(prefers-reduced-motion:reduce){.orbPanel.chart .bars i,.orbPanel.flow .nodes i{animation:none}}
+
+/* Advanced instant conversation + small panels + contact popup — owner 2026-12-27 19:23 +06 */
+#answerCard.show{pointer-events:auto}
+#answerCard{padding-right:34px}
+#answerLines{max-height:64px!important;overflow:hidden!important}
+.ansLine{font-size:12.5px;line-height:1.4}
+.panelX{position:absolute;top:6px;right:6px;width:26px;height:26px;border:0;border-radius:50%;display:grid;place-items:center;background:rgba(124,58,237,.16);color:#5b21b6;font-size:15px;font-weight:900;line-height:1;cursor:pointer;z-index:5}
+.panelX:active{transform:scale(.92)}
+#panelClose{position:fixed;top:12px;right:12px;z-index:80;width:38px;height:38px;border:1px solid rgba(255,255,255,.85);border-radius:50%;display:none;place-items:center;background:linear-gradient(145deg,#7c3aed,#d946ef);color:#fff;font-size:19px;font-weight:900;box-shadow:0 10px 26px rgba(76,29,149,.45),0 0 20px rgba(217,70,239,.55);cursor:pointer;animation:panelCloseIn .35s cubic-bezier(.22,1,.36,1) both}
+#panelClose.show{display:grid}
+@keyframes panelCloseIn{from{opacity:0;transform:translateY(-12px) scale(.7) rotate(-35deg)}to{opacity:1;transform:none}}
+#info{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;pointer-events:auto}
+.miniChip{display:inline-flex;align-items:center;gap:5px;max-width:92vw;padding:6px 10px;border-radius:999px;background:linear-gradient(145deg,rgba(255,255,255,.94),rgba(237,233,254,.86));border:1px solid rgba(168,85,247,.65);box-shadow:0 10px 24px rgba(76,29,149,.25),0 0 16px rgba(217,70,239,.35);color:#4c1d95;font-size:11.5px;font-weight:800;line-height:1.25;text-decoration:none;animation:chipMagic .55s cubic-bezier(.22,1,.36,1) both}
+.miniChip b{color:#7c3aed}
+@keyframes chipMagic{from{opacity:0;transform:translateY(16px) scale(.82);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+#contactPop{position:fixed;left:12px;right:12px;bottom:118px;z-index:72;max-width:390px;margin:0 auto;padding:12px 36px 10px 12px;border-radius:20px;background:linear-gradient(150deg,rgba(255,255,255,.97),rgba(243,232,255,.94));border:1px solid rgba(168,85,247,.75);box-shadow:0 24px 58px rgba(76,29,149,.42),0 0 34px rgba(217,70,239,.45);color:#2e1065;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(24px) scale(.92);transform-origin:88% 100%;transition:opacity .38s cubic-bezier(.22,1,.36,1),transform .38s cubic-bezier(.22,1,.36,1),visibility 0s linear .38s}
+#contactPop.open{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:opacity .38s cubic-bezier(.22,1,.36,1),transform .38s cubic-bezier(.22,1,.36,1),visibility 0s}
+#contactPop.minimizing{transform:translate(38vw,54px) scale(.18);opacity:.25}
+#contactPop h3{margin:0 0 2px;font-size:15px;line-height:1.25}
+#contactPop p{margin:0 0 8px;font-size:11px;line-height:1.35;color:#5b21b6;font-weight:700}
+#contactList{display:grid;gap:6px}
+.contactItem{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:14px;background:rgba(237,233,254,.92);border:1px solid rgba(168,85,247,.38);color:#2e1065;text-decoration:none;animation:chipMagic .5s cubic-bezier(.22,1,.36,1) both}
+.contactItem .ci{width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#22c55e,#16a34a);color:#fff;font-size:16px;box-shadow:0 6px 16px rgba(22,163,74,.4)}
+.contactItem b{display:block;font-size:12.5px;line-height:1.2}
+.contactItem small{display:block;font-size:10.5px;line-height:1.25;color:#6d28d9;font-weight:700}
+.contactItem .go{margin-left:auto;font-size:17px}
+#contactTimer{height:4px;margin-top:9px;border-radius:999px;background:rgba(168,85,247,.18);overflow:hidden}
+#contactTimer i{display:block;height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,#7c3aed,#e879f9);transform-origin:0 50%}
+#contactPop.counting #contactTimer i{animation:contactCount 5s linear forwards}
+#contactPop.warning #contactTimer i{animation:contactCount 2s linear forwards;background:linear-gradient(90deg,#f59e0b,#ec4899)}
+@keyframes contactCount{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+#supportBtn.minimizedPulse{animation:supportPulse 1s ease-in-out 3}
+@keyframes supportPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.14);filter:drop-shadow(0 0 18px rgba(217,70,239,.95))}}
+@media(max-height:760px){#contactPop{bottom:104px;padding-top:10px}.contactItem{padding:6px 9px}}
+@media(prefers-reduced-motion:reduce){#panelClose,.miniChip,.contactItem{animation:none}#contactPop{transition:none}}
+
+/* Side channel/tournament icons + small magical tournament list — owner 2026-12-27 19:25 +06 */
+#sideIconRail{position:fixed;left:8px;top:34%;z-index:66;display:flex;flex-direction:column;gap:8px;pointer-events:auto}
+.sideIcon{width:46px;height:46px;border:1px solid rgba(255,255,255,.9);border-radius:16px;display:grid;place-items:center;text-decoration:none;color:#fff;cursor:pointer;box-shadow:0 12px 28px rgba(76,29,149,.38),0 0 18px rgba(217,70,239,.42),inset 0 1px 0 rgba(255,255,255,.75);backdrop-filter:blur(7px);animation:sideIconFloat 4.2s ease-in-out infinite;will-change:transform}
+.sideIcon .si{font-size:21px;line-height:1;display:block;filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))}
+.sideIcon .sl{font-size:6.5px;font-weight:900;letter-spacing:.05em;line-height:1;margin-top:2px;text-transform:uppercase}
+.sideIcon.yt{background:linear-gradient(145deg,#ff3b30,#c40000)}
+.sideIcon.wa{background:linear-gradient(145deg,#25d366,#128c4a)}
+.sideIcon.tour{background:linear-gradient(145deg,#a855f7,#6d28d9)}
+.sideIcon.live{background:linear-gradient(145deg,#ec4899,#be123c)}
+.sideIcon:nth-child(2){animation-delay:.45s}.sideIcon:nth-child(3){animation-delay:.9s}.sideIcon:nth-child(4){animation-delay:1.35s}
+.sideIcon:active{transform:scale(.9)}
+@keyframes sideIconFloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-6px) rotate(1.5deg)}}
+#tournamentPanel{position:fixed;left:10px;right:10px;bottom:112px;z-index:71;max-width:400px;margin:0 auto;padding:12px 36px 10px 12px;border-radius:20px;background:linear-gradient(150deg,rgba(255,255,255,.97),rgba(243,232,255,.94));border:1px solid rgba(168,85,247,.8);box-shadow:0 24px 58px rgba(76,29,149,.42),0 0 36px rgba(217,70,239,.5);color:#2e1065;opacity:0;visibility:hidden;pointer-events:none;transform:translate(-34px,24px) scale(.92);transform-origin:8% 100%;transition:opacity .38s cubic-bezier(.22,1,.36,1),transform .38s cubic-bezier(.22,1,.36,1),visibility 0s linear .38s}
+#tournamentPanel.open{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:opacity .38s cubic-bezier(.22,1,.36,1),transform .38s cubic-bezier(.22,1,.36,1),visibility 0s}
+#tournamentPanel h3{margin:0 0 8px;font-size:15px;line-height:1.25}
+.tourRow{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:8px;padding:7px 8px;margin-top:6px;border-radius:14px;background:rgba(237,233,254,.92);border:1px solid rgba(168,85,247,.36);animation:chipMagic .55s cubic-bezier(.22,1,.36,1) both}
+.tourRow .ti{font-size:20px;text-align:center}
+.tourRow b{display:block;font-size:12px;line-height:1.2}
+.tourRow small{display:block;font-size:10px;line-height:1.3;color:#6d28d9;font-weight:800}
+.tourRow .fee{font-size:11px;font-weight:900;color:#7c3aed;text-align:right;line-height:1.3;white-space:nowrap}
+.liveWatch{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:9px;padding:9px;border-radius:14px;background:linear-gradient(90deg,#ff3b30,#ec4899);color:#fff;text-decoration:none;font-size:12.5px;font-weight:900;box-shadow:0 12px 26px rgba(225,29,72,.4)}
+@media(max-height:760px){#sideIconRail{top:31%;gap:6px}.sideIcon{width:42px;height:42px;border-radius:14px}.sideIcon .si{font-size:19px}#tournamentPanel{bottom:100px}.tourRow{padding:5px 7px}}
+@media(max-height:640px){#sideIconRail{top:28%}.sideIcon{width:38px;height:38px}.sideIcon .sl{display:none}.tourRow small{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.sideIcon,.tourRow{animation:none}#tournamentPanel{transition:none}}
 </style></head><body>
 <div id="scrollProgress"></div><div class="orbit o1" aria-hidden="true"></div><div class="orbit o2" aria-hidden="true"></div><main class="wrap">
 <div class="stage rise"><div class="aiOrbSystem" aria-hidden="true"><svg class="orbTrails" viewBox="0 0 400 520" preserveAspectRatio="none"><path d="M338 196 C 280 130, 170 90, 62 66"/><path d="M348 186 C 360 130, 356 92, 350 58"/><path d="M330 210 C 240 200, 120 205, 48 218"/><path d="M344 228 C 362 262, 360 292, 356 318"/><path d="M332 240 C 250 320, 140 350, 66 372"/><path d="M340 252 C 350 340, 344 390, 338 424"/><circle cx="62" cy="66" r="3.5"/><circle cx="350" cy="58" r="3.5"/><circle cx="48" cy="218" r="3.5"/><circle cx="356" cy="318" r="3.5"/><circle cx="66" cy="372" r="3.5"/><circle cx="338" cy="424" r="3.5"/><path d="M334 204 C 250 170, 130 150, 54 142"/><path d="M342 246 C 356 320, 356 368, 354 402"/><circle cx="54" cy="142" r="3.5"/><circle cx="354" cy="402" r="3.5"/></svg><div class="orbPanel photo op1"><i></i><i></i><i></i><i></i></div><div class="orbPanel icon op2"><span><span class="oi">▶️</span><span class="ol">LIVE</span></span></div><div class="orbPanel icon op3"><span><span class="oi">💬</span><span class="ol">MESSAGE</span></span></div><div class="orbPanel icon op4"><span><span class="oi">📞</span><span class="ol">CALL</span></span></div><div class="orbPanel icon op5"><span><span class="oi">✉️</span><span class="ol">MAIL</span></span></div><div class="orbPanel icon op6"><span><span class="oi">🌐</span><span class="ol">GLOBE</span></span></div><div class="orbPanel chart"><span><span class="bars"><i></i><i></i><i></i><i></i></span><span class="ol">CHART</span></span></div><div class="orbPanel flow"><span><span class="nodes"><i></i><i></i><i></i></span><span class="ol">WORKFLOW</span></span></div><div class="aiOrb">AI</div></div><div class="avatar" id="av"><img src="liza.png" alt="Lisa"><span class="eyes" aria-hidden="true"></span><span class="mouth" aria-hidden="true"></span></div></div>
@@ -555,7 +615,7 @@ body.speaking .orbPanel,body.thinking .orbPanel{animation-duration:3.4s;box-shad
 <p class="sub rise">আপনারই লিসা — মিষ্টি করে, সবসময় আপনার পাশে আছি প্রিয় স্যার 💗🌸</p>
 <div class="wave rise" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <div id="status" class="rise">Call করতে নিচের button-এ tap করুন স্যার</div>
-<div id="magicLayer" aria-hidden="true"></div><div id="answerCard" aria-live="polite"><div class="ansHead">🌸 লিসা বুঝিয়ে বলছে স্যার</div><div id="answerLines"></div></div>
+<div id="magicLayer" aria-hidden="true"></div><button id="panelClose" type="button" aria-label="Animation panel বন্ধ করুন">✕</button><div id="answerCard" aria-live="polite"><button id="answerClose" class="panelX" type="button" aria-label="Answer panel বন্ধ করুন">✕</button><div class="ansHead">🌸 লিসা বুঝিয়ে বলছে স্যার</div><div id="answerLines"></div></div><aside id="contactPop" aria-label="কার সাথে যোগাযোগ করবেন"><button id="contactClose" class="panelX" type="button" aria-label="Contact popup বন্ধ করুন">✕</button><h3>💬 কার সাথে যোগাযোগ করবেন স্যার?</h3><p id="contactHint">একটায় click করলেই সরাসরি WhatsApp inbox খুলবে।</p><div id="contactList"></div><div id="contactTimer"><i></i></div></aside>
 <div class="think" aria-hidden="true"><i></i><i></i><i></i></div><div id="info" class="rise"></div><div id="log" aria-hidden="true"></div>
 <div class="btns rise"><button id="call">📞 Call করুন</button><button id="end">Call শেষ করুন</button></div>
 <button id="supportBtn" type="button" aria-label="Support লাগলে এখানে click করেন"><img src="support.png" alt="Support"><span class="supportLabel">Support</span></button>
@@ -564,7 +624,7 @@ body.speaking .orbPanel,body.thinking .orbPanel{animation-duration:3.4s;box-shad
 <a class="supportItem" href="https://wa.me/8801624047104" target="_blank" rel="noopener" style="animation-delay:.07s"><b class="n">২</b><span>Mushfiq স্যার<small>Management · Hosting · 01624047104</small></span><span class="wa">💬</span></a>
 <a class="supportItem" href="https://wa.me/8801950035042" target="_blank" rel="noopener" style="animation-delay:.14s"><b class="n">৩</b><span>Payment Support<small>Payment · Hosting · Point Table · 01950035042</small></span><span class="wa">💬</span></a>
 <a class="supportItem" href="https://wa.me/8801348276585" target="_blank" rel="noopener" style="animation-delay:.21s"><b class="n">৪</b><span>Hosting &amp; Point Table<small>01348276585</small></span><span class="wa">💬</span></a></aside>
-<section class="socialDock rise"><div class="dockTitle">🔥 MEX TANIM ESPORTS</div><div class="socialRow">
+<nav id="sideIconRail" aria-label="Channel and tournament shortcuts"><a class="sideIcon yt" href="https://youtube.com/@mextanimesports?si=EINK6Db0qi8-J3Jk" target="_blank" rel="noopener" aria-label="MEX TANIM ESPORTS YouTube channel"><span><span class="si">▶️</span><span class="sl">YouTube</span></span></a><a class="sideIcon wa" href="https://whatsapp.com/channel/0029Vb6F0j54Y9lssQHIcv0s" target="_blank" rel="noopener" aria-label="MEX TANIM ESPORTS WhatsApp channel"><span><span class="si">💬</span><span class="sl">WhatsApp</span></span></a><button class="sideIcon tour" id="tournamentIcon" type="button" aria-label="Available tournaments দেখুন"><span><span class="si">🏆</span><span class="sl">Tour</span></span></button><button class="sideIcon live" id="liveIcon" type="button" aria-label="Live tournament দেখুন"><span><span class="si">🔴</span><span class="sl">Live</span></span></button></nav><aside id="tournamentPanel" aria-label="Available tournaments"><button id="tournamentClose" class="panelX" type="button" aria-label="Tournament panel বন্ধ করুন">✕</button><h3 id="tournamentTitle">🏆 Available Tournaments স্যার</h3><div id="tournamentList"></div><a id="liveWatch" class="liveWatch" href="https://youtube.com/@mextanimesports?si=EINK6Db0qi8-J3Jk" target="_blank" rel="noopener" style="display:none">▶️ YouTube-এ Live দেখুন স্যার</a></aside><section class="socialDock rise"><div class="dockTitle">🔥 MEX TANIM ESPORTS</div><div class="socialRow">
 <a href="https://whatsapp.com/channel/0029Vb6F0j54Y9lssQHIcv0s" target="_blank" rel="noopener"><b>1</b> 💬 WhatsApp</a>
 <a href="https://youtube.com/@mextanimesports?si=EINK6Db0qi8-J3Jk" target="_blank" rel="noopener" style="animation-delay:.08s"><b>2</b> ▶️ YouTube</a>
 <a href="https://www.facebook.com/share/1EG7j6hYqr/" target="_blank" rel="noopener" style="animation-delay:.16s"><b>3</b> 📘 Facebook</a>
@@ -632,7 +692,7 @@ function highlightAnswer(t){let h=esc(t);
  h=h.replace(/([০-৯0-9][০-৯0-9,]*\s*(?:টাকা|টা|PM|AM|%|শতাংশ)?)/g,'<mark>$1</mark>');
  h=h.replace(/(Mini Daily Scrim|Champion Rush|BD Drone|Special Blast|Mini Blast|Send Money|bKash|Nagad|Rocket|WhatsApp|Management|MEX TANIM ESPORTS|TRUSTED ARENA ESPORTS|Sifat|Mushfiq)/g,'<mark>$1</mark>');
  return h}
-function showAnswerLine(sentence){const card=$('answerCard'),box=$('answerLines');if(!card||!box)return;
+function showAnswerLine(sentence){if(panelMuteTurn===turnSeq)return;const card=$('answerCard'),box=$('answerLines');if(!card||!box)return;
  clearTimeout(answerHideTimer);
  [...box.children].forEach(el=>el.classList.add('old'));
  const line=document.createElement('div');line.className='ansLine';line.innerHTML=highlightAnswer(sentence);
@@ -651,7 +711,7 @@ async function speakSentence(sentence,gen,showLine=true){
 function stopSpeech(){clearAnswer();speakGen++;if(greetingSpeaking){greetingSpeaking=false;greetingEndedAt=Date.now()}currentSpeech='';currentSentence='';lastSpeakEndAt=Date.now();
  if(audioEl){try{audioEl.pause();audioEl.src=''}catch(e){}audioEl=null}
  setMode(on?'listening':'')}
-async function speak(t,opts){opts=opts||{};const gen=++speakGen;currentSpeech=t;if(t===GREETING)greetingSpeaking=true;speakStartedAt=Date.now();recentSpeech.push({t,at:Date.now()});recentSpeech=recentSpeech.filter(x=>Date.now()-x.at<20000);log('liza',opts.templateText||t);spawnMagic(opts.templateText||t);if(opts.templateText)showTemplatePanel(opts.templateText);setMode('speaking');$('status').textContent='🌸 লিসা বলছে স্যার…';
+async function speak(t,opts){opts=opts||{};const gen=++speakGen;currentSpeech=t;if(t===GREETING)greetingSpeaking=true;speakStartedAt=Date.now();recentSpeech.push({t,at:Date.now()});recentSpeech=recentSpeech.filter(x=>Date.now()-x.at<20000);log('liza',opts.templateText||t);spawnMagic(opts.templateText||t);if(panelMuteTurn===turnSeq)clearMagic();if(opts.templateText)showTemplatePanel(opts.templateText);setMode('speaking');$('status').textContent='🌸 লিসা বলছে স্যার…';
  const sents=splitSentences(t);sents.forEach(x=>fetchDemoVoice(x).catch(()=>{}));
  for(let i=0;i<sents.length;i++){if(gen!==speakGen)return;currentSentence=sents[i];recentSpeech.push({t:sents[i],at:Date.now()});
   const ok=await speakSentence(sents[i],gen,!opts.templateText);if(!ok||gen!==speakGen)return;
@@ -660,7 +720,7 @@ async function speak(t,opts){opts=opts||{};const gen=++speakGen;currentSpeech=t;
 
 /* Animated visual info only: numbers/links/tournament cards. Speech stays voice-only, no big text. */
 function esc(x){return x.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-function showInfo(answer,q){const box=$('info');box.innerHTML='';const a=answer||'',qq=(q||'').toLowerCase();
+function showInfo(answer,q){if(panelMuteTurn===turnSeq){pendingContacts=extractContacts((answer||'')+' '+(q||''));return}const box=$('info');box.innerHTML='';const a=answer||'',qq=(q||'').toLowerCase();
  const waCard=(name,n,i)=>'<div class="card adminCard" style="animation-delay:'+(i*.12)+'s"><div class="lbl">💬 WhatsApp-এ সরাসরি কথা বলুন স্যার</div><div class="big" style="font-size:24px">'+name+'</div><div class="lbl">'+n+'</div><a class="wa" href="https://wa.me/88'+n+'" target="_blank" rel="noopener">💬 WhatsApp করুন</a></div>';
  const problem=/সমস্যা|problem|অভিযোগ|complaint|ভুল|wrong|হচ্ছে না|পাচ্ছি না|দিচ্ছে না|আসে নাই|আসেনি/.test(qq);
  if(problem||/point|পয়েন্ট|hosting|হোস্টিং|payment|পেমেন্ট|management|ম্যানেজমেন্ট|admin|এডমিন/.test(qq)){
@@ -995,7 +1055,184 @@ $('end').onclick=async()=>{clickSound();on=false;queue=[];busy=false;clearTimeou
  await speak('অনেক ধন্যবাদ প্রিয় স্যার! আবার দরকার হলে call করবেন কিন্তু, আপনার লিসা সবসময় আপনার পাশেই থাকবে।');
  $('end').style.display='none';const btn=$('call');btn.textContent='📞 Call করুন';btn.style.display='block';setMode('');$('status').textContent='Call শেষ স্যার'};
 preloadGreeting();
-</script><script>const sp=document.getElementById("supportPop");document.getElementById("supportBtn").onclick=()=>{clickSound();sp.classList.toggle("open")};document.getElementById("supportClose").onclick=()=>sp.classList.remove("open");document.addEventListener("click",e=>{if(sp.classList.contains("open")&&!sp.contains(e.target)&&!e.target.closest("#supportBtn"))sp.classList.remove("open")});
+</script>
+<script>
+/* ===== Advanced conversation layer — owner 2026-12-27 19:23 +06 =====
+   Instant interim intent + speculative free-AI, context understanding, latest-question
+   priority, small animated text only, big templates spoken serially by voice,
+   contact popup with 5s click window -> voice prompt -> 2s minimize, cross (X)
+   closes animation panels. Free models only, fastest first, no secrets in page. */
+const FREE_MODELS=['groq:openai/gpt-oss-20b','groq:qwen/qwen3.8-27b','gemini:gemini-flash-latest','cerebras:gpt-oss-120b','openrouter:openrouter/free'];
+const POPUP_PROMPT='স্যার, পাঁচ সেকেন্ডের মধ্যে popup-টা বন্ধ হবে। Support-এ কথা বলতে চাইলে এখনই click করুন, না হলে দুই সেকেন্ডের মধ্যে আমি minimize করে দিব।';
+let turnSeq=0,pendingContacts=[],contactTimers=[],contactOpen=false,contactClicked=false;
+let interimTimer=null,interimNorm='',specKey='',specPromise=null,specCtl=null,aiCtls=new Set(),lastTopic='',panelMuteTurn=-1;
+const CONTACT_META={'01405209541':['Sifat স্যার','Management · Tournament Support'],'01624047104':['Mushfiq স্যার','Management · Hosting Support'],'01950035042':['Payment / Hosting Admin','Payment · Hosting · Point Table'],'01348276585':['Hosting Admin','Hosting · Point Table'],'01671961399':['Promotion Admin 1','TikTok Promotion Booking'],'01821969361':['Promotion Admin 2','TikTok Promotion Booking'],'01319602837':['Mahim স্যার','Admin · সকাল 9 AM–বিকাল 3 PM'],'01405209541 ':['Sifat স্যার','Admin · বিকাল 3 PM–রাত 8 PM'],'01767649373':['Obito স্যার','Admin · রাত 8 PM–রাত 1 AM']};
+function shortText(t,max){t=String(t||'').replace(/\s+/g,' ').trim();return t.length>(max||96)?t.slice(0,(max||96)-1).trim()+'…':t}
+function updatePanelClose(){const show=$('answerCard')?.classList.contains('show')||$('contactPop')?.classList.contains('open')||$('magicLayer')?.classList.contains('show')||!!$('info')?.innerHTML.trim()||$('tournamentPanel')?.classList.contains('open');$('panelClose')?.classList.toggle('show',!!show)}
+function clearContactTimers(){contactTimers.forEach(clearTimeout);contactTimers=[]}
+function closeContact(minimize){clearContactTimers();const p=$('contactPop');if(!p)return;contactOpen=false;p.classList.remove('counting','warning');
+ if(minimize){p.classList.add('minimizing');const b=$('supportBtn');if(b){b.classList.remove('minimizedPulse');void b.offsetWidth;b.classList.add('minimizedPulse')}
+  setTimeout(()=>{p.classList.remove('open','minimizing');updatePanelClose()},420)}
+ else{p.classList.remove('open','minimizing')}updatePanelClose()}
+function closePanels(){panelMuteTurn=turnSeq;clearContactTimers();contactOpen=false;clearTimeout(answerHideTimer);clearMagic();
+ const c=$('answerCard'),b=$('answerLines'),p=$('contactPop'),info=$('info');
+ if(c)c.classList.remove('show','tpl');if(b)b.innerHTML='';if(info)info.innerHTML='';
+ if(p)p.classList.remove('open','counting','warning','minimizing');$('tournamentPanel')?.classList.remove('open');pendingContacts=[];updatePanelClose()}
+function extractContacts(text){const found=[];const seen=new Set();
+ const raw=String(text||'').match(/(?:\+?880[\s-]?|0)1[3-9]\d{2}[\s-]?\d{6}|01\d{9}/g)||[];
+ raw.forEach(r=>{let n=r.replace(/\D/g,'');if(n.startsWith('880'))n='0'+n.slice(3);if(n.length!==11||n==='01611657757'||seen.has(n))return;seen.add(n);
+  const meta=CONTACT_META[n]||['Admin স্যার','WhatsApp Support'];found.push({name:meta[0],role:meta[1],number:n})});
+ return found.slice(0,4)}
+function showContactPopup(contacts){if(panelMuteTurn===turnSeq)return;contacts=(contacts&&contacts.length?contacts:pendingContacts);if(!contacts||!contacts.length)return;
+ clearContactTimers();contactClicked=false;contactOpen=true;const p=$('contactPop'),list=$('contactList'),hint=$('contactHint');if(!p||!list)return;
+ if(hint)hint.textContent='স্যার, ৫ সেকেন্ডের মধ্যে একটায় click করলেই সরাসরি WhatsApp inbox খুলবে।';
+ list.innerHTML=contacts.map((c,i)=>'<a class="contactItem" style="animation-delay:'+(i*.09)+'s" href="https://wa.me/88'+c.number+'" target="_blank" rel="noopener"><span class="ci">💬</span><span><b>'+esc(c.name)+'</b><small>'+esc(c.role)+' · '+esc(c.number)+'</small></span><span class="go">›</span></a>').join('');
+ list.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{contactClicked=true;clearContactTimers();setTimeout(()=>closeContact(false),250)}));
+ p.classList.remove('minimizing','warning','counting');void p.offsetWidth;p.classList.add('open','counting');updatePanelClose();
+ fetchDemoVoice(POPUP_PROMPT).catch(()=>{});
+ contactTimers.push(setTimeout(async()=>{if(!contactOpen||contactClicked||!on)return;
+   p.classList.remove('counting');void p.offsetWidth;p.classList.add('warning');
+   if(hint)hint.textContent='স্যার, এখনই click করুন — না হলে ২ সেকেন্ডে minimize হয়ে যাবে।';
+   const promptTurn=turnSeq;contactTimers.push(setTimeout(()=>{if(contactOpen&&!contactClicked&&promptTurn===turnSeq)closeContact(true)},2000));
+   await speak(POPUP_PROMPT,{noContact:true,small:true});
+ },5000))}
+function showAnswerLine(sentence){if(panelMuteTurn===turnSeq)return;const card=$('answerCard'),box=$('answerLines');if(!card||!box)return;
+ clearTimeout(answerHideTimer);[...box.children].forEach(el=>el.classList.add('old'));
+ const line=document.createElement('div');line.className='ansLine';line.innerHTML=highlightAnswer(shortText(sentence,96));box.appendChild(line);
+ while(box.children.length>2)box.removeChild(box.firstChild);card.classList.remove('tpl');card.classList.add('show');updatePanelClose()}
+function hideAnswerSoon(ms){clearTimeout(answerHideTimer);answerHideTimer=setTimeout(()=>{const c=$('answerCard');if(c)c.classList.remove('show','tpl');clearMagic();updatePanelClose()},ms||3200)}
+function clearAnswer(){clearMagic();clearTimeout(answerHideTimer);const c=$('answerCard'),b=$('answerLines');
+ if(c)c.classList.remove('show','tpl');if(b)b.innerHTML='';updatePanelClose()}
+function templateSummaryLines(text){const lines=String(text||'').split('\n').map(x=>x.replace(/[*_`#]/g,'').trim()).filter(Boolean);
+ const picked=[];const push=x=>{x=shortText(x.replace(/https?:\/\/\S+/g,'🔗 Link'),76);if(x&&!picked.includes(x)&&picked.length<5)picked.push(x)};
+ if(lines[0])push(lines[0]);
+ lines.forEach(l=>{if(picked.length<5&&/(Entry|ফি|Prize|PP:|PM|AM|Send Money|01\d{9}|https?:|Target|package|প্যাকেজ|সময়|সময়)/i.test(l))push(l)});
+ lines.forEach(l=>{if(picked.length<3)push(l)});return picked.slice(0,5)}
+function showTemplatePanel(text){if(panelMuteTurn===turnSeq)return;const card=$('answerCard'),box=$('answerLines');if(!card||!box)return;
+ clearTimeout(answerHideTimer);box.innerHTML='';card.classList.remove('tpl');card.classList.add('show');
+ const link=(String(text).match(/https?:\/\/[^\s<]+/)||[])[0];
+ templateSummaryLines(text).forEach((line,i)=>{const el=document.createElement('div');el.className='ansLine';el.style.animationDelay=(i*.12)+'s';el.innerHTML=highlightAnswer(line);box.appendChild(el)});
+ if(link){const el=document.createElement('div');el.className='ansLine';el.innerHTML='<a class="tplLink" href="'+esc(link)+'" target="_blank" rel="noopener">🔗 Link open করুন স্যার</a>';box.appendChild(el)}
+ while(box.children.length>5)box.removeChild(box.firstChild);updatePanelClose()}
+function showInfo(answer,q){if(panelMuteTurn===turnSeq){pendingContacts=extractContacts((answer||'')+' '+(q||''));return}const box=$('info');if(!box)return;box.innerHTML='';const a=answer||'',qq=(q||'').toLowerCase();const chips=[];
+ pendingContacts=extractContacts(a+' '+q);
+ if(/01611 ?657757|01611657757/.test(a))chips.push('<button class="miniChip" type="button" onclick="navigator.clipboard&&navigator.clipboard.writeText(\'01611657757\');this.innerHTML=\'✅ Copy হয়েছে স্যার\'">💳 Send Money <b>01611 657757</b> 📋</button>');
+ if(/টুর্নামেন্ট|tournament|স্লট|slot|champion rush|scrim|drone|blast/.test(qq))chips.push('<span class="miniChip">🏆 Scrim <b>45৳</b></span>','<span class="miniChip">👑 Champion Rush <b>60৳</b></span>','<span class="miniChip">🚁 BD Drone <b>110৳</b></span>');
+ const link=(a.match(/https?:\/\/[^\s<]+/)||[])[0];
+ if(link&&!/wa\.me/.test(link))chips.push('<a class="miniChip" href="'+esc(link)+'" target="_blank" rel="noopener">🔗 <b>Link open করুন</b> 🌸</a>');
+ if(pendingContacts.length)chips.push('<span class="miniChip">💬 যোগাযোগ <b>'+esc(pendingContacts[0].name)+'</b></span>');
+ box.innerHTML=chips.slice(0,4).join('');updatePanelClose()}
+function cleanTemplateSpeech(text){let linkSaid=false;const out=[];const platforms=[];
+ String(text||'').split('\n').forEach(raw=>{let l=raw.replace(/[*_`#]/g,'').replace(/[━─—-]{3,}/g,' ').trim();if(!l)return;
+  const hasLink=/https?:\/\//.test(l);const label=l.replace(/https?:\/\/\S+/g,'').replace(/[•:：\-–—\s]+$/,'').trim();
+  if(hasLink){const plat=(label.match(/WhatsApp|YouTube|Discord|Facebook|TikTok|Telegram|Store|Rulebook|Download|ডাউনলোড/i)||[])[0];
+   if(plat&&!/^(https?:|•?\s*(WhatsApp|YouTube|Discord|Facebook|TikTok|Telegram)\s*:?$)/i.test(l))platforms.push(plat);
+   if(label&&label.length>18&&!/^(WhatsApp|YouTube|Discord|Facebook|TikTok|Telegram)\s*:?$/i.test(label))out.push(label+'।');
+   if(!linkSaid){out.push('Link-টা ছোট popup-এ দিলাম স্যার।');linkSaid=true}return}
+  l=l.replace(/^[•\-–—\s]+/,'').replace(/\s+/g,' ').trim();if(!l||/^[^\p{L}\p{N}]+$/u.test(l))return;
+  if(!/[।.!?]$/.test(l))l+='।';if(out[out.length-1]!==l)out.push(l)});
+ if(platforms.length>1)out.push([...new Set(platforms)].join(', ')+' link-ও popup-এ দিলাম স্যার।');
+ return out.slice(0,28).join(' ')}
+function templateSpeech(tpl){const full=cleanTemplateSpeech(tpl.text);
+ if(!full)return tpl.voice;if(tpl.text.length<240&&tpl.voice)return tpl.voice;return full}
+async function speak(t,opts){opts=opts||{};const gen=++speakGen;currentSpeech=t;if(t===GREETING)greetingSpeaking=true;speakStartedAt=Date.now();
+ recentSpeech.push({t,at:Date.now()});recentSpeech=recentSpeech.filter(x=>Date.now()-x.at<20000);log('liza',opts.templateText||t);
+ spawnMagic(opts.templateText||t);if(panelMuteTurn===turnSeq)clearMagic();if(opts.templateText)showTemplatePanel(opts.templateText);setMode('speaking');$('status').textContent='🌸 লিসা বলছে স্যার…';updatePanelClose();
+ const sents=splitSentences(t);const prefetch=from=>{for(let j=from;j<Math.min(sents.length,from+4);j++)fetchDemoVoice(sents[j]).catch(()=>{})};prefetch(0);
+ for(let i=0;i<sents.length;i++){if(gen!==speakGen)return;currentSentence=sents[i];recentSpeech.push({t:sents[i],at:Date.now()});prefetch(i+1);
+  const ok=await speakSentence(sents[i],gen,!opts.templateText);if(!ok||gen!==speakGen)return;
+  if(i<sents.length-1)await new Promise(r=>setTimeout(r,Math.min(150,pauseMs(sents[i],i))))}
+ if(gen===speakGen){if(t===GREETING){greetingSpeaking=false;greetingEndedAt=Date.now()}currentSpeech='';currentSentence='';lastSpeakEndAt=Date.now();
+  hideAnswerSoon(opts.templateText?5200:3200);setMode(on?'listening':'');if(on)$('status').textContent='🎧 শুনছি স্যার, বলুন…';
+  if(on&&!opts.noContact&&pendingContacts.length&&!queue.length)showContactPopup(pendingContacts)}}
+async function aiRequest(q,ctl,attempt){const pref=FREE_MODELS[Math.min(attempt,FREE_MODELS.length-1)];
+ const msgs=[{role:'system',content:LISA_MEMORY+'\nADVANCED CONVERSATION: user Bangla/Banglish/ASR ভুল spelling-এ বলতে পারে; আগের context আর last topic মিলিয়ে আসল intent বুঝো। Incomplete কথা হলে context থেকে বুঝো; সত্যি দ্ব্যর্থক হলেই একটা ছোট clarification প্রশ্ন করো, guess করে ভুল উত্তর দেবে না। Human conversation-এর মতো smooth flow: প্রথম sentence-এই মূল উত্তর, মোট ২–৩টা short sentence, দরকার হলে শেষে একটা natural follow-up। আগের সালাম repeat করবে না, বড় template/list মুখে ঢালবে না, link পড়বে না। Exact tournament/payment/support তথ্য memory-র বাইরে বানাবে না।'+(lastTopic?'\nLast topic: '+lastTopic:'')},...conversation.slice(-10),{role:'user',content:q}];
+ const to=setTimeout(()=>ctl.abort(),attempt===0?6500:attempt===1?5500:5000);
+ try{const r=await fetch('https://mex-tanim-ai.optionaltanim.workers.dev/',{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({messages:msgs,model_preference:pref,model_fallbacks:FREE_MODELS.filter(m=>m!==pref),free_only:true}),signal:ctl.signal});
+  if(!r.ok)throw new Error('ai '+r.status);const d=await r.json();const a=d.reply||d.choices?.[0]?.message?.content;
+  if(a&&a.trim())return a.trim();throw new Error('ai empty')}finally{clearTimeout(to)}}
+async function ai(q){const key=normWords(q).join(' ');
+ if(specPromise&&specKey===key){const p=specPromise;specPromise=null;specKey='';try{const a=await p;if(a)return a}catch(e){if(e&&e.name==='AbortError')throw e}}
+ let lastErr=null;
+ for(let attempt=0;attempt<3;attempt++){const ctl=new AbortController();aiCtls.add(ctl);
+  try{return await aiRequest(q,ctl,attempt)}catch(e){lastErr=e;if(e&&e.name==='AbortError')throw e}
+  finally{aiCtls.delete(ctl)}}
+ throw lastErr||new Error('ai failed')}
+function abortStaleAI(){aiCtls.forEach(c=>{try{c.abort()}catch(e){}});aiCtls.clear();
+ if(specCtl){try{specCtl.abort()}catch(e){}specCtl=null;specPromise=null;specKey=''}}
+function interimIntent(q){const x=q.toLowerCase();let key=null;
+ if(/promotion|প্রমোশন|প্রচার/.test(x))key='PROMOTION';else if(/live tournament|bd drone|ড্রোন/.test(x))key='BD_DRONE';
+ else if(/টুর্নামেন্ট|tournament|স্লট|slot/.test(x))key='TOURNAMENT_LIST';
+ else if(/payment|পেমেন্ট|send money|bkash|nagad|rocket|বিকাশ|নগদ/.test(x))key='PAYMENT_TEMPLATE';
+ else if(/support|management|admin|সমস্যা|problem|point table|hosting/.test(x))key='MANAGEMENT_TEMPLATE';
+ else if(/store|shop|gadget|watch|wallet|সানগ্লাস/.test(x))key='STORE_TEMPLATE';
+ if(key&&TPL[key]){const first=splitSentences(cleanTemplateSpeech(TPL[key]))[0];if(first)fetchDemoVoice(first).catch(()=>{});return true}return false}
+function scheduleInterim(q){const n=normWords(q).join(' ');if(!n||n===interimNorm)return;interimNorm=n;clearTimeout(interimTimer);
+ if(normWords(q).length<3)return;
+ interimTimer=setTimeout(()=>{if(!on||currentSpeech)return;if(interimIntent(q))return;
+  if(normWords(q).length>=4){specKey=n;specCtl=new AbortController();aiCtls.add(specCtl);
+   specPromise=aiRequest(q,specCtl,0).catch(e=>{if(e&&e.name!=='AbortError')return null;throw e}).finally(()=>{aiCtls.delete(specCtl)})}},650)}
+async function handle(q,conf){q=(q||'').trim();if(!q)return;const myTurn=++turnSeq;queue=[q];clearTimeout(interimTimer);
+ if(conf&&conf>0&&conf<0.35&&normWords(q).length<=5){queue=[];await speak(COMMON[1],{noContact:true});return}
+ if(/^(ওইটা|এটা|ওটা|সেটা|কই|কোথায়|কেন|কীভাবে)[\s?।.]*$/.test(q)&&!conversation.length){queue=[];await speak('স্যার, কোনটার কথা বলছেন একটু বুঝিয়ে বলবেন? তাহলেই ঠিক উত্তরটা দিচ্ছি স্যার।',{noContact:true});return}
+ if(busy)return;busy=true;
+ while(queue.length){const cur=queue.shift();const curTurn=turnSeq;log('me',cur);lastTopic=shortText(cur,80);
+  $('status').textContent='🌸 বুঝে উত্তর দিচ্ছি স্যার…';setMode('thinking');
+  const tpl=templateReply(cur);
+  if(tpl){conversation.push({role:'user',content:cur},{role:'assistant',content:tpl.text});if(conversation.length>24)conversation=conversation.slice(-24);
+   showInfo(tpl.text,cur);await speak(templateSpeech(tpl),{templateText:tpl.text});continue}
+  let a=null;try{a=await ai(cur)}catch(e){if(curTurn!==turnSeq||queue.length)continue;a=brain(cur)}
+  if(curTurn!==turnSeq||queue.length){conversation.push({role:'user',content:cur});continue}
+  if(!a)a='স্যার, কথাটা আমি ঠিক বুঝতে পারিনি। আরেকটু বুঝিয়ে বলবেন স্যার? দরকার হলে Management Team-এ inbox করুন, Sifat 01405209541, Mushfiq 01624047104।';
+  conversation.push({role:'user',content:cur},{role:'assistant',content:a});if(conversation.length>24)conversation=conversation.slice(-24);
+  showInfo(a,cur);await speak(a)}
+ busy=false;if(on&&!currentSpeech){setMode('listening');$('status').textContent='🎧 শুনছি স্যার, বলুন…'}}
+function onUserSpeech(q,isFinal,conf){q=(q||'').trim();if(!q||isEcho(q))return;const words=normWords(q);
+ if(contactOpen){closeContact(false)}
+ if(currentSpeech){const cur=new Set(normWords(currentSentence||currentSpeech));const distinct=words.filter(w=>!cur.has(w));
+  if(distinct.length>=1&&(words.length>=2||distinct[0].length>=3)){stopSpeech();barged=true;setMode('listening');$('status').textContent='🎧 শুনছি স্যার, বলুন…'}
+  else if(!isFinal)return}
+ if(isFinal){const n=words.join(' ');if(n===lastUserNorm&&Date.now()-lastUserAt<5000)return;lastUserNorm=n;lastUserAt=Date.now();barged=false;
+  if(specKey&&specKey!==n&&specCtl){try{specCtl.abort()}catch(e){}specCtl=null;specPromise=null;specKey=''}
+  if(busy)abortStaleAI();handle(q,conf)}
+ else{scheduleInterim(q);if(on&&!currentSpeech){setMode('listening');$('status').textContent='🎧 শুনছি স্যার, বলুন…'}}}
+function altScore(a){const words=normWords(a.t);const known=new Set(normWords(conversation.slice(-4).map(x=>x.content).join(' ')+' টুর্নামেন্ট স্লট payment পেমেন্ট champion rush scrim drone blast support admin management point hosting promotion store logo cg rulebook'));
+ const hits=words.filter(w=>known.has(w)).length;return (a.c||0)*100+hits*4+Math.min(words.length,12)}
+function startRec(){return new Promise(resolve=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){$('status').textContent='স্যার, এই browser-এ voice শোনা যাবে না। Chrome browser ব্যবহার করুন স্যার।';resolve(false);return}
+ if(rec){try{rec.stop()}catch(e){}}recFatal=false;rec=new SR();rec.lang='bn-BD';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=5;let started=false;
+ rec.onstart=()=>{started=true;if(on&&!currentSpeech){setMode('listening');$('status').textContent='🎧 শুনছি স্যার, বলুন…'}resolve(true)};
+ rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){const alts=[...e.results[i]].map(a=>({t:a.transcript,c:a.confidence||0}));
+   const cand=alts.filter(a=>!isEcho(a.t));const best=(cand.sort((a,b)=>altScore(b)-altScore(a))[0]||alts[0]);
+   if(best)onUserSpeech(best.t,e.results[i].isFinal,best.c)}};
+ rec.onend=()=>{if(on&&!recFatal){clearTimeout(recRestartTimer);recRestartTimer=setTimeout(()=>{if(on)try{rec.start()}catch(e){}},180)}};
+ rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){recFatal=true;$('status').textContent='স্যার, microphone Allow করুন। Browser-এর address bar-এর পাশে mic Allow দিয়ে আবার Call করুন স্যার।';resolve(false)}
+  else if(e.error==='audio-capture')$('status').textContent='স্যার, microphone পাওয়া যাচ্ছে না। Mic check করে আবার Call করুন স্যার।';
+  else if(e.error==='no-speech'){if(on&&!currentSpeech)$('status').textContent='🎧 শুনছি স্যার, বলুন…'}
+  else if(e.error==='network'&&on)$('status').textContent='স্যার, net একটু সমস্যা করছে, আমি আবার শুনছি…'};
+ try{rec.start()}catch(e){resolve(false)}setTimeout(()=>{if(!started)resolve(true)},1000)})}
+$('panelClose')?.addEventListener('click',()=>{clickSound();closePanels()});
+$('answerClose')?.addEventListener('click',e=>{e.stopPropagation();clickSound();closePanels()});
+$('contactClose')?.addEventListener('click',e=>{e.stopPropagation();clickSound();closeContact(false);updatePanelClose()});
+$('call')?.addEventListener('pointerdown',()=>{preloadGreeting();fetchDemoVoice(POPUP_PROMPT).catch(()=>{});
+ ['TOURNAMENT_LIST','PAYMENT_TEMPLATE','MANAGEMENT_TEMPLATE'].forEach(k=>{const f=splitSentences(cleanTemplateSpeech(TPL[k]))[0];if(f)fetchDemoVoice(f).catch(()=>{})})},{passive:true});
+
+const TOURNAMENTS=[['🏆','Mini Daily Scrim','3 PM · 5 PM · 8 PM · 10 PM · 12 AM','Entry 45৳','Prize 390৳'],['👑','Daily Mini Champion Rush','3 · 5 · 7 · 9 · 11 PM · Target 60 Point','Entry 60৳','Prize 520৳'],['🚁','BD Drone Live Tournament','3 PM · 7 PM · 10 PM · 12 PM · Map B/P/K','Entry 110৳','Prize 600৳'],['💥','Daily Special Blast','8 PM','Entry 85৳','Prize 800৳'],['⚡','Daily Mini Blast','11 PM · 1 AM','Entry 60৳','Prize 550৳']];
+function showTournamentPanel(liveOnly){panelMuteTurn=-1;const panel=$('tournamentPanel'),list=$('tournamentList'),title=$('tournamentTitle'),watch=$('liveWatch');if(!panel||!list)return;
+ const rows=liveOnly?[TOURNAMENTS[2]]:TOURNAMENTS;
+ title.textContent=liveOnly?'🔴 Live Tournament স্যার':'🏆 Available Tournaments স্যার';
+ list.innerHTML=rows.map((t,i)=>'<div class="tourRow" style="animation-delay:'+(i*.1)+'s"><span class="ti">'+t[0]+'</span><span><b>'+esc(t[1])+'</b><small>'+esc(t[2])+'</small></span><span class="fee">'+esc(t[3])+'<br>'+esc(t[4])+'</span></div>').join('');
+ if(watch)watch.style.display=liveOnly?'flex':'none';panel.classList.add('open');spawnMagic(liveOnly?'BD Drone live tournament':'tournament slot');updatePanelClose()}
+function closeTournamentPanel(){$('tournamentPanel')?.classList.remove('open');updatePanelClose()}
+$('tournamentIcon')?.addEventListener('click',async()=>{clickSound();showTournamentPanel(false);
+ if(on){if(currentSpeech)stopSpeech();pendingContacts=[];await speak(templateSpeech({text:TPL.TOURNAMENT_LIST,voice:TPL_VOICE.TOURNAMENT_LIST}),{templateText:TPL.TOURNAMENT_LIST})}});
+$('liveIcon')?.addEventListener('click',async()=>{clickSound();showTournamentPanel(true);
+ if(on){if(currentSpeech)stopSpeech();pendingContacts=[];await speak(templateSpeech({text:TPL.BD_DRONE,voice:TPL_VOICE.BD_DRONE}),{templateText:TPL.BD_DRONE})}});
+$('tournamentClose')?.addEventListener('click',e=>{e.stopPropagation();clickSound();closeTournamentPanel()});
+fetchDemoVoice(POPUP_PROMPT).catch(()=>{});
+</script>
+<script>const sp=document.getElementById("supportPop");document.getElementById("supportBtn").onclick=()=>{clickSound();sp.classList.toggle("open")};document.getElementById("supportClose").onclick=()=>sp.classList.remove("open");document.addEventListener("click",e=>{if(sp.classList.contains("open")&&!sp.contains(e.target)&&!e.target.closest("#supportBtn"))sp.classList.remove("open")});
 document.addEventListener("pointerdown",e=>{const t=e.target.closest("a,button");if(t&&!["call","end","supportBtn"].includes(t.id))clickSound()},{passive:true});
 const prog=document.getElementById("scrollProgress");addEventListener("scroll",()=>{const h=document.documentElement;prog.style.width=(h.scrollTop/Math.max(1,h.scrollHeight-h.clientHeight)*100)+"%"},{passive:true});
 </script><script>["gesturestart","gesturechange","gestureend"].forEach(e=>document.addEventListener(e,ev=>ev.preventDefault(),{passive:false}));document.addEventListener("dblclick",ev=>ev.preventDefault(),{passive:false});document.addEventListener("touchmove",ev=>{if(ev.touches&&ev.touches.length>1)ev.preventDefault()},{passive:false});</script></body></html>
