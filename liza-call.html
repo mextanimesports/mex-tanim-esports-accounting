@@ -4437,7 +4437,8 @@ body.pageOpen .wave i,body.pageOpen .stage::before,body.pageOpen .stage::after{
 <style>
 #lisaEndFab,#instantPageEnd,#answerPageEnd{display:none!important}
 .btns{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;width:min(430px,94vw);margin:0 auto}
-.btns #call,.btns #end{display:block!important;width:100%!important;min-width:0}
+.btns #call{display:block!important;width:100%!important;min-width:0}
+.btns #end{display:none!important;visibility:hidden!important}
 .btns #end{background:linear-gradient(135deg,#fb7185,#e11d48)!important;color:#fff!important}
 .btns button:disabled{opacity:.48;filter:saturate(.65)}
 #lisaTextRow{display:flex;gap:8px;width:min(430px,94vw);margin:9px auto 0}
@@ -4452,7 +4453,7 @@ body.pageOpen .wave i,body.pageOpen .stage::before,body.pageOpen .stage::after{
  function syncButtons(){
   ['lisaEndFab','instantPageEnd','answerPageEnd'].forEach(function(id){var e=document.getElementById(id);if(e)e.remove()});
   if(call){call.style.display='block';call.disabled=!!on;if(!on)call.textContent='📞 Call করুন'}
-  if(end){end.style.display='block';end.disabled=!on;end.textContent='⏹ Call শেষ করুন'}
+  if(end){end.style.setProperty('display','none','important');end.style.setProperty('visibility','hidden','important');end.disabled=!on;end.textContent='⏹ Call শেষ করুন'}
  }
  setInterval(syncButtons,350);syncButtons();
  /* Text fallback so conversation never stops if mic/recognition fails. */
@@ -4870,7 +4871,7 @@ body.pageOpen .wave i,body.pageOpen .stage::before,body.pageOpen .stage::after{
   var r=document.getElementById('lisaTextRow');if(r)r.remove();
   if(on&&!wasOn)callStartedAt=Date.now();
   wasOn=!!on;
-  if(end)end.style.display='none';
+  if(end){end.style.setProperty('display','none','important');end.style.setProperty('visibility','hidden','important')}
   if(call){
    var wantText=on?'⏹ Call শেষ করুন':'📞 Call করুন';
    if(call.textContent!==wantText)call.textContent=wantText;
@@ -5115,6 +5116,41 @@ body.pageOpen .wave i,body.pageOpen .stage::before,body.pageOpen .stage::after{
   closePage(false);
   return played;
  };
+})();
+</script>
+<!-- Single toggle only: End hidden in ALL states — owner 2026-12-27 23:20 +06
+     Live showed Call + disabled End: earlier .btns #end{display:block!important}
+     outranked #end{display:none!important} and an interval re-showed it.
+     Highest-specificity final rule + JS guard; ONE button toggles label. -->
+<style>
+html body .btns button#end,html body button#end,html body #lisaSpeakPage button#end{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;width:0!important;height:0!important;min-width:0!important;padding:0!important;margin:0!important;border:0!important;overflow:hidden!important}
+html body .btns{grid-template-columns:1fr!important}
+html body #call{display:block!important}
+</style>
+<script>
+(function(){
+ function hideEnd(){
+  var end=document.getElementById('end');
+  if(end){
+   if(end.style.getPropertyValue('display')!=='none'||end.style.getPropertyPriority('display')!=='important')end.style.setProperty('display','none','important');
+   if(end.style.getPropertyValue('visibility')!=='hidden')end.style.setProperty('visibility','hidden','important');
+   if(end.style.getPropertyValue('opacity')!=='0')end.style.setProperty('opacity','0','important');
+   if(end.style.getPropertyValue('pointer-events')!=='none')end.style.setProperty('pointer-events','none','important');
+   if(end.getAttribute('aria-hidden')!=='true')end.setAttribute('aria-hidden','true');
+   if(end.tabIndex!==-1)end.tabIndex=-1;
+  }
+  var call=document.getElementById('call');
+  if(call){
+   var want=(typeof on!=='undefined'&&on)?'⏹ Call শেষ করুন':'📞 Call করুন';
+   if(call.textContent!==want)call.textContent=want;
+   call.classList.toggle('in-call',typeof on!=='undefined'&&!!on);
+  }
+ }
+ hideEnd();setInterval(hideEnd,120);
+ var end=document.getElementById('end');
+ if(end&&window.MutationObserver){
+  new MutationObserver(hideEnd).observe(end,{attributes:true,attributeFilter:['style','class','disabled']});
+ }
 })();
 </script>
 </body></html>
