@@ -4410,4 +4410,29 @@ body.pageOpen .wave i,body.pageOpen .stage::before,body.pageOpen .stage::after{
 @media(max-height:620px){
  .wrap{padding-top:60px}.stage{width:min(185px,54vw,24.5dvh)}}
 </style>
+
+<!-- Top band removed, seamless BG + full head restored — owner 2026-12-27 22:13 +06 -->
+<style>
+/* Owner screenshot: opaque 58px top band made a visible seam across
+   the background and cut the top of Lisa's head/hair. Band totally
+   removed; background is the original seamless liza-bg.jpg again.
+   Wrap/stage restored to the pre-band clean phone layout
+   (padding-top 50px, stage 31dvh) so her full head shows below
+   the Tools/Ready pills with nothing covering it.
+   Tools sliver: only the existing final guard + stage-top clip on
+   orbit/wires remain — no cover band, no other element touched. */
+#lisaTopBand{display:none!important}
+.wrap{max-width:430px;padding-top:50px}
+.stage{width:min(248px,64vw,31dvh);margin-top:0}
+@media(max-height:700px){
+ .wrap{padding-top:46px}.stage{width:min(205px,58vw,28dvh)}}
+@media(max-height:620px){
+ .wrap{padding-top:46px}.stage{width:min(185px,54vw,26dvh)}}
+</style>
+<script>
+(function(){
+ var band=document.getElementById('lisaTopBand');
+ if(band)band.remove();
+})();
+</script>
 </body></html>
