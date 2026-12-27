@@ -66,29 +66,100 @@ function secMsGec(unixSec){let ticks=(unixSec??Date.now()/1000)+11644473600;tick
 
 // POST /tts {text} -> Edge bn-BD-NabanitaNeural pitch +40Hz rate -18% MP3 (demo voice)
 // Add to mex-tanim-ai Worker: if(url.pathname==='/tts') return handleTts(request);
+// FIX 2026-12-27 "edge empty": Cloudflare Workers with compatibility date >= 2026-03-17
+// deliver binary WebSocket frames as Blob by default (websocket_standard_binary_type).
+// Old code did new Uint8Array(blob) -> length 0 for every audio frame -> total 0.
+// Fix: ws.binaryType='arraybuffer' BEFORE ws.accept(), plus Blob/ArrayBuffer/string
+// handling, listeners attached before send, sanitized diagnostics on failure, one retry.
+function edgeTimestamp(){
+ // edge-tts date_to_string(): "Sun Dec 27 2026 15:10:38 GMT+0000 (Coordinated Universal Time)"
+ const d=new Date(),days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],
+ months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+ p=n=>String(n).padStart(2,'0');
+ return days[d.getUTCDay()]+' '+months[d.getUTCMonth()]+' '+p(d.getUTCDate())+' '+d.getUTCFullYear()+' '+
+  p(d.getUTCHours())+':'+p(d.getUTCMinutes())+':'+p(d.getUTCSeconds())+' GMT+0000 (Coordinated Universal Time)';
+}
+async function edgeTtsOnce(text){
+ const esc=text.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'')
+  .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+ const cid=crypto.randomUUID().replace(/-/g,'');
+ const url='https://speech.platform.bing.com/consumer/speech/synthesize/readaloud/edge/v1?TrustedClientToken='+TOKEN+
+  '&ConnectionId='+cid+'&Sec-MS-GEC='+secMsGec()+'&Sec-MS-GEC-Version=2-143.0.3650.75';
+ const diag={upstreamStatus:0,textPaths:[],textSnippets:[],binaryFrames:0,binaryBytes:0,closeCode:null,closeReason:'',error:''};
+ const resp=await fetch(url,{headers:{Upgrade:'websocket',
+  'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0',
+  Origin:'chrome-extension://jdiccldimpdaibmpdkjnbmckianbfold'}});
+ diag.upstreamStatus=resp.status;
+ const ws=resp.webSocket;
+ if(!ws){diag.error='no websocket in upstream response';return{audio:null,diag}}
+ try{ws.binaryType='arraybuffer'}catch(e){}
+ const chunks=[];let total=0;const pending=[];
+ const done=new Promise(resolve=>{
+  let settled=false;const finish=()=>{if(!settled){settled=true;clearTimeout(to);resolve()}};
+  const to=setTimeout(()=>{diag.error=diag.error||'edge timeout 20s';finish()},20000);
+  ws.addEventListener('message',ev=>{
+   if(typeof ev.data==='string'){
+    const m=ev.data.match(/Path:([^\r\n]+)/);if(m)diag.textPaths.push(m[1].trim());
+    if(diag.textSnippets.length<4)diag.textSnippets.push(
+     ev.data.replace(/[0-9a-fA-F]{16,}/g,'<id>').slice(0,180));
+    if(ev.data.includes('Path:turn.end'))finish();
+   }else{
+    diag.binaryFrames++;
+    const p=(async()=>{
+     let buf;
+     if(ev.data instanceof ArrayBuffer)buf=new Uint8Array(ev.data);
+     else if(ArrayBuffer.isView(ev.data))buf=new Uint8Array(ev.data.buffer,ev.data.byteOffset,ev.data.byteLength);
+     else if(typeof Blob!=='undefined'&&ev.data instanceof Blob)buf=new Uint8Array(await ev.data.arrayBuffer());
+     else if(typeof ev.data==='string')buf=new TextEncoder().encode(ev.data);
+     else return;
+     diag.binaryBytes+=buf.length;
+     if(buf.length<2)return;
+     const hl=(buf[0]<<8)|buf[1];
+     if(2+hl>buf.length)return;
+     const part=buf.slice(2+hl);
+     if(part.length){chunks.push(part);total+=part.length}
+    })().catch(e=>{diag.error=diag.error||('binary frame: '+(e&&e.message||e))});
+    pending.push(p);
+   }
+  });
+  ws.addEventListener('error',e=>{diag.error=diag.error||('ws error: '+((e&&e.message)||'unknown'));finish()});
+  ws.addEventListener('close',ev=>{diag.closeCode=ev&&ev.code!=null?ev.code:null;
+   diag.closeReason=String((ev&&ev.reason)||'').slice(0,120);finish()});
+ });
+ ws.accept();
+ const ts=edgeTimestamp();
+ ws.send('X-Timestamp:'+ts+'\r\nContent-Type:application/json; charset=utf-8\r\nPath:speech.config\r\n\r\n'+
+  '{"context":{"synthesis":{"audio":{"metadataoptions":{"sentenceBoundaryEnabled":"false","wordBoundaryEnabled":"false"},"outputFormat":"audio-24khz-48kbitrate-mono-mp3"}}}}');
+ const ssml="<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='bn-BD'>"+
+  "<voice name='bn-BD-NabanitaNeural'><prosody pitch='+40Hz' rate='-18%' volume='+0%'>"+esc+
+  '</prosody></voice></speak>';
+ ws.send('X-RequestId:'+crypto.randomUUID().replace(/-/g,'')+
+  '\r\nContent-Type:application/ssml+xml\r\nX-Timestamp:'+ts+'Z\r\nPath:ssml\r\n\r\n'+ssml);
+ await done;
+ await Promise.allSettled(pending);
+ try{ws.close()}catch(e){}
+ if(!total)return{audio:null,diag};
+ const out=new Uint8Array(total);let off=0;
+ for(const c of chunks){out.set(c,off);off+=c.length}
+ return{audio:out,diag};
+}
 async function handleTts(request){
- const cors={'Access-Control-Allow-Origin':'https://mextanimesports.github.io','Access-Control-Allow-Methods':'POST,OPTIONS','Access-Control-Allow-Headers':'Content-Type'};
+ const cors={'Access-Control-Allow-Origin':'https://mextanimesports.github.io',
+  'Access-Control-Allow-Methods':'POST,OPTIONS','Access-Control-Allow-Headers':'Content-Type'};
  if(request.method==='OPTIONS')return new Response(null,{status:204,headers:cors});
  if(request.method!=='POST')return new Response('method',{status:405,headers:cors});
  let text='';try{text=String((await request.json()).text||'').slice(0,400).trim()}catch(e){}
- if(!text)return new Response(JSON.stringify({error:'text required'}),{status:400,headers:{...cors,'Content-Type':'application/json'}});
- const esc=text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
- const cid=crypto.randomUUID().replace(/-/g,'');
- const url='https://speech.platform.bing.com/consumer/speech/synthesize/readaloud/edge/v1?TrustedClientToken='+TOKEN+'&ConnectionId='+cid+'&Sec-MS-GEC='+secMsGec()+'&Sec-MS-GEC-Version=2-143.0.3650.75';
- const resp=await fetch(url,{headers:{Upgrade:'websocket','User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0',Origin:'chrome-extension://jdiccldimpdaibmpdkjnbmckianbfold'}});
- const ws=resp.webSocket;if(!ws)return new Response(JSON.stringify({error:'edge ws '+resp.status}),{status:502,headers:{...cors,'Content-Type':'application/json'}});
- ws.accept();
- const ts=new Date().toUTCString();
- ws.send('X-Timestamp:'+ts+'\r\nContent-Type:application/json; charset=utf-8\r\nPath:speech.config\r\n\r\n{"context":{"synthesis":{"audio":{"metadataoptions":{"sentenceBoundaryEnabled":"false","wordBoundaryEnabled":"false"},"outputFormat":"audio-24khz-48kbitrate-mono-mp3"}}}}');
- const ssml="<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='bn-BD'><voice name='bn-BD-NabanitaNeural'><prosody pitch='+40Hz' rate='-18%' volume='+0%'>"+esc+"</prosody></voice></speak>";
- ws.send('X-RequestId:'+crypto.randomUUID().replace(/-/g,'')+'\r\nContent-Type:application/ssml+xml\r\nX-Timestamp:'+ts+'Z\r\nPath:ssml\r\n\r\n'+ssml);
- const chunks=[];let total=0;
- await new Promise((resolve,reject)=>{const to=setTimeout(()=>reject(new Error('edge timeout')),25000);
-  ws.addEventListener('message',ev=>{if(typeof ev.data==='string'){if(ev.data.includes('Path:turn.end')){clearTimeout(to);resolve()}}
-   else{const buf=new Uint8Array(ev.data);const hl=(buf[0]<<8)|buf[1];const part=buf.slice(2+hl);chunks.push(part);total+=part.length}});
-  ws.addEventListener('error',e=>{clearTimeout(to);reject(e)});ws.addEventListener('close',()=>{clearTimeout(to);resolve()})});
- try{ws.close()}catch(e){}
- if(!total)return new Response(JSON.stringify({error:'edge empty'}),{status:502,headers:{...cors,'Content-Type':'application/json'}});
- const out=new Uint8Array(total);let off=0;for(const c of chunks){out.set(c,off);off+=c.length}
- return new Response(out,{headers:{...cors,'Content-Type':'audio/mpeg','Cache-Control':'no-store'}});
+ if(!text)return new Response(JSON.stringify({error:'text required'}),
+  {status:400,headers:{...cors,'Content-Type':'application/json'}});
+ let result=null;
+ for(let attempt=1;attempt<=2;attempt++){
+  try{result=await edgeTtsOnce(text)}catch(e){
+   result={audio:null,diag:{error:String((e&&e.message)||e).slice(0,200)}}}
+  if(result.audio)break;
+ }
+ if(!result||!result.audio)return new Response(
+  JSON.stringify({error:'edge empty',diag:result?result.diag:null}),
+  {status:502,headers:{...cors,'Content-Type':'application/json'}});
+ return new Response(result.audio,
+  {headers:{...cors,'Content-Type':'audio/mpeg','Cache-Control':'no-store'}});
 }
