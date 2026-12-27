@@ -4013,4 +4013,30 @@ body.pageOpen .wave i,body.pageOpen .stage::before,body.pageOpen .stage::after{
  syncBody();
 })();
 </script>
+
+<!-- Call button position perfect centre above social — owner 2026-12-27 21:11 +06 -->
+<style>
+/* Call/End row sits directly above the social dock, exact page centre.
+   Free space goes above the row (margin-top:auto), never between
+   Call and social. */
+.btns{order:9;position:relative;width:100%;flex:none;
+ margin-top:auto!important;margin-bottom:0;padding-top:8px;
+ display:flex;justify-content:center;align-items:center}
+.socialDock{order:10;margin-top:10px!important}
+/* One button at a time, always centred: JS hide must win over the
+   earlier display:inline-flex!important on #call, otherwise Call+End
+   showed side by side and pushed the row off-centre. */
+.btns #call[style*="display: none"],.btns #call[style*="display:none"]{
+ display:none!important}
+#call,#end{margin:0 auto;text-align:center;flex:none}
+/* Cross stays connected to the Call button's right side */
+#panelClose{left:calc(50% + 104px);top:calc(50% + 4px)}
+/* Support floats clear above the Call row + cross: no overlap */
+#supportBtn{bottom:162px}
+@media(max-width:380px){
+ #panelClose{left:calc(50% + 96px)}
+ #supportBtn{bottom:156px}}
+@media(max-height:700px){
+ #supportBtn{bottom:154px}}
+</style>
 </body></html>
