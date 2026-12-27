@@ -33,7 +33,28 @@ body.listening .wave i{animation:waveBar 1.5s ease-in-out infinite;opacity:.85}
 .wave i:nth-child(2n){animation-delay:.12s}.wave i:nth-child(3n){animation-delay:.24s}.wave i:nth-child(4n){animation-delay:.36s}.wave i:nth-child(5n){animation-delay:.48s}
 @keyframes waveBar{0%,100%{height:10px}50%{height:40px}}
 #status{margin:8px 0 14px;padding:9px 18px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(12px);font-size:15px;text-align:center;animation-delay:.5s;transition:.3s}
-#log{width:100%;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:24px;padding:16px;min-height:104px;max-height:238px;overflow:auto;backdrop-filter:blur(16px);box-shadow:0 24px 50px rgba(0,0,0,.3);animation-delay:.6s}
+#log{display:none}
+#info{width:100%;display:flex;flex-direction:column;gap:12px;animation-delay:.6s}
+.card{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.2);border-radius:22px;padding:16px 18px;backdrop-filter:blur(16px);box-shadow:0 24px 50px rgba(0,0,0,.3);animation:cardIn .65s cubic-bezier(.2,.9,.3,1.25) both;text-align:center}
+@keyframes cardIn{from{opacity:0;transform:translateY(24px) rotateX(18deg) scale(.92)}to{opacity:1;transform:none}}
+.card .big{font-size:30px;font-weight:800;letter-spacing:.04em}
+.card .lbl{opacity:.85;font-size:14px;margin-bottom:4px}
+.card a{display:inline-block;margin-top:10px;padding:11px 22px;border-radius:999px;background:linear-gradient(135deg,#22e59a,#0d9d68);color:#fff;text-decoration:none;font-weight:700;animation:callPulse 1.8s ease-in-out infinite}
+.card button{padding:11px 22px;font-size:15px;margin-top:10px;background:linear-gradient(135deg,#ff8fbc,#e0447f)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+.chip{padding:8px 14px;border-radius:999px;background:rgba(22,199,132,.2);border:1px solid rgba(143,245,200,.5);font-weight:700;animation:cardIn .6s both}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.tcard{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:14px 10px;text-align:center;backdrop-filter:blur(14px);animation:cardIn .65s cubic-bezier(.2,.9,.3,1.25) both}
+.tcard .ic{font-size:30px;animation:floaty 3.5s ease-in-out infinite}
+.tcard .nm{font-weight:800;margin:4px 0 2px}
+.tcard .tm{font-size:13px;opacity:.9;line-height:1.5}
+.think{display:none;gap:7px;justify-content:center;margin:6px 0}
+body.thinking .think{display:flex}
+.think i{width:11px;height:11px;border-radius:50%;background:linear-gradient(#8ff5c8,#ff8fbc);animation:thinkB 1s ease-in-out infinite}
+.think i:nth-child(2){animation-delay:.18s}.think i:nth-child(3){animation-delay:.36s}
+@keyframes thinkB{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-12px) scale(1.25)}}
+body.thinking .avatar{animation:tilt 2.2s ease-in-out infinite}
+#logOld{width:100%;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:24px;padding:16px;min-height:104px;max-height:238px;overflow:auto;backdrop-filter:blur(16px);box-shadow:0 24px 50px rgba(0,0,0,.3);animation-delay:.6s}
 #log div{margin:8px 0;padding:10px 14px;border-radius:18px;line-height:1.55;font-size:15px;max-width:92%;animation:bubble .45s cubic-bezier(.2,.9,.3,1.25)}
 @keyframes bubble{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:none}}
 #log .me{margin-left:auto;background:linear-gradient(135deg,#16c784,#0d9d68);border-bottom-right-radius:6px}
@@ -56,16 +77,16 @@ button:active{transform:scale(.93)}
 <p class="sub rise">আপনারই লিজা — মিষ্টি করে, সবসময় আপনার পাশে আছি প্রিয় স্যার 💗🌸</p>
 <div class="wave rise" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <div id="status" class="rise">Call করতে নিচের সবুজ button-এ tap করুন স্যার</div>
-<div id="log" class="rise"></div>
+<div class="think" aria-hidden="true"><i></i><i></i><i></i></div><div id="info" class="rise"></div><div id="log" aria-hidden="true"></div>
 <div class="btns rise"><button id="call">📞 Call করুন</button><button id="end">Call শেষ করুন</button></div>
 <div class="note rise">প্রথমবার microphone Allow চাইবে স্যার, Allow করে দিন। Chrome browser-এ সবচেয়ে ভালো চলবে। সম্পূর্ণ free।</div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
 let rec=null,on=false,busy=false,queue=[],history=[],speakGen=0,currentSpeech='',audioEl=null,actx=null;
-function log(who,t){const d=document.createElement('div');d.className=who;d.textContent=(who==='me'?'আপনি: ':'লিজা: ')+t;$('log').appendChild(d);$('log').scrollTop=1e9}
+function log(who,t){/* invisible internal transcript only — never shown as text */history.push(who+': '+t)}
 function clickSound(){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.setValueAtTime(880,actx.currentTime);o.frequency.exponentialRampToValueAtTime(1320,actx.currentTime+.07);g.gain.setValueAtTime(.12,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.12);o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+.13)}catch(e){}}
-function setMode(m){document.body.classList.toggle('speaking',m==='speaking');document.body.classList.toggle('listening',m==='listening')}
+function setMode(m){document.body.classList.toggle('speaking',m==='speaking');document.body.classList.toggle('listening',m==='listening');document.body.classList.toggle('thinking',m==='thinking')}
 function splitSentences(t){return t.replace(/[*_#]/g,'').split(/(?<=[।.!?])\s+/).map(x=>x.trim()).filter(Boolean)}
 function pauseMs(sent,i){let b=/\?$/.test(sent.trim())?320:/!$/.test(sent.trim())?290:250;return Math.min(350,b+((sent.length+i*7)%4)*20+(sent.length>70?20:0))}
 /* Female voice: Google Translate bn TTS (female) primary, whole-sentence audio.
@@ -75,7 +96,7 @@ function playGtts(sentence,gen){return new Promise((resolve,reject)=>{
  const parts=chunk180(sentence);let i=0;
  const next=()=>{if(gen!==speakGen)return resolve(false);if(i>=parts.length)return resolve(true);
   const a=new Audio('https://translate.google.com/translate_tts?ie=UTF-8&tl=bn&client=tw-ob&q='+encodeURIComponent(parts[i]));
-  audioEl=a;a.playbackRate=.92;a.preservesPitch=true;
+  audioEl=a;a.playbackRate=.90;a.preservesPitch=true;
   a.onended=()=>{i++;next()};a.onerror=()=>reject(new Error('gtts'));
   a.play().catch(()=>reject(new Error('gtts')))};
  next()})}
@@ -89,7 +110,7 @@ function femaleVoice(){const vs=speechSynthesis.getVoices();if(!vs.length)return
 function speakFallback(sentence,gen){return new Promise(r=>{
  const u=new SpeechSynthesisUtterance(sentence);const v=femaleVoice();
  if(v){u.voice=v;u.lang=v.lang}else u.lang='bn-BD';
- u.rate=.85;u.pitch=1.12;u.volume=1;
+ u.rate=.82;u.pitch=1.12;u.volume=1;
  u.onend=u.onerror=()=>r(gen===speakGen);speechSynthesis.speak(u)})}
 async function speakSentence(sentence,gen){
  try{return await playGtts(sentence,gen)}
@@ -98,12 +119,25 @@ function stopSpeech(){speakGen++;currentSpeech='';
  if(audioEl){try{audioEl.pause();audioEl.src=''}catch(e){}audioEl=null}
  try{speechSynthesis.cancel()}catch(e){}
  setMode(on?'listening':'')}
-async function speak(t){const gen=++speakGen;currentSpeech=t;log('liza',t);setMode('speaking');$('status').textContent='লিজা বলছে স্যার… কথা বললেই থেমে শুনব';
+async function speak(t){const gen=++speakGen;currentSpeech=t;log('liza',t);setMode('speaking');$('status').textContent='🌸 লিজা বলছে স্যার…';
  const sents=splitSentences(t);
  for(let i=0;i<sents.length;i++){if(gen!==speakGen)return;
   const ok=await speakSentence(sents[i],gen);if(!ok||gen!==speakGen)return;
   if(i<sents.length-1)await new Promise(r=>setTimeout(r,pauseMs(sents[i],i)))}
  if(gen===speakGen){currentSpeech='';setMode(on?'listening':'')}}
+
+/* Animated visual info only: numbers/links/tournament cards. Speech stays voice-only, no big text. */
+function esc(x){return x.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function showInfo(answer,q){const box=$('info');box.innerHTML='';const a=answer||'',qq=(q||'').toLowerCase();
+ const tourney=/টুর্নামেন্ট|tournament|স্লট|slot|খেলতে|কখন|কয়টায়|কয়টায়|drone|ড্রোন/.test(qq);
+ if(tourney){const T=[['🏆','Mini Daily Scrim','৩টা · ৫টা · ৮টা · ১০টা · ১২টা','Entry ৪৫৳ · Prize ৩৯০৳'],['👑','Champion Rush','৩টা · ৫টা · ৭টা · ৯টা · ১১টা','Entry ৬০৳ · Prize ৫২০৳'],['🚁','BD Drone Live','৩টা · ৭টা · ১০টা · ১২টা','Entry ১১০৳ · Prize ৬০০৳'],['💥','Special Blast','রাত ৮টা','Entry ৮৫৳ · Prize ৮০০৳'],['⚡','Mini Blast','রাত ১১টা · ১টা','Entry ৬০৳ · Prize ৫৫০৳']];
+  box.innerHTML='<div class="tgrid">'+T.map((t,i)=>'<div class="tcard" style="animation-delay:'+(i*.12)+'s"><div class="ic">'+t[0]+'</div><div class="nm">'+t[1]+'</div><div class="tm">'+t[2]+'<br>'+t[3]+'</div></div>').join('')+'</div>';return}
+ if(/01611 ?657757|01611657757/.test(a)){box.innerHTML='<div class="card"><div class="lbl">💳 Send Money · bKash / Nagad / Rocket</div><div class="big">01611 657757</div><button onclick="navigator.clipboard&&navigator.clipboard.writeText(\'01611657757\');this.textContent=\'✅ Copy হয়েছে স্যার\'">📋 Number Copy করুন</button></div>';return}
+ const nums=[...new Set((a.match(/01\d{3} ?\d{6}|01\d{9}/g)||[]).map(n=>n.replace(/\s/g,'')))];
+ if(nums.length){const names={'01405209541':'Sifat স্যার','01624047104':'Mushfiq স্যার','01950035042':'Payment / Hosting Admin','01348276585':'Hosting Admin'};
+  box.innerHTML=nums.slice(0,4).map((n,i)=>'<div class="card" style="animation-delay:'+(i*.12)+'s"><div class="lbl">📞 '+(names[n]||'Admin')+'</div><div class="big">'+n+'</div><a href="tel:+88'+n+'">📞 Call করুন</a></div>').join('');return}
+ const link=(a.match(/https?:\/\/\S+/)||[])[0];
+ if(link)box.innerHTML='<div class="card"><div class="lbl">🔗 Link স্যার</div><a href="'+esc(link)+'" target="_blank" rel="noopener">Open করুন 🌸</a></div>'}
 function brain(q){q=q.toLowerCase();
  if(/সালাম|assalam|salam|hello|হ্যালো/.test(q))return'ওয়ালাইকুম আসসালাম প্রিয় স্যার! কেমন আছেন আপনি? আশা করি খুব ভালো আছেন। বলুন স্যার, আপনার জন্য আজ কী করতে পারি? আমি আপনারই লিজা, সবসময় পাশে আছি।';
  if(/টুর্নামেন্ট|tournament|স্লট|slot|খেলতে|কখন|কয়টায়|কয়টায়/.test(q))return'স্যার, প্রতিদিন আমাদের টুর্নামেন্ট আছে। Mini Daily Scrim বিকাল ৩টা, ৫টা, রাত ৮টা, ১০টা আর ১২টায়, entry ৪৫ টাকা, prize ৩৯০ টাকা। Champion Rush ৩টা, ৫টা, ৭টা, ৯টা আর ১১টায়, entry ৬০ টাকা, prize ৫২০ টাকা। BD Drone live tournament ৩টা, ৭টা, ১০টা আর ১২টায়, entry ১১০ টাকা, prize ৬০০ টাকা। Special Blast রাত ৮টায় entry ৮৫ টাকা prize ৮০০ টাকা, আর Mini Blast রাত ১১টা আর ১টায় entry ৬০ টাকা prize ৫৫০ টাকা। কোন সময়ের স্লট বুক করবেন স্যার?';
@@ -112,14 +146,14 @@ function brain(q){q=q.toLowerCase();
  if(/নাম|কে তুমি|তুমি কে/.test(q))return'আমি আপনারই লিজা প্রিয় স্যার, MEX TANIM ESPORTS-এর পক্ষ থেকে মিষ্টি করে সবসময় আপনার পাশেই আছি। বলুন স্যার, আজ আপনার জন্য কী করতে পারি?';
  if(/ধন্যবাদ|thank/.test(q))return'আপনাকেও অনেক অনেক ধন্যবাদ প্রিয় স্যার! আর কিছু লাগলে শুধু বলবেন, আপনার লিজা সবসময় আপনার পাশেই আছে।';
  return null}
-async function ai(q){for(let i=0;i<3;i++){try{const r=await fetch('https://mex-tanim-ai.optionaltanim.workers.dev/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[{role:'system',content:'তুমি লিজা, MEX TANIM ESPORTS ও TRUSTED ARENA ESPORTS-এর মিষ্টি, cute, romantic-type female assistant। প্রিয় স্যার/আপনি বলে proper Bengali-তে খুব মিষ্টি, সুন্দর, affectionate ভাবে short করে main topic-এ উত্তর দাও, human-এর natural rhythm-এ — লম্বা দম নিয়ে থেমে থেমে না, একটানা nonstop bot-এর মতোও না, AI feel যেন না হয়, cute মায়া লাগা tone-এ। Romantic ভাবে কথা বলবে মানে romantic manner/tone-এ মিষ্টি করে বলবে, কিন্তু romantic হওয়ার দরকার নাই। SHORT sentence লিখবে, এক sentence-এ একটা কথা, proper সুন্দর মিষ্টি tone-এ। কখনো word-by-word বা বানান করে লিখবে না, প্রত্যেকটা sentence পুরো flow-তে বলবে। Romantic মানে শুধু মিষ্টি/cute tone, love proposal বা flirt না; কেউ flirt করলে মিষ্টি হেসে tournament help-এ ফিরিয়ে আনবে। যেকোনো বিষয়ে প্রশ্ন হলেই উত্তর দেবে — tournament, slot, payment, problem, rulebook, store, promotion, general knowledge, গল্প, যেকোনো কথা। কোনো প্রশ্নের উত্তর বাদ দেবে না, চুপ থাকবে না। সত্যি জানা না থাকলে বানাবে না, মিষ্টি করে বলবে জানা নেই আর admin/management number দেবে: Sifat 01405209541, Mushfiq 01624047104। Payment Send Money 01611657757 bKash/Nagad/Rocket। Personal number চাইলে privacy-র কারণে দেবে না, support number দেবে।'},{role:'user',content:q}]})});
+async function ai(q){for(let i=0;i<3;i++){try{const r=await fetch('https://mex-tanim-ai.optionaltanim.workers.dev/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[{role:'system',content:'তুমি লিজা, MEX TANIM ESPORTS ও TRUSTED ARENA ESPORTS-এর মিষ্টি, cute, romantic-type female assistant। প্রিয় স্যার/আপনি বলে proper Bengali-তে খুব মিষ্টি, সুন্দর, affectionate ভাবে short করে main topic-এ উত্তর দাও, human-এর natural rhythm-এ — লম্বা দম নিয়ে থেমে থেমে না, একটানা nonstop bot-এর মতোও না, AI feel যেন না হয়, cute মায়া লাগা tone-এ। Romantic ভাবে কথা বলবে মানে romantic manner/tone-এ মিষ্টি করে বলবে, কিন্তু romantic হওয়ার দরকার নাই। SHORT sentence লিখবে, এক sentence-এ একটা কথা, proper সুন্দর মিষ্টি tone-এ। কখনো word-by-word বা বানান করে লিখবে না, প্রত্যেকটা sentence পুরো flow-তে বলবে। Romantic মানে শুধু মিষ্টি/cute tone, love proposal বা flirt না; কেউ flirt করলে মিষ্টি হেসে tournament help-এ ফিরিয়ে আনবে। যেকোনো বিষয়ে প্রশ্ন হলেই উত্তর দেবে — tournament, slot, payment, problem, rulebook, store, promotion, general knowledge, গল্প, যেকোনো কথা। কোনো প্রশ্নের উত্তর বাদ দেবে না, চুপ থাকবে না। খুব তাড়াহুড়া করবে না, ধীরে সুন্দরভাবে মানুষের মতো বলবে। তোমার কথা শুধু voice-এ হবে, বড় text লিখবে না; number/link দরকার হলে শুধু number/link-টা আলাদা করে দেবে। সত্যি জানা না থাকলে বানাবে না, মিষ্টি করে বলবে জানা নেই আর admin/management number দেবে: Sifat 01405209541, Mushfiq 01624047104। Payment Send Money 01611657757 bKash/Nagad/Rocket। Personal number চাইলে privacy-র কারণে দেবে না, support number দেবে।'},{role:'user',content:q}]})});
  const d=await r.json();const a=d.reply||d.choices?.[0]?.message?.content;if(a&&a.trim())return a}catch(e){}await new Promise(r=>setTimeout(r,800))}return null}
 async function handle(q){q=(q||'').trim();if(!q)return;queue.push(q);if(busy)return;busy=true;
- while(queue.length){const cur=queue.shift();log('me',cur);$('status').textContent='লিজা ভাবছে স্যার…';setMode('listening');
+ while(queue.length){const cur=queue.shift();log('me',cur);$('status').textContent='🌸 মনোযোগ দিয়ে শুনলাম স্যার…';setMode('thinking');await new Promise(r=>setTimeout(r,450));
   let a=brain(cur)||await ai(cur);
   if(!a)a='স্যার, আপনার কথাটা আমি শুনেছি। এই মুহূর্তে ঠিক উত্তরটা দিতে পারছি না, তবে আপনি আবার একটু বলুন স্যার, আমি অবশ্যই উত্তর দেব। Tournament, slot, payment, problem বা যেকোনো বিষয়ে জিজ্ঞেস করুন স্যার।';
-  history.push(cur,a);await speak(a)}
- busy=false;if(on){setMode('listening');$('status').textContent='বলুন স্যার, আমি শুনছি…'}}
+  showInfo(a,cur);await speak(a)}
+ busy=false;if(on){setMode('listening');$('status').textContent='🎧 শুনছি স্যার, বলুন…'}}
 /* Barge-in: user speaks while Liza talks -> stop immediately, listen.
    Echo guard: ignore transcripts that are mostly Liza's own current words. */
 function normWords(s){return s.toLowerCase().replace(/[^\p{L}\p{M}\p{N}\s]/gu,' ').split(/\s+/).filter(Boolean)}
@@ -141,7 +175,7 @@ $('call').onclick=async()=>{clickSound();const btn=$('call');btn.classList.add('
  on=true;btn.classList.remove('connecting');btn.style.display='none';$('end').style.display='block';
  startRec();
  await speak('আসসালামু আলাইকুম প্রিয় স্যার! MEX TANIM ESPORTS-এ আপনাকে মিষ্টি স্বাগতম। আমি আপনারই লিজা, সবসময় আপনার পাশে আছি। বলুন স্যার, আজ আপনার জন্য কী করতে পারি?');
- if(on){setMode('listening');$('status').textContent='বলুন স্যার, আমি শুনছি…'}};
+ if(on){setMode('listening');$('status').textContent='🎧 শুনছি স্যার, বলুন…'}};
 $('end').onclick=async()=>{clickSound();on=false;queue=[];stopSpeech();try{rec&&rec.stop()}catch(e){}
  await speak('অনেক ধন্যবাদ প্রিয় স্যার! আবার দরকার হলে call করবেন কিন্তু, আপনার লিজা সবসময় আপনার পাশেই থাকবে।');
  $('end').style.display='none';const btn=$('call');btn.textContent='📞 Call করুন';btn.style.display='block';setMode('');$('status').textContent='Call শেষ স্যার'};
