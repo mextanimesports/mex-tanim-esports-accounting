@@ -57,11 +57,7 @@ body.thinking .think{display:flex}
 .think i:nth-child(2){animation-delay:.18s}.think i:nth-child(3){animation-delay:.36s}
 @keyframes thinkB{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-12px) scale(1.25)}}
 body.thinking .avatar{animation:tilt 2.2s ease-in-out infinite}
-#logOld{width:100%;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:24px;padding:16px;min-height:104px;max-height:238px;overflow:auto;backdrop-filter:blur(16px);box-shadow:0 24px 50px rgba(0,0,0,.3);animation-delay:.6s}
-#log div{margin:8px 0;padding:10px 14px;border-radius:18px;line-height:1.55;font-size:15px;max-width:92%;animation:bubble .45s cubic-bezier(.2,.9,.3,1.25)}
 @keyframes bubble{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:none}}
-#log .me{margin-left:auto;background:linear-gradient(135deg,#16c784,#0d9d68);border-bottom-right-radius:6px}
-#log .liza{background:rgba(255,111,174,.18);border:1px solid rgba(255,143,188,.35);border-bottom-left-radius:6px}
 .btns{display:flex;gap:16px;margin-top:26px;animation-delay:.7s}
 button{border:0;cursor:pointer;font-family:'Hind Siliguri',sans-serif;font-size:18px;font-weight:700;padding:17px 34px;border-radius:999px;color:#fff;position:relative;transition:transform .15s}
 button:active{transform:scale(.93)}
@@ -106,6 +102,23 @@ h1{margin-top:2px}
 .card a.wa{background:linear-gradient(135deg,#25d366,#128c4a)}
 body.speaking .stage{filter:drop-shadow(0 0 34px rgba(255,111,174,.55))}
 body.listening .stage{filter:drop-shadow(0 0 34px rgba(22,199,132,.55))}
+
+/* Clean phone-ratio layout — upgraded only */
+.wrap{max-width:430px;padding:14px 16px 22px}
+.logoImg{width:min(210px,58vw)}
+.stage{width:min(262px,72vw);margin-top:8px}
+h1{font-size:34px;margin:4px 0 0}.sub{font-size:14px}
+.wave{height:34px;margin:10px 0 2px}#status{font-size:14px;margin:6px 0 10px}
+.btns{margin-top:16px;position:sticky;bottom:12px;z-index:20}
+button{padding:15px 30px;font-size:17px}
+#info{gap:10px}.card{padding:13px 15px}.card .big{font-size:25px}
+.mgmtDock,.socialDock{width:100%;margin-top:18px;text-align:right;align-self:flex-end}
+.dockTitle{text-align:right;font-size:11px;margin-bottom:8px}
+.adminRow,.socialRow{justify-content:flex-end}
+.adminWa{font-size:13.5px;padding:10px 14px}
+.socialRow a{font-size:13px;padding:9px 13px}
+.note{font-size:12px;margin-top:14px;text-align:right;align-self:flex-end}
+@media(max-height:740px){.logoImg{width:min(170px,50vw)}.stage{width:min(220px,64vw)}h1{font-size:30px}}
 </style></head><body>
 <div class="bg"></div><div class="orb a"></div><div class="orb b"></div><span class="sparkle" style="left:12%;top:18%;animation-delay:0s"></span><span class="sparkle" style="left:84%;top:14%;animation-delay:1.2s"></span><span class="sparkle" style="left:70%;top:38%;animation-delay:2.1s"></span><span class="sparkle" style="left:18%;top:62%;animation-delay:2.8s"></span><span class="sparkle" style="left:90%;top:72%;animation-delay:0.6s"></span><span class="sparkle" style="left:38%;top:8%;animation-delay:1.7s"></span>
 <main class="wrap">
