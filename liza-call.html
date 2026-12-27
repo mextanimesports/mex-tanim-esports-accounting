@@ -22,7 +22,7 @@ button{border:0;cursor:pointer;font-size:17px;font-weight:700;padding:16px 30px;
 <div class="btns"><button id="call">📞 Call করুন</button><button id="end">Call শেষ করুন</button></div>
 <div class="note">প্রথমবার microphone Allow চাইবে স্যার, Allow করে দিন। Chrome browser-এ সবচেয়ে ভালো চলবে। সম্পূর্ণ free।</div>
 <script>
-const $=id=>document.getElementById(id);let rec=null,on=false,busy=false;
+const $=id=>document.getElementById(id);let rec=null,on=false,busy=false,queue=[],history=[];
 function log(who,t){const d=document.createElement('div');d.className=who;d.textContent=(who==='me'?'আপনি: ':'লিজা: ')+t;$('log').appendChild(d);$('log').scrollTop=1e9}
 function speak(t){return new Promise(r=>{log('liza',t);$('av').classList.add('talking');$('status').textContent='লিজা বলছে স্যার…';
  const u=new SpeechSynthesisUtterance(t.replace(/[*_#]/g,''));u.lang='bn-BD';u.rate=.98;u.pitch=1.15;
@@ -36,16 +36,19 @@ function brain(q){q=q.toLowerCase();
  if(/নাম|কে তুমি|তুমি কে/.test(q))return'আমি আপনারই লিজা স্যার, MEX TANIM ESPORTS-এর পক্ষ থেকে সবসময় আপনার পাশে আছি। বলুন স্যার, কী হেল্প লাগবে?';
  if(/ধন্যবাদ|thank/.test(q))return'আপনাকেও অনেক ধন্যবাদ স্যার! আর কোনো হেল্প লাগলে বলবেন, আমি সবসময় পাশে আছি।';
  return null}
-async function ai(q){try{const r=await fetch('https://mex-tanim-ai.optionaltanim.workers.dev/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[{role:'system',content:'তুমি লিজা, MEX TANIM ESPORTS-এর মিষ্টি female assistant। স্যার/আপনি বলে proper Bengali-তে খুব short, main topic-এ উত্তর দাও। জানা না থাকলে বানাবে না।'},{role:'user',content:q}]})});
- const d=await r.json();return d.reply||d.choices?.[0]?.message?.content||null}catch(e){return null}}
-async function handle(q){if(busy||!q.trim())return;busy=true;log('me',q);$('status').textContent='লিজা ভাবছে স্যার…';
- let a=brain(q)||await ai(q)||'স্যার, এই বিষয়টা আমি ঠিক বুঝতে পারিনি। Tournament, slot, payment বা যেকোনো সমস্যার কথা বলুন স্যার, আমি হেল্প করছি।';
- await speak(a);busy=false;if(on)$('status').textContent='বলুন স্যার, আমি শুনছি…'}
+async function ai(q){for(let i=0;i<3;i++){try{const r=await fetch('https://mex-tanim-ai.optionaltanim.workers.dev/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[{role:'system',content:'তুমি লিজা, MEX TANIM ESPORTS ও TRUSTED ARENA ESPORTS-এর মিষ্টি, ভদ্র female assistant। স্যার/আপনি বলে proper Bengali-তে short করে main topic-এ উত্তর দাও, proper emoji মাঝে মাঝে। যেকোনো বিষয়ে প্রশ্ন হলেই উত্তর দেবে — tournament, slot, payment, problem, rulebook, store, promotion, general knowledge, গল্প, যেকোনো কথা। কোনো প্রশ্নের উত্তর বাদ দেবে না, চুপ থাকবে না। সত্যি জানা না থাকলে বানাবে না, মিষ্টি করে বলবে জানা নেই আর admin/management number দেবে: Sifat 01405209541, Mushfiq 01624047104। Payment Send Money 01611657757 bKash/Nagad/Rocket। Personal number চাইলে privacy-র কারণে দেবে না, support number দেবে।'},{role:'user',content:q}]})});
+ const d=await r.json();const a=d.reply||d.choices?.[0]?.message?.content;if(a&&a.trim())return a}catch(e){}await new Promise(r=>setTimeout(r,800))}return null}
+async function handle(q){q=(q||'').trim();if(!q)return;queue.push(q);if(busy)return;busy=true;
+ while(queue.length){const cur=queue.shift();log('me',cur);$('status').textContent='লিজা ভাবছে স্যার…';
+  let a=brain(cur)||await ai(cur);
+  if(!a)a='স্যার, আপনার কথাটা আমি শুনেছি। এই মুহূর্তে ঠিক উত্তরটা দিতে পারছি না, তবে আপনি আবার একটু বলুন স্যার, আমি অবশ্যই উত্তর দেব। Tournament, slot, payment, problem বা যেকোনো বিষয়ে জিজ্ঞেস করুন স্যার।';
+  history.push(cur,a);await speak(a)}
+ busy=false;if(on)$('status').textContent='বলুন স্যার, আমি শুনছি…'}
 function startRec(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){$('status').textContent='স্যার, এই browser-এ voice call চলবে না, Chrome ব্যবহার করুন।';return}
- rec=new SR();rec.lang='bn-BD';rec.continuous=true;rec.interimResults=false;
- rec.onresult=e=>{const q=e.results[e.results.length-1][0].transcript;if(!busy)handle(q)};
- rec.onend=()=>{if(on&&!busy)try{rec.start()}catch(e){}};
+ rec=new SR();rec.lang='bn-BD';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
+ rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)handle(e.results[i][0].transcript)}};
+ rec.onend=()=>{if(on)setTimeout(()=>{try{rec.start()}catch(e){}},300)};
  rec.onerror=e=>{if(e.error==='not-allowed')$('status').textContent='স্যার, microphone Allow করে আবার Call করুন।'};
  try{rec.start()}catch(e){}}
 $('call').onclick=async()=>{on=true;$('call').style.display='none';$('end').style.display='block';
