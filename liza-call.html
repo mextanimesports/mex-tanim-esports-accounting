@@ -4533,4 +4533,386 @@ body.pageOpen .wave i,body.pageOpen .stage::before,body.pageOpen .stage::after{
  };
 })();
 </script>
+<!-- Call freeze + silent Lisa fix — owner 2026-12-27 23:12 +06
+     Root causes: (1) a fresh Audio() was created only after mic/recognition/
+     TTS awaits, outside the Call tap gesture, so Android Chrome could reject
+     play() (NotAllowedError) and Lisa stayed silent; (2) speak() early-
+     returned on TTS/play failure WITHOUT clearing currentSpeech/
+     greetingSpeaking, so the page stuck in "speaking" forever (atke);
+     (3) TTS fetch could retry up to ~72s and AI up to 5 attempts, blocking
+     the serial queue; (4) three rAF visibility guards forced layout every
+     frame. Fix: persistent unlocked player primed inside the Call gesture,
+     greeting prefetched on tap, hard timeouts, speak() always cleans up in
+     finally and returns to listening, failed sentence skipped, greeting
+     retried once / on next tap, AI capped at 2 attempts, guards throttled.
+     Voice stays Worker /tts lady only (bn Nabanita default payload proven
+     live; en Aria payload then text-only fallback). No male/AI voice. -->
+<script>
+(function(){
+ var SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+ var player=null,unlocked=false,pendingGreeting=false,lastVoiceErr='',greetingRetryAt=0;
+ var voiceCache=new Map();
+ function st(t){var e=document.getElementById('status');if(e)e.textContent=t}
+ function ensurePlayer(){
+  if(!player){
+   player=document.createElement('audio');
+   player.id='lisaVoicePlayer';player.preload='auto';player.playsInline=true;
+   player.setAttribute('playsinline','');player.style.display='none';
+   document.body.appendChild(player);
+  }
+  return player;
+ }
+ function unlockAudio(){
+  ensurePlayer();
+  try{
+   actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+   if(actx.state==='suspended')actx.resume();
+   var b=actx.createBuffer(1,1,22050),s=actx.createBufferSource();
+   s.buffer=b;s.connect(actx.destination);s.start(0);
+  }catch(e){}
+  if(unlocked)return Promise.resolve(true);
+  try{
+   player.muted=true;player.src=SILENT;
+   var p=player.play();
+   if(p&&p.then)return p.then(function(){
+    try{player.pause();player.currentTime=0}catch(e){}
+    player.muted=false;player.volume=1;unlocked=true;return true;
+   }).catch(function(){player.muted=false;return false});
+   player.muted=false;player.volume=1;unlocked=true;return Promise.resolve(true);
+  }catch(e){player.muted=false;return Promise.resolve(false)}
+ }
+ function cleanText(t){
+  return String(t||'').replace(/https?:\/\/\S+/g,' link ')
+   .replace(/[*_#`>]/g,' ')
+   .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu,' ')
+   .replace(/\s+/g,' ').trim();
+ }
+ function units(sentence){
+  var t=cleanText(sentence);if(!t)return[];
+  var tokens=t.match(/[\u0980-\u09FF]+|[A-Za-z]+(?:'[A-Za-z]+)?|\d+(?:[.,]\d+)?|[^\s]/g)||[];
+  var groups=[];
+  tokens.forEach(function(x){
+   var ty=/[\u0980-\u09FF]/.test(x)?'bn':/[A-Za-z]/.test(x)?'en':'x';
+   if(ty==='x'){if(groups.length)groups[groups.length-1].text+=x;else groups.push({lang:'bn',text:x});return}
+   var last=groups[groups.length-1];
+   if(last&&last.lang===ty)last.text+=' '+x;else groups.push({lang:ty,text:x});
+  });
+  var hasBn=groups.some(function(g){return g.lang==='bn'}),hasEn=groups.some(function(g){return g.lang==='en'});
+  if(hasBn&&hasEn){
+   groups=groups.map(function(g,i){
+    var wc=g.text.trim().split(/\s+/).length,prev=groups[i-1],next=groups[i+1];
+    if(g.lang==='en'&&wc===1&&g.text.length<=12&&prev&&next&&prev.lang==='bn'&&next.lang==='bn')
+     return{lang:'bn',text:g.text};
+    return g;
+   });
+   var merged=[];
+   groups.forEach(function(g){var last=merged[merged.length-1];
+    if(last&&last.lang===g.lang)last.text+=' '+g.text;else merged.push({lang:g.lang,text:g.text})});
+   groups=merged;
+  }
+  return groups.map(function(g){return{lang:g.lang,text:g.text.replace(/\s+([।.!?,;:])/g,'$1').trim()}})
+   .filter(function(g){return /[\p{L}\p{N}]/u.test(g.text)});
+ }
+ function fetchVoice(text,lang){
+  var key=lang+'|'+text;
+  if(voiceCache.has(key))return voiceCache.get(key);
+  var payloads=lang==='en'
+   ?[{text:text,lang:'en',voice:'en-US-AriaNeural'},{text:text}]
+   :[{text:text},{text:text}];
+  var pr=(async function(){
+   var lastErr=null;
+   for(var i=0;i<payloads.length;i++){
+    try{
+     var ctl=new AbortController(),to=setTimeout(function(){ctl.abort()},6000);
+     var r=await fetch('https://mex-tanim-ai.optionaltanim.workers.dev/tts',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(payloads[i]),signal:ctl.signal});
+     clearTimeout(to);
+     if(!r.ok)throw new Error('tts '+r.status);
+     var blob=await r.blob();
+     if(!blob||blob.size<800||/json|text/.test(blob.type||''))throw new Error('tts empty');
+     return URL.createObjectURL(blob);
+    }catch(e){lastErr=e;await new Promise(function(res){setTimeout(res,300)})}
+   }
+   voiceCache.delete(key);throw lastErr||new Error('tts failed');
+  })();
+  voiceCache.set(key,pr);return pr;
+ }
+ function prefetchText(t){
+  try{splitSentences(t).slice(0,6).forEach(function(s){
+   units(s).forEach(function(u){fetchVoice(u.text,u.lang).catch(function(){})});
+  })}catch(e){}
+ }
+ fetchDemoVoice=function(text){
+  var u=units(text);
+  if(!u.length)return fetchVoice(cleanText(text)||String(text||''),'bn');
+  u.forEach(function(x){fetchVoice(x.text,x.lang).catch(function(){})});
+  return fetchVoice(u[0].text,u[0].lang);
+ };
+ function playOnce(url,gen){
+  return new Promise(function(resolve){
+   ensurePlayer();
+   var done=false,timer=null;
+   function finish(ok,err){
+    if(done)return;done=true;clearTimeout(timer);
+    player.removeEventListener('ended',onEnded);
+    player.removeEventListener('error',onError);
+    player.removeEventListener('loadedmetadata',onMeta);
+    if(audioResolve===stopper)audioResolve=null;
+    resolve({ok:!!ok,err:err||null});
+   }
+   function stopper(){finish(false,null)}
+   function onEnded(){finish(gen===speakGen,null)}
+   function onError(){finish(false,new Error('audio error'))}
+   function onMeta(){
+    var d=player.duration;
+    if(d&&isFinite(d)){clearTimeout(timer);
+     timer=setTimeout(function(){try{player.pause()}catch(e){}finish(false,new Error('audio timeout'))},
+      Math.min(30000,Math.max(8000,(d+5)*1000)));}
+   }
+   audioEl=player;audioResolve=stopper;
+   player.addEventListener('ended',onEnded);
+   player.addEventListener('error',onError);
+   player.addEventListener('loadedmetadata',onMeta);
+   timer=setTimeout(function(){try{player.pause()}catch(e){}finish(false,new Error('audio timeout'))},25000);
+   try{
+    player.muted=false;player.volume=1;player.playbackRate=1;
+    player.src=url;player.load();
+    var p=player.play();
+    if(p&&p.catch)p.catch(function(e){lastVoiceErr=(e&&e.name)||'play';finish(false,e)});
+   }catch(e){lastVoiceErr=(e&&e.name)||'play';finish(false,e)}
+  });
+ }
+ async function playUrl(url,gen){
+  if(gen!==speakGen)return false;
+  var r=await playOnce(url,gen);
+  if(r.ok)return true;
+  if(gen!==speakGen)return false;
+  if(r.err&&r.err.name==='NotAllowedError'){
+   unlocked=false;
+   await unlockAudio();
+   if(gen!==speakGen)return false;
+   r=await playOnce(url,gen);
+   return r.ok;
+  }
+  return false;
+ }
+ speakSentence=async function(sentence,gen,showLine){
+  var u=units(sentence);
+  if(!u.length)return true;
+  for(var i=0;i<u.length;i++){
+   if(gen!==speakGen)return false;
+   currentSentence=sentence;
+   var url;
+   try{url=await fetchVoice(u[i].text,u[i].lang)}
+   catch(e){lastVoiceErr='tts';return false}
+   if(gen!==speakGen)return false;
+   var ok=await playUrl(url,gen);
+   if(!ok)return false;
+   if(i<u.length-1)await new Promise(function(res){setTimeout(res,70)});
+  }
+  return gen===speakGen;
+ };
+ stopSpeech=function(){
+  try{clearAnswer()}catch(e){}
+  speakGen++;
+  if(greetingSpeaking){greetingSpeaking=false;greetingEndedAt=Date.now()}
+  currentSpeech='';currentSentence='';lastSpeakEndAt=Date.now();
+  if(audioResolve){var r=audioResolve;audioResolve=null;try{r()}catch(e){}}
+  if(player){try{player.pause()}catch(e){}}
+  audioEl=null;
+  setMode(on?'listening':'');
+ };
+ speak=async function(t,opts){
+  opts=opts||{};
+  t=String(t||'')
+   .replace(/Link-টা ছোট popup-এ দিলাম স্যার।/g,'Link লাগলে বলুন স্যার।')
+   .replace(/link-ও popup-এ দিলাম স্যার।/g,'link লাগলে বলুন স্যার।');
+  var gen=++speakGen,played=0;
+  currentSpeech=t;
+  if(t===GREETING)greetingSpeaking=true;
+  speakStartedAt=Date.now();
+  recentSpeech.push({t:t,at:Date.now()});
+  recentSpeech=recentSpeech.filter(function(x){return Date.now()-x.at<20000});
+  try{log('liza',opts.templateText||t)}catch(e){}
+  try{spawnMagic(opts.templateText||t)}catch(e){}
+  try{if(opts.templateText)showTemplatePanel(opts.templateText)}catch(e){}
+  setMode('speaking');st('🌸 লিসা বলছে স্যার…');
+  var sents=splitSentences(t);
+  prefetchText(t);
+  try{
+   for(var i=0;i<sents.length;i++){
+    if(gen!==speakGen)return false;
+    currentSentence=sents[i];speakStartedAt=Date.now();
+    recentSpeech.push({t:sents[i],at:Date.now()});
+    sents.slice(i+1,i+4).forEach(function(s){
+     units(s).forEach(function(u){fetchVoice(u.text,u.lang).catch(function(){})});
+    });
+    var ok=await speakSentence(sents[i],gen,!opts.templateText);
+    if(gen!==speakGen)return false;
+    if(!ok&&t===GREETING){
+     await new Promise(function(res){setTimeout(res,600)});
+     if(gen!==speakGen)return false;
+     ok=await speakSentence(sents[i],gen,!opts.templateText);
+     if(gen!==speakGen)return false;
+    }
+    if(ok)played++;
+    /* failed sentence is skipped, never freezes the call */
+    if(i<sents.length-1)
+     await new Promise(function(res){setTimeout(res,Math.min(150,pauseMs(sents[i],i)))});
+   }
+   return played>0;
+  }finally{
+   if(gen===speakGen){
+    if(t===GREETING){greetingSpeaking=false;greetingEndedAt=Date.now()}
+    currentSpeech='';currentSentence='';lastSpeakEndAt=Date.now();
+    try{hideAnswerSoon(opts.templateText?5200:3200)}catch(e){}
+    if(on){
+     setMode('listening');
+     if(played===0){
+      st(lastVoiceErr==='NotAllowedError'
+       ?'স্যার, voice চালু করতে screen-এ একবার tap করুন। আমি শুনছি স্যার…'
+       :'স্যার, voice এখন আসছে না। আমি শুনছি, বলুন বা লিখে পাঠান স্যার…');
+      if(t===GREETING){
+       pendingGreeting=true;
+       if(Date.now()-greetingRetryAt>20000){
+        greetingRetryAt=Date.now();
+        setTimeout(function(){
+         if(on&&pendingGreeting&&!currentSpeech&&!busy){
+          pendingGreeting=false;unlockAudio();speak(GREETING);
+         }
+        },1200);
+       }
+      }
+     }else{
+      if(t===GREETING)pendingGreeting=false;
+      st('🎧 শুনছি স্যার, বলুন…');
+      var hud=document.getElementById('archerMode');if(hud)hud.textContent='Listening';
+     }
+     try{startRec()}catch(e){}
+     if(played>0&&!opts.noContact&&pendingContacts.length&&!queue.length){
+      try{showContactPopup(pendingContacts)}catch(e){}
+     }
+    }else setMode('');
+   }
+  }
+ };
+ /* AI capped: 2 attempts max, then handle() falls back to local brain —
+    the serial queue can never block for half a minute. */
+ ai=async function(q){
+  var lastErr=null;
+  for(var attempt=0;attempt<2;attempt++){
+   var ctl=new AbortController();aiCtls.add(ctl);
+   try{return await aiRequest(q,ctl,attempt)}
+   catch(e){lastErr=e}
+   finally{aiCtls.delete(ctl)}
+  }
+  throw lastErr||new Error('ai failed');
+ };
+ /* Unlock inside the actual tap gesture + prefetch greeting voice, so
+    play() after mic/recognition awaits is already authorised. */
+ document.addEventListener('pointerdown',function(e){
+  if(e.target.closest&&e.target.closest('#call,#lisaTextSend')){
+   unlockAudio();prefetchText(GREETING);
+  }else if(on&&pendingGreeting&&!currentSpeech&&!busy){
+   pendingGreeting=false;unlockAudio();
+   setTimeout(function(){if(on&&!currentSpeech)speak(GREETING)},150);
+  }
+ },true);
+ document.addEventListener('click',function(e){
+  if(e.target.closest&&e.target.closest('#call,#lisaTextSend')){
+   unlockAudio();prefetchText(GREETING);
+  }
+ },true);
+ /* Watchdog: never stay stuck in speaking/thinking with nothing playing. */
+ setInterval(function(){
+  if(!on)return;
+  if(currentSpeech&&Date.now()-speakStartedAt>40000){
+   stopSpeech();st('🎧 শুনছি স্যার, বলুন…');try{startRec()}catch(e){}
+  }else if(!busy&&!queue.length&&!currentSpeech){
+   var e=document.getElementById('status');
+   if(e&&/বলছে|উত্তর সাজাচ্ছি|বুঝে উত্তর/.test(e.textContent)){
+    setMode('listening');st('🎧 শুনছি স্যার, বলুন…');
+   }
+   try{startRec()}catch(err){}
+  }
+ },3000);
+ /* Throttle the three layout-forcing visibility guards (orbit frame
+    animation untouched) so the page does not freeze on phone. */
+ var nativeRAF=window.requestAnimationFrame.bind(window);
+ window.requestAnimationFrame=function(cb){
+  if(cb&&(cb.name==='guard'||cb.name==='restore'))
+   return setTimeout(function(){nativeRAF(cb)},120);
+  return nativeRAF(cb);
+ };
+ ensurePlayer();
+})();
+</script>
+<!-- Single Call/End toggle button, text option removed — owner 2026-12-27 23:14 +06
+     "Likhe bolun" text input totally removed. ONE button only: tap Call ->
+     call starts, same button becomes Call শেষ; tap again -> call ends, same
+     button back to Call. Hidden #end stays in DOM only so its existing
+     one-click stop-all handler can be triggered; it is never visible. -->
+<style>
+#lisaTextRow{display:none!important}
+#end{display:none!important}
+.btns{grid-template-columns:1fr!important;width:min(360px,94vw)!important}
+.btns #call{width:100%!important}
+.btns #call.in-call{background:linear-gradient(135deg,#fb7185,#e11d48)!important;color:#fff!important}
+</style>
+<script>
+(function(){
+ var row=document.getElementById('lisaTextRow');
+ if(row)row.remove();
+ var call=document.getElementById('call'),end=document.getElementById('end');
+ var wasOn=false,callStartedAt=0;
+ function syncToggle(){
+  var r=document.getElementById('lisaTextRow');if(r)r.remove();
+  if(on&&!wasOn)callStartedAt=Date.now();
+  wasOn=!!on;
+  if(end)end.style.display='none';
+  if(call){
+   var wantText=on?'⏹ Call শেষ করুন':'📞 Call করুন';
+   if(call.textContent!==wantText)call.textContent=wantText;
+   call.classList.toggle('in-call',!!on);
+   /* brief lock after Call tap so a double-tap cannot instantly end
+      the call while mic/recognition/greeting are starting */
+   var lock=on&&(Date.now()-callStartedAt<1200);
+   if(call.disabled!==lock)call.disabled=lock;
+   call.style.display='block';
+  }
+ }
+ setInterval(syncToggle,150);syncToggle();
+ /* Earlier sync interval keeps re-enabling two buttons; correct it
+    immediately whenever it touches the toggle button. */
+ if(call&&window.MutationObserver){
+  new MutationObserver(function(){syncToggle()})
+   .observe(call,{attributes:true,attributeFilter:['disabled','style','class'],childList:true});
+ }
+ /* Tap while in call = End: trigger the existing stop-all handler on the
+    hidden #end. Its 900ms end-guard makes the following click a no-op,
+    so the same tap cannot restart the call. */
+ document.addEventListener('pointerdown',function(e){
+  if(!on)return;
+  if(!(e.target.closest&&e.target.closest('#call')))return;
+  if(Date.now()-callStartedAt<1200)return;
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  try{clickSound()}catch(err){}
+  if(end){
+   try{end.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true}))}
+   catch(err2){
+    var ev=document.createEvent('Event');ev.initEvent('pointerdown',true,true);
+    end.dispatchEvent(ev);
+   }
+  }
+  setTimeout(syncToggle,50);
+ },true);
+ /* Greeting must never play after the user already ended the call. */
+ var prevSpeak=speak;
+ speak=async function(t,opts){
+  if(t===GREETING&&!on)return false;
+  return prevSpeak(t,opts);
+ };
+})();
+</script>
 </body></html>
