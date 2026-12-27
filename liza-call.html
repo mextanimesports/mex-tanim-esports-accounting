@@ -206,47 +206,38 @@ function clickSound(){try{actx=actx||new(window.AudioContext||window.webkitAudio
 function setMode(m){document.body.classList.toggle('speaking',m==='speaking');document.body.classList.toggle('listening',m==='listening');document.body.classList.toggle('thinking',m==='thinking')}
 function splitSentences(t){return t.replace(/[*_#]/g,'').split(/(?<=[।.!?])\s+/).map(x=>x.trim()).filter(Boolean)}
 function pauseMs(sent,i){let b=/\?$/.test(sent.trim())?320:/!$/.test(sent.trim())?290:250;return Math.min(350,b+((sent.length+i*7)%4)*20+(sent.length>70?20:0))}
-/* Female voice fallback: Google Translate bn TTS (female), whole-sentence audio.
-   Fallback: speechSynthesis with strict female voice, never a known male voice. */
-function chunk180(s){const out=[];let cur='';for(const w of s.split(/\s+/)){if((cur+' '+w).trim().length>180&&cur){out.push(cur.trim());cur=w}else cur+=' '+w}if(cur.trim())out.push(cur.trim());return out}
-function playGtts(sentence,gen){return new Promise((resolve,reject)=>{
- const parts=chunk180(sentence);let i=0;
- const next=()=>{if(gen!==speakGen)return resolve(false);if(i>=parts.length)return resolve(true);
-  const a=new Audio('https://translate.google.com/translate_tts?ie=UTF-8&tl=bn&client=tw-ob&q='+encodeURIComponent(parts[i]));
-  audioEl=a;a.playbackRate=.90;a.preservesPitch=true;
-  a.onended=()=>{i++;next()};a.onerror=()=>reject(new Error('gtts'));
-  a.play().catch(()=>reject(new Error('gtts')))};
- next()})}
-function femaleVoice(){const vs=speechSynthesis.getVoices();if(!vs.length)return null;
- const male=/male|hemant|ravi|david|daniel|george|thomas|prabhat|madhur|arif|hasan/i;
- const fem=/female|nabanita|zira|heera|kalpana|swara|veena|lekha|priya|ananya|kajal|samantha|karen|moira|fiona|tessa|google.*(বাংলা|bengali|hindi)/i;
- return vs.find(v=>/^bn/i.test(v.lang)&&fem.test(v.name))
-  ||vs.find(v=>/^bn/i.test(v.lang)&&!male.test(v.name))
-  ||vs.find(v=>/^(hi|en)/i.test(v.lang)&&fem.test(v.name))
-  ||vs.find(v=>fem.test(v.name)&&!male.test(v.name))||null}
-function speakFallback(sentence,gen){return new Promise(r=>{
- const u=new SpeechSynthesisUtterance(sentence);const v=femaleVoice();
- if(v){u.voice=v;u.lang=v.lang}else u.lang='bn-BD';
- u.rate=.82;u.pitch=1.12;u.volume=1;
- u.onend=u.onerror=()=>r(gen===speakGen);speechSynthesis.speak(u)})}
+/* ONLY Liza lady demo voice: Edge bn-BD-NabanitaNeural pitch +40Hz rate -18% via Worker /tts.
+   No other voice, no male/AI voice fallback. If /tts fails: retry /tts only. */
 /* Demo voice primary: Edge bn-BD-NabanitaNeural pitch +40Hz rate -18% via Worker /tts
    (browser-direct Edge wss is 403 on phone Chrome UA; Worker sets Edge UA). */
+const ttsCache=new Map();
+function fetchDemoVoice(sentence){
+ if(ttsCache.has(sentence))return ttsCache.get(sentence);
+ const pr=(async()=>{let lastErr;
+  for(let i=0;i<3;i++){try{
+   const r=await fetch('https://mex-tanim-ai.optionaltanim.workers.dev/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:sentence})});
+   if(!r.ok)throw new Error('tts '+r.status);
+   const blob=await r.blob();if(!blob.size)throw new Error('tts empty');
+   return URL.createObjectURL(blob)}catch(e){lastErr=e;await new Promise(r=>setTimeout(r,500*(i+1)))}}
+  ttsCache.delete(sentence);throw lastErr})();
+ ttsCache.set(sentence,pr);return pr}
+const GREETING='আসসালামু আলাইকুম প্রিয় স্যার। আমি আপনারই লিজা। স্যার, আপনি আমার থেকে কী জানতে চান? MEX TANIM ESPORTS আপনাকে কীভাবে সাহায্য করতে পারে, সেটা জানান স্যার।';
+function preloadGreeting(){splitSentences(GREETING).forEach(x=>fetchDemoVoice(x).catch(()=>{}))}
 async function playEdgeDemo(sentence,gen){
- const r=await fetch('https://mex-tanim-ai.optionaltanim.workers.dev/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:sentence})});
- if(!r.ok)throw new Error('edge worker '+r.status);
- const blob=await r.blob();if(!blob.size)throw new Error('edge empty');
+ const url=await fetchDemoVoice(sentence);
  if(gen!==speakGen)return false;
- return new Promise((resolve,reject)=>{const a=new Audio(URL.createObjectURL(blob));audioEl=a;
-  a.onended=()=>resolve(gen===speakGen);a.onerror=()=>reject(new Error('edge play'));
+ return new Promise((resolve,reject)=>{const a=new Audio(url);audioEl=a;
+  a.onended=()=>resolve(gen===speakGen);a.onerror=()=>reject(new Error('demo play'));
   a.play().catch(reject)})}
 async function speakSentence(sentence,gen){
  try{return await playEdgeDemo(sentence,gen)}
  catch(e){if(gen!==speakGen)return false;
-  try{return await playGtts(sentence,gen)}
-  catch(e2){if(gen!==speakGen)return false;return speakFallback(sentence,gen)}}}
+  $('status').textContent='স্যার, voice আসতে একটু সমস্যা হচ্ছে, আবার চেষ্টা করছি…';
+  try{return await playEdgeDemo(sentence,gen)}catch(e2){
+   if(gen===speakGen)$('status').textContent='স্যার, voice এখন আসছে না। একটু পর আবার বলুন, আমি শুনছি…';
+   return false}}}
 function stopSpeech(){speakGen++;currentSpeech='';currentSentence='';lastSpeakEndAt=Date.now();
  if(audioEl){try{audioEl.pause();audioEl.src=''}catch(e){}audioEl=null}
- try{speechSynthesis.cancel()}catch(e){}
  setMode(on?'listening':'')}
 async function speak(t){const gen=++speakGen;currentSpeech=t;speakStartedAt=Date.now();recentSpeech.push({t,at:Date.now()});recentSpeech=recentSpeech.filter(x=>Date.now()-x.at<20000);log('liza',t);setMode('speaking');$('status').textContent='🌸 লিজা বলছে স্যার…';
  const sents=splitSentences(t);
@@ -300,7 +291,7 @@ function brain(q){q=q.toLowerCase();
  return null}
 async function ai(q){for(let i=0;i<3;i++){try{const r=await fetch('https://mex-tanim-ai.optionaltanim.workers.dev/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[{role:'system',content:'তুমি লিজা, MEX TANIM ESPORTS ও TRUSTED ARENA ESPORTS-এর মিষ্টি, cute, romantic-type female assistant। প্রিয় স্যার/আপনি বলে proper Bengali-তে খুব মিষ্টি, সুন্দর, affectionate ভাবে short করে main topic-এ উত্তর দাও, human-এর natural rhythm-এ — লম্বা দম নিয়ে থেমে থেমে না, একটানা nonstop bot-এর মতোও না, AI feel যেন না হয়, cute মায়া লাগা tone-এ। Romantic ভাবে কথা বলবে মানে romantic manner/tone-এ মিষ্টি করে বলবে, কিন্তু romantic হওয়ার দরকার নাই। SHORT sentence লিখবে, এক sentence-এ একটা কথা, proper সুন্দর মিষ্টি tone-এ। কখনো word-by-word বা বানান করে লিখবে না, প্রত্যেকটা sentence পুরো flow-তে বলবে। Romantic মানে শুধু মিষ্টি/cute tone, love proposal বা flirt না; কেউ flirt করলে মিষ্টি হেসে tournament help-এ ফিরিয়ে আনবে। যেকোনো বিষয়ে প্রশ্ন হলেই উত্তর দেবে — tournament, slot, payment, problem, rulebook, store, promotion, general knowledge, গল্প, যেকোনো কথা। কোনো প্রশ্নের উত্তর বাদ দেবে না, চুপ থাকবে না। খুব তাড়াহুড়া করবে না, ধীরে সুন্দরভাবে মানুষের মতো বলবে। তোমার কথা শুধু voice-এ হবে, বড় text লিখবে না; number/link দরকার হলে শুধু number/link-টা আলাদা করে দেবে। সত্যি জানা না থাকলে বানাবে না, মিষ্টি করে বলবে জানা নেই আর admin/management number দেবে: Sifat 01405209541, Mushfiq 01624047104। Payment Send Money 01611657757 bKash/Nagad/Rocket। Personal number চাইলে privacy-র কারণে দেবে না, support number দেবে। যেকোনো problem হলে rulebook অনুযায়ী short main solution line-by-line বলবে, তারপর সঠিক admin-এর WhatsApp number বলবে: payment 01950035042, hosting/point table 01950035042/01348276585/01624047104, tournament Sifat 01405209541, management Sifat 01405209541 ও Mushfiq 01624047104। User-কে সবসময় importance দেবে, instant reply দেবে।'},{role:'user',content:q}]})});
  const d=await r.json();const a=d.reply||d.choices?.[0]?.message?.content;if(a&&a.trim())return a}catch(e){}await new Promise(r=>setTimeout(r,800))}return null}
-async function handle(q){q=(q||'').trim();if(!q)return;if(currentSpeech){stopSpeech();queue=[];busy=false}queue.push(q);if(busy)return;busy=true;
+async function handle(q){q=(q||'').trim();if(!q)return;if(currentSpeech)stopSpeech();queue.push(q);if(busy)return;busy=true;
  while(queue.length){const cur=queue.shift();log('me',cur);$('status').textContent='🌸 মনোযোগ দিয়ে শুনলাম স্যার…';setMode('thinking');await new Promise(r=>setTimeout(r,180));
   let a=brain(cur)||await ai(cur);
   if(!a)a='স্যার, আপনার কথাটা আমি শুনেছি। এই মুহূর্তে ঠিক উত্তরটা দিতে পারছি না, তবে আপনি আবার একটু বলুন স্যার, আমি অবশ্যই উত্তর দেব। Tournament, slot, payment, problem বা যেকোনো বিষয়ে জিজ্ঞেস করুন স্যার।';
@@ -312,36 +303,58 @@ function normWords(s){return s.toLowerCase().replace(/[^\p{L}\p{M}\p{N}\s]/gu,' 
 function overlapRatio(qw,text){const lw=new Set(normWords(text));if(!qw.length||!lw.size)return 0;return qw.filter(w=>lw.has(w)).length/qw.length}
 function isEcho(q){const qw=normWords(q);if(!qw.length)return true;
  const now=Date.now();
- // Strong guard: anything mostly matching current/recent Liza speech (20s) is her own echo.
- for(const r of recentSpeech){if(now-r.at<20000&&overlapRatio(qw,r.t)>=.5)return true}
- if(currentSpeech&&overlapRatio(qw,currentSpeech)>=.4)return true;
- if(currentSentence&&overlapRatio(qw,currentSentence)>=.4)return true;
- // First moments after she starts / just after she ends: speaker echo tail.
- if(currentSpeech&&now-speakStartedAt<900&&overlapRatio(qw,currentSpeech)>.25)return true;
- if(!currentSpeech&&now-lastSpeakEndAt<700&&recentSpeech.length&&overlapRatio(qw,recentSpeech[recentSpeech.length-1].t)>.3)return true;
+ // Only near-identical current sentence is echo. Real distinct user speech always wins.
+ if(currentSentence&&qw.length>=3&&overlapRatio(qw,currentSentence)>=.85)return true;
+ if(!currentSpeech&&now-lastSpeakEndAt<300&&currentSentence&&overlapRatio(qw,currentSentence)>=.85)return true;
  return false}
 function onUserSpeech(q,isFinal){q=(q||'').trim();if(!q||isEcho(q))return;
- const words=normWords(q).length;
+ const words=normWords(q);
  if(currentSpeech){
-  // User priority instant: distinct user speech stops Liza immediately, even mid-greeting.
-  if(words>=2){stopSpeech();queue=[];busy=false;barged=true;setMode('listening');$('status').textContent='জি স্যার, শুনছি… বলুন'}
-  else return}
- if(isFinal){barged=false;handle(q)}}
-function startRec(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){$('status').textContent='স্যার, এই browser-এ voice call চলবে না, Chrome ব্যবহার করুন।';return}
- rec=new SR();rec.lang='bn-BD';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
- rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)onUserSpeech(e.results[i][0].transcript,e.results[i].isFinal)};
- rec.onend=()=>{if(on)setTimeout(()=>{try{rec.start()}catch(e){}},300)};
- rec.onerror=e=>{if(e.error==='not-allowed')$('status').textContent='স্যার, microphone Allow করে আবার Call করুন।'};
- try{rec.start()}catch(e){}}
-$('call').onclick=async()=>{clickSound();const btn=$('call');btn.classList.add('connecting');btn.textContent='📞 Connecting…';
- await new Promise(r=>setTimeout(r,650));
+  // Instant barge-in: any distinct word not in Liza current sentence stops her.
+  const cur=new Set(normWords(currentSentence||currentSpeech));
+  const distinct=words.filter(w=>!cur.has(w));
+  if(distinct.length>=1&&(words.length>=2||distinct[0].length>=3)){
+   stopSpeech();barged=true;setMode('listening');$('status').textContent='জি স্যার, শুনছি… বলুন'}
+  else if(!isFinal)return}
+ if(isFinal){barged=false;handle(q)}
+ else if(on&&!currentSpeech){setMode('listening');$('status').textContent='🎧 শুনছি স্যার, বলুন…'}}
+let recFatal=false,recRestartTimer=null;
+function startRec(){return new Promise(resolve=>{
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){$('status').textContent='স্যার, এই browser-এ voice শোনা যাবে না। Chrome browser ব্যবহার করুন স্যার।';resolve(false);return}
+ if(rec){try{rec.stop()}catch(e){}}
+ recFatal=false;
+ rec=new SR();rec.lang='bn-BD';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=3;
+ let started=false;
+ rec.onstart=()=>{started=true;if(on&&!currentSpeech){setMode('listening');$('status').textContent='🎧 শুনছি স্যার, বলুন…'}resolve(true)};
+ rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){
+   const alts=[...e.results[i]].map(a=>a.transcript);
+   const best=alts.find(t=>!isEcho(t))||alts[0];
+   onUserSpeech(best,e.results[i].isFinal)}};
+ rec.onend=()=>{if(on&&!recFatal){clearTimeout(recRestartTimer);recRestartTimer=setTimeout(()=>{if(on)try{rec.start()}catch(e){}},250)}};
+ rec.onerror=e=>{
+   if(e.error==='not-allowed'||e.error==='service-not-allowed'){recFatal=true;$('status').textContent='স্যার, microphone Allow করুন। Browser-এর address bar-এর পাশে mic Allow দিয়ে আবার Call করুন স্যার।';resolve(false)}
+   else if(e.error==='audio-capture'){$('status').textContent='স্যার, microphone পাওয়া যাচ্ছে না। Mic check করে আবার Call করুন স্যার।'}
+   else if(e.error==='no-speech'){if(on&&!currentSpeech)$('status').textContent='🎧 শুনছি স্যার, বলুন…'}
+   else if(e.error==='network'){if(on)$('status').textContent='স্যার, net একটু সমস্যা করছে, আমি আবার শুনছি…'}};
+ try{rec.start()}catch(e){resolve(false)}
+ setTimeout(()=>{if(!started)resolve(true)},1200)})}
+async function askMicFirst(){
+ try{const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  stream.getTracks().forEach(t=>t.stop());return true}
+ catch(e){$('status').textContent='স্যার, microphone Allow করুন। Allow না দিলে আমি আপনার কথা শুনতে পারব না স্যার।';return false}}
+$('call').onclick=async()=>{clickSound();const btn=$('call');btn.classList.add('connecting');btn.textContent='🎧 Mic Allow করুন স্যার…';
+ preloadGreeting();
+ const micOk=await askMicFirst();
+ if(!micOk){btn.classList.remove('connecting');btn.textContent='📞 Call করুন';return}
  on=true;btn.classList.remove('connecting');btn.style.display='none';$('end').style.display='block';
- startRec();
- await speak('আসসালামু আলাইকুম প্রিয় স্যার। আমি আপনারই লিজা। স্যার, আপনি আমার থেকে কী জানতে চান? MEX TANIM ESPORTS আপনাকে কীভাবে সাহায্য করতে পারে, সেটা জানান স্যার।');
- if(on){setMode('listening');$('status').textContent='🎧 শুনছি স্যার, বলুন…'}};
-$('end').onclick=async()=>{clickSound();on=false;queue=[];stopSpeech();try{rec&&rec.stop()}catch(e){}
+ $('status').textContent='🎧 শুনছি স্যার…';
+ const recOk=await startRec();
+ if(recOk===false&&recFatal){on=false;$('end').style.display='none';btn.textContent='📞 Call করুন';btn.style.display='block';return}
+ await speak(GREETING);
+ if(on&&!busy){setMode('listening');$('status').textContent='🎧 শুনছি স্যার, বলুন…'}};
+$('end').onclick=async()=>{clickSound();on=false;queue=[];busy=false;clearTimeout(recRestartTimer);stopSpeech();try{rec&&rec.stop()}catch(e){}
  await speak('অনেক ধন্যবাদ প্রিয় স্যার! আবার দরকার হলে call করবেন কিন্তু, আপনার লিজা সবসময় আপনার পাশেই থাকবে।');
  $('end').style.display='none';const btn=$('call');btn.textContent='📞 Call করুন';btn.style.display='block';setMode('');$('status').textContent='Call শেষ স্যার'};
-speechSynthesis.getVoices();if('onvoiceschanged' in speechSynthesis)speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();
+preloadGreeting();
 </script><script>const sp=document.getElementById("supportPop");document.getElementById("supportBtn").onclick=()=>{clickSound();sp.classList.toggle("open")};document.getElementById("supportClose").onclick=()=>sp.classList.remove("open");document.addEventListener("click",e=>{if(sp.classList.contains("open")&&!sp.contains(e.target)&&e.target.id!=="supportBtn")sp.classList.remove("open")});</script></body></html>
