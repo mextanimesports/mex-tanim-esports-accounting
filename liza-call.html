@@ -3041,4 +3041,86 @@ body.speaking .mouth{opacity:.78;animation:mouthHuman .58s cubic-bezier(.37,0,.6
  if(pc&&btns&&pc.parentNode!==btns)btns.appendChild(pc);
 })();
 </script>
+
+<!-- Neural brain hologram print animation — owner Pinterest reference 2026-12-27 20:33 +06.
+     Original wireframe brain/nodes/particles; no reference text, logo or asset copied. -->
+<style>
+.neuralBrain{position:absolute;left:50%;top:-8px;width:min(228px,66vw);height:126px;transform:translateX(-50%);z-index:0;pointer-events:none;overflow:visible;filter:drop-shadow(0 0 14px rgba(56,189,248,.55)) drop-shadow(0 0 26px rgba(217,70,239,.34));animation:neuralFloat 4.6s ease-in-out infinite;will-change:transform,opacity}
+.neuralBrain svg{width:100%;height:100%;overflow:visible;display:block}
+.neuralBrain .brainCore{transform-origin:110px 58px;animation:neuralPulse 3.4s ease-in-out infinite}
+.neuralBrain .brainSpin{transform-origin:110px 58px;animation:neuralSway 7s ease-in-out infinite}
+.neuralBrain .wire{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:5 4;animation:neuralFlow 2.8s linear infinite}
+.neuralBrain .wireBlue{stroke:rgba(56,189,248,.92);stroke-width:1.5}
+.neuralBrain .wireViolet{stroke:rgba(167,139,250,.9);stroke-width:1.35;animation-direction:reverse}
+.neuralBrain .wirePink{stroke:rgba(244,114,182,.88);stroke-width:1.25}
+.neuralBrain .link{stroke:rgba(125,211,252,.55);stroke-width:1;stroke-dasharray:3 4;animation:neuralFlow 2.2s linear infinite}
+.neuralBrain .node{stroke:rgba(255,255,255,.95);stroke-width:1;animation:neuralNode 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.neuralBrain .node:nth-of-type(3n){animation-delay:.7s}.neuralBrain .node:nth-of-type(4n){animation-delay:1.25s}
+.neuralBrain .particle{fill:#bae6fd;opacity:0;animation:neuralRise 3.6s ease-in infinite}
+.neuralBrain .particle.p2{animation-delay:.8s;fill:#f0abfc}.neuralBrain .particle.p3{animation-delay:1.6s;fill:#c4b5fd}
+.neuralBrain .particle.p4{animation-delay:2.3s}.neuralBrain .particle.p5{animation-delay:2.9s;fill:#f9a8d4}
+.neuralBrain .spark{fill:#fff;opacity:.25;animation:neuralSpark 2.7s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.neuralBrain .beam{opacity:.72;animation:neuralBeam 2.6s ease-in-out infinite}
+.neuralLabel{position:absolute;z-index:2;padding:3px 7px;border-radius:999px;border:1px solid rgba(125,211,252,.75);
+ background:linear-gradient(135deg,rgba(8,47,73,.78),rgba(76,29,149,.72));color:#e0f2fe;
+ font:800 8.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;
+ box-shadow:0 6px 16px rgba(30,27,75,.32),0 0 14px rgba(56,189,248,.42);animation:neuralLabelFloat 4.2s ease-in-out infinite}
+.neuralLabel.search{left:-4px;top:34px}.neuralLabel.summarise{right:-10px;top:34px;animation-delay:1.1s}
+.neuralLabel.connect{left:50%;top:-3px;transform:translateX(-50%);animation-delay:2s}
+@keyframes neuralFloat{0%,100%{transform:translateX(-50%) translateY(2px) rotate(-.6deg)}50%{transform:translateX(-50%) translateY(-5px) rotate(.6deg)}}
+@keyframes neuralPulse{0%,100%{transform:scale(.985);opacity:.88}50%{transform:scale(1.035);opacity:1}}
+@keyframes neuralSway{0%,100%{transform:rotate(-2.4deg) scaleX(.97)}50%{transform:rotate(2.4deg) scaleX(1.03)}}
+@keyframes neuralFlow{to{stroke-dashoffset:-36}}
+@keyframes neuralNode{0%,100%{transform:scale(.82);opacity:.72}50%{transform:scale(1.28);opacity:1}}
+@keyframes neuralRise{0%{transform:translateY(18px);opacity:0}24%{opacity:.95}100%{transform:translateY(-42px);opacity:0}}
+@keyframes neuralSpark{0%,100%{transform:scale(.55) rotate(0deg);opacity:.25}50%{transform:scale(1.25) rotate(45deg);opacity:1}}
+@keyframes neuralBeam{0%,100%{opacity:.42}50%{opacity:.9}}
+@keyframes neuralLabelFloat{0%,100%{margin-top:0}50%{margin-top:-4px}}
+body.speaking .neuralBrain,body.thinking .neuralBrain{animation-duration:2.1s;filter:drop-shadow(0 0 20px rgba(56,189,248,.78)) drop-shadow(0 0 38px rgba(217,70,239,.55))}
+body.speaking .neuralBrain .brainCore,body.thinking .neuralBrain .brainCore{animation-duration:1.45s}
+body.speaking .neuralBrain .brainSpin{animation-duration:3.2s}
+body.speaking .neuralBrain .wire,body.speaking .neuralBrain .link{animation-duration:1.15s}
+body.speaking .neuralBrain .node{animation-duration:1.05s}
+body.speaking .neuralBrain .particle{animation-duration:1.8s}
+body.speaking .neuralLabel{animation-duration:1.9s}
+body.listening .neuralBrain{animation-duration:3.4s}
+@media(max-width:380px){.neuralBrain{width:min(202px,64vw);height:112px;top:-4px}.neuralLabel{font-size:7.5px;padding:3px 5px}.neuralLabel.search{left:-2px}.neuralLabel.summarise{right:-6px}}
+@media(max-height:700px){.neuralBrain{width:min(190px,60vw);height:104px;top:-2px}.neuralLabel.search,.neuralLabel.summarise{top:28px}}
+@media(prefers-reduced-motion:reduce){.neuralBrain,.neuralBrain *,.neuralLabel{animation:none!important}}
+</style>
+<script>
+(function(){
+ var stage=document.querySelector('.stage');
+ if(!stage||stage.querySelector('.neuralBrain'))return;
+ var d=document.createElement('div');
+ d.className='neuralBrain';d.setAttribute('aria-hidden','true');
+ d.innerHTML=
+ '<span class="neuralLabel connect">Connect</span><span class="neuralLabel search">Search</span><span class="neuralLabel summarise">Summarise</span>'+
+ '<svg viewBox="0 0 220 126" role="presentation">'+
+ '<defs><linearGradient id="neuralGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset=".52" stop-color="#a78bfa"/><stop offset="1" stop-color="#ec4899"/></linearGradient>'+
+ '<linearGradient id="neuralBeamGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#67e8f9" stop-opacity=".85"/><stop offset="1" stop-color="#e879f9" stop-opacity="0"/></linearGradient></defs>'+
+ '<path class="beam" d="M96 92 L110 124 L124 92 Z" fill="url(#neuralBeamGrad)"/>'+
+ '<g class="brainSpin"><g class="brainCore">'+
+ '<path class="wire wireBlue" d="M110 22 C92 8 66 14 58 32 C42 38 36 58 46 72 C42 90 58 104 76 100 C88 110 104 106 110 94 Z"/>'+
+ '<path class="wire wirePink" d="M110 22 C128 8 154 14 162 32 C178 38 184 58 174 72 C178 90 162 104 144 100 C132 110 116 106 110 94 Z"/>'+
+ '<path class="wire wireViolet" d="M110 22 L110 94 M72 28 C84 40 84 54 72 66 C62 76 68 92 82 96 M148 28 C136 40 136 54 148 66 C158 76 152 92 138 96"/>'+
+ '<path class="wire wireBlue" d="M52 52 C70 44 88 50 110 42 C132 50 150 44 168 52 M56 78 C76 70 92 78 110 72 C128 78 144 70 164 78"/>'+
+ '<path class="link" d="M58 32 L82 52 L72 78 L96 92 L110 58 L128 86 L150 66 L162 32 M82 52 L110 42 L138 52 L128 86 M72 78 L110 72 L150 78"/>'+
+ '<circle class="node" cx="58" cy="32" r="4" fill="#38bdf8"/><circle class="node" cx="82" cy="52" r="4.6" fill="#a78bfa"/>'+
+ '<circle class="node" cx="72" cy="78" r="4" fill="#f472b6"/><circle class="node" cx="96" cy="92" r="3.6" fill="#67e8f9"/>'+
+ '<circle class="node" cx="110" cy="42" r="5" fill="#e879f9"/><circle class="node" cx="110" cy="72" r="4.2" fill="#38bdf8"/>'+
+ '<circle class="node" cx="138" cy="52" r="4.6" fill="#818cf8"/><circle class="node" cx="150" cy="78" r="4" fill="#f472b6"/>'+
+ '<circle class="node" cx="162" cy="32" r="4" fill="#67e8f9"/><circle class="node" cx="128" cy="92" r="3.6" fill="#c084fc"/>'+
+ '</g></g>'+
+ '<circle class="particle" cx="70" cy="96" r="2.4"/><circle class="particle p2" cx="94" cy="104" r="2"/>'+
+ '<circle class="particle p3" cx="118" cy="100" r="2.6"/><circle class="particle p4" cx="142" cy="104" r="2"/>'+
+ '<circle class="particle p5" cx="158" cy="92" r="2.3"/>'+
+ '<path class="spark" d="M38 24 l2.4 6 6 2.4 -6 2.4 -2.4 6 -2.4 -6 -6 -2.4 6 -2.4Z"/>'+
+ '<path class="spark" d="M182 20 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2Z"/>'+
+ '<path class="spark" d="M110 2 l1.8 4.6 4.6 1.8 -4.6 1.8 -1.8 4.6 -1.8 -4.6 -4.6 -1.8 4.6 -1.8Z"/>'+
+ '</svg>';
+ var avatar=stage.querySelector('.avatar');
+ if(avatar)stage.insertBefore(d,avatar);else stage.appendChild(d);
+})();
+</script>
 </body></html>
