@@ -4347,4 +4347,23 @@ body.pageOpen .wave i,body.pageOpen .stage::before,body.pageOpen .stage::after{
  if(tools&&(icons.length||parts.length))requestAnimationFrame(guard);
 })();
 </script>
+
+<!-- Opaque top band cover: sliver below/right of Tools — owner 2026-12-27 21:30 +06 -->
+<style>
+/* Deterministic cover, not another visibility guard: an opaque band
+   matching the light-purple BG sits above the social orbit/connectors
+   (z 0-2) and behind Tools/Ready (z 120), covering ONLY the top 58px.
+   Any black icon/wire sliver rising beside or below the Tools pill is
+   painted over; every icon below 58px stays fully visible/clickable.
+   Panels (Tools 130 / answer 150 / phone-control 160) still cover it. */
+#lisaTopBand{position:fixed;left:0;right:0;top:0;height:58px;z-index:110;
+ pointer-events:auto;
+ background:
+  linear-gradient(180deg,rgba(245,243,255,.90),rgba(240,235,255,.86)),
+  url("liza-bg.jpg") center/cover no-repeat #e9dcff;
+ background-attachment:fixed,fixed;
+ box-shadow:0 6px 12px rgba(124,58,237,.06)}
+#archerToolsBtn,#archerHud{z-index:120!important}
+</style>
+<div id="lisaTopBand" aria-hidden="true"></div>
 </body></html>
