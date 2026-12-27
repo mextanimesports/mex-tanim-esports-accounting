@@ -1,4 +1,4 @@
-<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="bn"><head><link rel="preload" as="image" href="liza-bg.jpg"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Liza Voice Call — MEX TANIM ESPORTS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Caveat:wght@600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -201,7 +201,6 @@ button:hover{filter:brightness(1.08)}button:active{transform:scale(.94)}
 .supportItem b.n{background:linear-gradient(135deg,#e879f9,#7c3aed)}
 #supportClose{background:rgba(216,180,254,.16)}
 .dockTitle{color:#e9d5ff}
-#muteBtn{position:fixed;top:12px;right:12px;z-index:90;padding:8px 14px;font-size:13px;border-radius:999px;background:rgba(43,10,38,.62);border:1px solid rgba(216,180,254,.45);backdrop-filter:blur(12px);box-shadow:0 12px 28px rgba(0,0,0,.4)}
 @media(prefers-reduced-motion:reduce){.rise,.card,.tcard,.socialRow a{animation-duration:.01ms}.liveDot,#call{animation:none}}
 
 /* Single-page phone ratio, no scroll, compact, speaking mouth/body — owner 2026-12-27 17:06 */
@@ -210,8 +209,7 @@ body{overscroll-behavior:none}
 .wrap{height:100dvh;min-height:0;max-width:430px;margin:0 auto;padding:8px 12px 10px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0}
 .rise{filter:none;animation:compactRise .55s cubic-bezier(.22,1,.36,1) both}
 @keyframes compactRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-.card,.tcard,#status,.socialRow a,#supportPop,#muteBtn{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:0 10px 24px rgba(0,0,0,.34)}
-.orbit{opacity:.55}
+.card,.tcard,#status,.socialRow a,#supportPop,.orbit{opacity:.55}
 .eyebrow{order:1;font-size:21px;line-height:1;margin:0}
 .stage{order:2;width:min(218px,58vw,23.5dvh);margin:2px 0 0;flex:none}
 .avatar{animation:lizaFloat 5.2s ease-in-out infinite;transform-origin:50% 72%;will-change:transform}
@@ -242,7 +240,6 @@ h1{order:3;font-size:28px;line-height:1;margin:2px 0 0}
 .note{display:none}
 #supportBtn{right:10px;bottom:104px;max-width:112px;padding:8px 10px;font-size:11.5px;line-height:1.25;border-radius:15px;animation:none}
 #supportPop{right:10px;bottom:158px;width:min(300px,calc(100vw - 20px));padding:13px}
-#muteBtn{top:8px;right:8px;padding:6px 10px;font-size:11.5px}
 @media(max-height:700px){.stage{width:min(190px,54vw,22dvh)}h1{font-size:24px}.sub{display:none}.socialRow a{font-size:9.5px;padding:4px 2px}#call,#end{padding:11px 32px;font-size:16px}#supportBtn{bottom:92px}}
 @media(prefers-reduced-motion:reduce){body.speaking .mouth,body.speaking .avatar{animation-duration:.01ms}}
 
@@ -306,8 +303,44 @@ h1{font-size:27px;margin:0}
 body.speaking #info{bottom:238px;max-height:26dvh}
 @media(max-height:760px){#answerCard{bottom:112px;padding:8px 10px}.ansLine{font-size:12px}#answerLines{max-height:74px}body.speaking #info{bottom:218px}}
 @media(prefers-reduced-motion:reduce){#answerCard.show{animation:none}.ansLine{animation-duration:.01ms}}
+
+/* Round circle support PNG — owner 2026-12-27 17:26 */
+#supportBtn{right:10px;bottom:132px;width:64px;height:64px;max-width:64px;padding:0;border-radius:50%;background:transparent;border:2px solid rgba(125,211,252,.85);box-shadow:0 12px 30px rgba(0,0,0,.45),0 0 22px rgba(56,189,248,.55);overflow:visible;animation:supportFloat 3.6s ease-in-out infinite}
+#supportBtn img{width:100%;height:100%;display:block;border-radius:50%;object-fit:cover;pointer-events:none}
+#supportBtn .supportLabel{position:absolute;left:50%;bottom:-15px;transform:translateX(-50%);font-size:9.5px;font-weight:800;letter-spacing:.03em;color:#e0f2fe;background:rgba(30,6,38,.82);border:1px solid rgba(125,211,252,.55);border-radius:999px;padding:1px 7px;white-space:nowrap;pointer-events:none}
+@keyframes supportFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+#supportPop{bottom:212px}
+#answerCard{right:86px}
+@media(max-height:760px){#supportBtn{bottom:118px;width:58px;height:58px;max-width:58px}#supportPop{bottom:190px}#answerCard{right:80px}}
+@media(max-height:640px){#supportBtn{bottom:108px;width:54px;height:54px;max-width:54px}#supportPop{bottom:176px}}
+@media(prefers-reduced-motion:reduce){#supportBtn{animation:none}}
+
+/* Light purple photo BG — owner 2026-12-27 17:27, previous BG removed */
+html{background:#e9dcff}
+body{background:#e9dcff;color:#2e1065}
+body::before{background:url("liza-bg.jpg") center/cover no-repeat;animation:bgZoom 18s ease-in-out infinite alternate}
+body::after{background:radial-gradient(ellipse at center,transparent 55%,rgba(124,58,237,.18) 100%)}
+@keyframes bgZoom{from{transform:scale(1)}to{transform:scale(1.06)}}
+.orbit{display:none}
+.eyebrow{color:#6d28d9;text-shadow:0 1px 0 rgba(255,255,255,.8)}
+h1{color:#2e1065;text-shadow:0 6px 24px rgba(124,58,237,.35)}
+.sub{color:#4c1d95;font-weight:600}
+.dockTitle{color:#4c1d95}
+#status,.card,.tcard,.socialRow a{background:rgba(255,255,255,.72);border-color:rgba(124,58,237,.35);color:#2e1065;box-shadow:0 10px 24px rgba(76,29,149,.18)}
+.socialRow a{color:#2e1065;font-weight:700}
+#supportPop{background:rgba(255,255,255,.94);border-color:rgba(124,58,237,.4);color:#2e1065;box-shadow:0 24px 60px rgba(76,29,149,.35)}
+#supportPop p{color:#4c1d95}
+.supportItem{background:rgba(237,233,254,.9);border-color:rgba(124,58,237,.3);color:#2e1065}
+.supportItem:hover{background:rgba(221,214,254,.95)}
+#supportClose{background:rgba(124,58,237,.14);color:#4c1d95}
+#answerCard{background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(237,233,254,.94));border-color:rgba(124,58,237,.45);box-shadow:0 18px 42px rgba(76,29,149,.3)}
+.ansHead{color:#7c3aed}.ansLine{color:#2e1065}.ansLine.old{color:rgba(76,29,149,.55)}
+.ansLine mark{background:linear-gradient(90deg,rgba(217,70,239,.3),rgba(124,58,237,.3));color:#2e1065}
+#supportBtn .supportLabel{color:#fff;background:rgba(109,40,217,.9);border-color:rgba(255,255,255,.7)}
+@media(prefers-reduced-motion:reduce){body::before{animation:none}}
+html,body{touch-action:manipulation;overscroll-behavior:none}*{touch-action:manipulation}
 </style></head><body>
-<div id="scrollProgress"></div><div class="orbit o1" aria-hidden="true"></div><div class="orbit o2" aria-hidden="true"></div><button id="muteBtn" type="button">🔊 Sound</button><main class="wrap">
+<div id="scrollProgress"></div><div class="orbit o1" aria-hidden="true"></div><div class="orbit o2" aria-hidden="true"></div><main class="wrap">
 <div class="stage rise"><div class="avatar" id="av"><img src="liza.png" alt="Liza"><span class="mouth" aria-hidden="true"></span></div></div>
 <div class="eyebrow rise"><span class="liveDot"></span>MEX TANIM ESPORTS</div><h1 class="rise">Liza</h1>
 <p class="sub rise">আপনারই লিজা — মিষ্টি করে, সবসময় আপনার পাশে আছি প্রিয় স্যার 💗🌸</p>
@@ -316,7 +349,7 @@ body.speaking #info{bottom:238px;max-height:26dvh}
 <div id="answerCard" aria-live="polite"><div class="ansHead">🌸 লিজা বুঝিয়ে বলছে স্যার</div><div id="answerLines"></div></div>
 <div class="think" aria-hidden="true"><i></i><i></i><i></i></div><div id="info" class="rise"></div><div id="log" aria-hidden="true"></div>
 <div class="btns rise"><button id="call">📞 Call করুন</button><button id="end">Call শেষ করুন</button></div>
-<button id="supportBtn" type="button">🛟 Support লাগলে<br>এখানে click করেন</button>
+<button id="supportBtn" type="button" aria-label="Support লাগলে এখানে click করেন"><img src="support.png" alt="Support"><span class="supportLabel">Support</span></button>
 <aside id="supportPop" aria-label="Support contact"><button id="supportClose" type="button">✕</button><h2>🛟 Support Contact</h2><p>স্যার, যেকোনো একটায় click করলেই সরাসরি WhatsApp inbox-এ যাবেন।</p>
 <a class="supportItem" href="https://wa.me/8801405209541" target="_blank" rel="noopener"><b class="n">১</b><span>Sifat স্যার<small>Management · Tournament · 01405209541</small></span><span class="wa">💬</span></a>
 <a class="supportItem" href="https://wa.me/8801624047104" target="_blank" rel="noopener" style="animation-delay:.07s"><b class="n">২</b><span>Mushfiq স্যার<small>Management · Hosting · 01624047104</small></span><span class="wa">💬</span></a>
@@ -340,7 +373,7 @@ body.speaking #info{bottom:238px;max-height:26dvh}
 const $=id=>document.getElementById(id);
 let rec=null,on=false,busy=false,queue=[],history=[],conversation=[],speakGen=0,currentSpeech='',currentSentence='',recentSpeech=[],speakStartedAt=0,lastSpeakEndAt=0,barged=false,audioEl=null,actx=null,lastUserNorm='',lastUserAt=0,salamAnswered=false,greetingSpeaking=false,greetingEndedAt=0;
 function log(who,t){/* invisible internal transcript only — never shown as text */history.push(who+': '+t)}
-let soundMuted=false;function clickSound(){if(soundMuted)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.setValueAtTime(720,t);o.frequency.exponentialRampToValueAtTime(880,t+.05);g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+.07);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+.08)}catch(e){}}
+function clickSound(){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.setValueAtTime(720,t);o.frequency.exponentialRampToValueAtTime(880,t+.05);g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+.07);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+.08)}catch(e){}}
 function setMode(m){document.body.classList.toggle('speaking',m==='speaking');document.body.classList.toggle('listening',m==='listening');document.body.classList.toggle('thinking',m==='thinking')}
 function splitSentences(t){return t.replace(/[*_#]/g,'').split(/(?<=[।.!?])\s+/).map(x=>x.trim()).filter(Boolean)}
 function pauseMs(sent,i){let b=/\?$/.test(sent.trim())?320:/!$/.test(sent.trim())?290:250;return Math.min(350,b+((sent.length+i*7)%4)*20+(sent.length>70?20:0))}
@@ -537,7 +570,7 @@ $('end').onclick=async()=>{clickSound();on=false;queue=[];busy=false;clearTimeou
  await speak('অনেক ধন্যবাদ প্রিয় স্যার! আবার দরকার হলে call করবেন কিন্তু, আপনার লিজা সবসময় আপনার পাশেই থাকবে।');
  $('end').style.display='none';const btn=$('call');btn.textContent='📞 Call করুন';btn.style.display='block';setMode('');$('status').textContent='Call শেষ স্যার'};
 preloadGreeting();
-</script><script>const sp=document.getElementById("supportPop");document.getElementById("supportBtn").onclick=()=>{clickSound();sp.classList.toggle("open")};document.getElementById("supportClose").onclick=()=>sp.classList.remove("open");document.addEventListener("click",e=>{if(sp.classList.contains("open")&&!sp.contains(e.target)&&e.target.id!=="supportBtn")sp.classList.remove("open")});document.getElementById("muteBtn").onclick=e=>{soundMuted=!soundMuted;e.currentTarget.textContent=soundMuted?"🔇 Muted":"🔊 Sound";if(!soundMuted)clickSound()};
-document.addEventListener("pointerdown",e=>{const t=e.target.closest("a,button");if(t&&!["call","end","supportBtn","muteBtn"].includes(t.id))clickSound()},{passive:true});
+</script><script>const sp=document.getElementById("supportPop");document.getElementById("supportBtn").onclick=()=>{clickSound();sp.classList.toggle("open")};document.getElementById("supportClose").onclick=()=>sp.classList.remove("open");document.addEventListener("click",e=>{if(sp.classList.contains("open")&&!sp.contains(e.target)&&!e.target.closest("#supportBtn"))sp.classList.remove("open")});
+document.addEventListener("pointerdown",e=>{const t=e.target.closest("a,button");if(t&&!["call","end","supportBtn"].includes(t.id))clickSound()},{passive:true});
 const prog=document.getElementById("scrollProgress");addEventListener("scroll",()=>{const h=document.documentElement;prog.style.width=(h.scrollTop/Math.max(1,h.scrollHeight-h.clientHeight)*100)+"%"},{passive:true});
-</script></body></html>
+</script><script>["gesturestart","gesturechange","gestureend"].forEach(e=>document.addEventListener(e,ev=>ev.preventDefault(),{passive:false}));document.addEventListener("dblclick",ev=>ev.preventDefault(),{passive:false});document.addEventListener("touchmove",ev=>{if(ev.touches&&ev.touches.length>1)ev.preventDefault()},{passive:false});</script></body></html>
