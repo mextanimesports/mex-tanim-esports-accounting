@@ -440,6 +440,42 @@ body.speaking .mouth{opacity:.58;animation:mouthVideo .72s ease-in-out infinite}
 /* Top eyebrow / left small text removed, clean heading — owner 2026-12-27 18:02 */
 .eyebrow{display:none!important}
 .stage{margin-top:10px}
+
+/* Speaking body/face magical smooth fix — owner 2026-12-27 18:03
+   Clipped duplicate head/hand layers removed (double-edge/jerky); whole Lisa
+   moves as one smooth body, soft magical aura + orbiting sparkles while speaking. */
+.avatar::before,.avatar::after{opacity:0!important;animation:none!important}
+.stage{isolation:isolate}
+.stage::before,.stage::after{content:""!important;display:block!important;position:absolute;left:50%;top:46%;pointer-events:none;border-radius:50%;opacity:0;transition:opacity .9s ease;z-index:0}
+.stage::before{width:112%;aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(56,189,248,.30),rgba(168,85,247,.20) 42%,rgba(236,72,153,.10) 62%,transparent 72%);filter:blur(10px)}
+.stage::after{width:104%;aspect-ratio:1;transform:translate(-50%,-50%);background:
+ radial-gradient(circle 3px at 8% 30%,#fff 0 2px,rgba(56,189,248,.95) 3px,transparent 7px),
+ radial-gradient(circle 3px at 90% 24%,#fff 0 2px,rgba(236,72,153,.95) 3px,transparent 7px),
+ radial-gradient(circle 3px at 96% 58%,#fff 0 2px,rgba(168,85,247,.95) 3px,transparent 7px),
+ radial-gradient(circle 3px at 4% 64%,#fff 0 2px,rgba(56,189,248,.95) 3px,transparent 7px),
+ radial-gradient(circle 2.5px at 22% 6%,#fff 0 1.5px,rgba(236,72,153,.9) 2.5px,transparent 6px),
+ radial-gradient(circle 2.5px at 78% 92%,#fff 0 1.5px,rgba(56,189,248,.9) 2.5px,transparent 6px);
+ filter:drop-shadow(0 0 7px rgba(56,189,248,.95)) drop-shadow(0 0 12px rgba(236,72,153,.65))}
+body.speaking .stage::before{opacity:1;animation:lisaAuraPulse 3.6s ease-in-out infinite}
+body.speaking .stage::after{opacity:1;animation:lisaSparkleOrbit 9s linear infinite}
+body.thinking .stage::before{opacity:.55;animation:lisaAuraPulse 4.6s ease-in-out infinite}
+@keyframes lisaAuraPulse{0%,100%{transform:translate(-50%,-50%) scale(.96);opacity:.72}50%{transform:translate(-50%,-50%) scale(1.05);opacity:1}}
+@keyframes lisaSparkleOrbit{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+.avatar{z-index:1;transform-origin:50% 68%;will-change:transform}
+body.speaking .avatar{animation:lisaSpeakSmooth 5.8s cubic-bezier(.37,0,.63,1) infinite}
+@keyframes lisaSpeakSmooth{0%,100%{transform:rotate(-.32deg) translateY(0) scale(1)}20%{transform:rotate(.14deg) translateY(-1.7px) scale(1.006)}42%{transform:rotate(.44deg) translateY(-2.6px) scale(1.01)}63%{transform:rotate(.05deg) translateY(-1.2px) scale(1.005)}82%{transform:rotate(-.48deg) translateY(-.5px) scale(1.002)}}
+body.listening .avatar{animation:lisaListenSmooth 5.2s cubic-bezier(.37,0,.63,1) infinite}
+@keyframes lisaListenSmooth{0%,100%{transform:rotate(-.22deg) translateY(0)}50%{transform:rotate(.3deg) translateY(-1.3px)}}
+body.speaking .stage,body.thinking .stage{transform:scale(1.045) translateY(2px)}
+.stage{transition:transform 1.9s cubic-bezier(.25,.8,.3,1)}
+.avatar img{transition:filter 1s ease}
+body.speaking .avatar img{filter:drop-shadow(0 24px 38px rgba(88,28,135,.42)) drop-shadow(0 0 24px rgba(56,189,248,.42)) drop-shadow(0 0 34px rgba(236,72,153,.28))}
+.mouth{width:3.9%;height:.58%;left:49.7%;top:14.08%;filter:blur(.65px);transition:opacity .5s ease}
+body.speaking .mouth{opacity:.46;animation:mouthSmooth .86s cubic-bezier(.37,0,.63,1) infinite}
+@keyframes mouthSmooth{0%,100%{transform:translate(-50%,-50%) scale(.92,.26)}16%{transform:translate(-50%,-50%) scale(.98,.55)}31%{transform:translate(-50%,-50%) scale(1,.34)}47%{transform:translate(-50%,-50%) scale(.95,.68)}62%{transform:translate(-50%,-50%) scale(.99,.4)}78%{transform:translate(-50%,-50%) scale(.96,.58)}90%{transform:translate(-50%,-50%) scale(.93,.3)}}
+.eyes{filter:blur(.55px)}
+@keyframes lizaBlink{0%,92%,100%{opacity:0;transform:translate(-50%,-50%) scaleY(.25)}95%,97%{opacity:.34;transform:translate(-50%,-50%) scaleY(1)}}
+@media(prefers-reduced-motion:reduce){body.speaking .avatar,body.listening .avatar,body.speaking .mouth,body.speaking .stage::before,body.speaking .stage::after,body.thinking .stage::before{animation:none}body.speaking .stage,body.thinking .stage{transform:none}}
 </style></head><body>
 <div id="scrollProgress"></div><div class="orbit o1" aria-hidden="true"></div><div class="orbit o2" aria-hidden="true"></div><main class="wrap">
 <div class="stage rise"><div class="avatar" id="av"><img src="liza.png" alt="Lisa"><span class="eyes" aria-hidden="true"></span><span class="mouth" aria-hidden="true"></span></div></div>
