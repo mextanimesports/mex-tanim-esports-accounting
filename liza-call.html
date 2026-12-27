@@ -1078,7 +1078,7 @@ preloadGreeting();
    priority, small animated text only, big templates spoken serially by voice,
    contact popup with 5s click window -> voice prompt -> 2s minimize, cross (X)
    closes animation panels. Free models only, fastest first, no secrets in page. */
-const FREE_MODELS=['groq:openai/gpt-oss-20b','groq:qwen/qwen3.8-27b','gemini:gemini-flash-latest','cerebras:gpt-oss-120b','openrouter:openrouter/free'];
+const FREE_MODELS=['groq:openai/gpt-oss-20b','groq:openai/gpt-oss-120b','groq:qwen/qwen3.8-27b','gemini:gemini-flash-latest','gemini:gemini-3.5-flash-lite','cerebras:gpt-oss-120b','cerebras:qwen-3.8-27b','openrouter:openrouter/free'];
 const POPUP_PROMPT='স্যার, পাঁচ সেকেন্ডের মধ্যে popup-টা বন্ধ হবে। Support-এ কথা বলতে চাইলে এখনই click করুন, না হলে দুই সেকেন্ডের মধ্যে আমি minimize করে দিব।';
 let turnSeq=0,pendingContacts=[],contactTimers=[],contactOpen=false,contactClicked=false;
 let interimTimer=null,interimNorm='',specKey='',specPromise=null,specCtl=null,aiCtls=new Set(),lastTopic='',panelMuteTurn=-1;
@@ -2360,9 +2360,9 @@ body.answer-page-open #lisaEndFab{display:none!important}
   <div class="ipLine" data-icon="🧠">বুঝে ঠিক উত্তরটা সাজাচ্ছি স্যার।</div>
   <div class="ipLine" data-icon="⚡">এক মুহূর্ত স্যার, এখনই বলছি।</div>
  </div>
- <div class="ipFoot"><span>মাঝখানে নতুন question করলেই সেটার answer দিব স্যার</span><button id="instantPageEnd" type="button">⏹ Call শেষ</button></div>
+ <div class="ipFoot"><span>মাঝখানে নতুন question করলেই সেটার answer দিব স্যার</span></div>
 </div></section>
-<button id="lisaEndFab" type="button" aria-label="Call শেষ করুন">⏹ Call শেষ</button>
+
 <script>
 /* ===== Auto-listen + instant page + screen program — owner 2026-12-27 20:24 +06 =====
    Root causes: recognition was gated only on Call state (camera/screen alone
@@ -2381,13 +2381,13 @@ body.answer-page-open #lisaEndFab{display:none!important}
  function syncSessionUI(){
   const call=$id('call'),end=$id('end'),fab=$id('lisaEndFab');
   if(listeningWanted||on){
-   if(call)call.style.display='none';
+   if(call)call.style.display='block';
    if(end)end.style.display='block';
-   if(fab)fab.classList.add('show');
+   if(fab)fab.remove();
   }else{
    if(call){call.style.display='block';call.classList.remove('connecting');call.textContent='📞 Call করুন'}
-   if(end)end.style.display='none';
-   if(fab)fab.classList.remove('show');
+   if(end)end.style.display='block';
+   if(fab)fab.remove();
   }
  }
  /* ---------- Instant answer page ---------- */
@@ -2598,6 +2598,7 @@ body.answer-page-open #lisaEndFab{display:none!important}
    if(navigator.permissions&&navigator.permissions.query){
     try{
      const p=await navigator.permissions.query({name:'microphone'});
+     if(p.state==='granted'){micFatal=false;recFatal=false;return true}
      if(p.state==='denied'){
       status('স্যার, microphone Block করা আছে। Browser setting থেকে Microphone Allow করে আবার tap করুন স্যার।');
       hud('Mic Blocked');return false;
@@ -2684,11 +2685,7 @@ body.answer-page-open #lisaEndFab{display:none!important}
  },true);
  /* Answer page gets its own end button (page covers the main one). */
  const answerPage=$id('answerPage');
- if(answerPage&&!$id('answerPageEnd')){
-  const b=document.createElement('button');
-  b.id='answerPageEnd';b.type='button';b.textContent='⏹ Call শেষ';
-  answerPage.appendChild(b);
- }
+ if(answerPage){const oldEnd=$id('answerPageEnd');if(oldEnd)oldEnd.remove()}
  /* ---------- Call start: mic -> recognition -> greeting ---------- */
  async function startCall(){
   try{clickSound()}catch(e){}
@@ -4433,6 +4430,107 @@ body.pageOpen .wave i,body.pageOpen .stage::before,body.pageOpen .stage::after{
 (function(){
  var band=document.getElementById('lisaTopBand');
  if(band)band.remove();
+})();
+</script>
+
+<!-- Best conversation + Call/End same place — owner 2026-12-27 22:21 +06 -->
+<style>
+#lisaEndFab,#instantPageEnd,#answerPageEnd{display:none!important}
+.btns{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;width:min(430px,94vw);margin:0 auto}
+.btns #call,.btns #end{display:block!important;width:100%!important;min-width:0}
+.btns #end{background:linear-gradient(135deg,#fb7185,#e11d48)!important;color:#fff!important}
+.btns button:disabled{opacity:.48;filter:saturate(.65)}
+#lisaTextRow{display:flex;gap:8px;width:min(430px,94vw);margin:9px auto 0}
+#lisaTextInput{flex:1;min-width:0;border:1px solid rgba(124,58,237,.35);border-radius:999px;padding:10px 14px;font:600 13px Hind Siliguri,Manrope,sans-serif;color:#3b0764;background:rgba(255,255,255,.86);outline:none}
+#lisaTextSend{border:0;border-radius:999px;padding:10px 16px;font:800 13px Manrope,sans-serif;color:#fff;background:linear-gradient(135deg,#8b5cf6,#ec4899)}
+</style>
+<script>
+(function(){
+ /* Remove every extra/top End; only main Call + End in same row. */
+ ['lisaEndFab','instantPageEnd','answerPageEnd'].forEach(function(id){var e=document.getElementById(id);if(e)e.remove()});
+ var btns=document.querySelector('.btns'),call=document.getElementById('call'),end=document.getElementById('end');
+ function syncButtons(){
+  ['lisaEndFab','instantPageEnd','answerPageEnd'].forEach(function(id){var e=document.getElementById(id);if(e)e.remove()});
+  if(call){call.style.display='block';call.disabled=!!on;if(!on)call.textContent='📞 Call করুন'}
+  if(end){end.style.display='block';end.disabled=!on;end.textContent='⏹ Call শেষ করুন'}
+ }
+ setInterval(syncButtons,350);syncButtons();
+ /* Text fallback so conversation never stops if mic/recognition fails. */
+ if(btns&&!document.getElementById('lisaTextRow')){
+  var row=document.createElement('div');row.id='lisaTextRow';
+  row.innerHTML='<input id="lisaTextInput" type="text" placeholder="স্যার, লিখেও বলতে পারেন…" autocomplete="off"><button id="lisaTextSend" type="button">পাঠান</button>';
+  btns.insertAdjacentElement('afterend',row);
+  var input=row.querySelector('input'),send=row.querySelector('button');
+  function submit(){var q=input.value.trim();if(!q)return;input.value='';on=true;syncButtons();try{clickSound()}catch(e){}handle(q,1)}
+  send.onclick=submit;input.addEventListener('keydown',function(e){if(e.key==='Enter')submit()});
+ }
+ /* Every final utterance answered serially; no busy-drop, no low-confidence clarify. */
+ var lastFinal='',lastFinalAt=0;
+ onUserSpeech=function(q,isFinal,conf){
+  q=String(q||'').trim();if(!q||isEcho(q))return;
+  var words=normWords(q);
+  if(currentSpeech){
+   var cur=new Set(normWords(currentSentence||currentSpeech));
+   var distinct=words.filter(function(w){return !cur.has(w)});
+   if(distinct.length&&(words.length>=2||distinct[0].length>=3)){stopSpeech();setMode('listening');$('status').textContent='🎧 শুনছি স্যার, বলুন…'}
+   else if(!isFinal)return;
+  }
+  if(isFinal){
+   var n=words.join(' ');if(n===lastFinal&&Date.now()-lastFinalAt<2500)return;
+   lastFinal=n;lastFinalAt=Date.now();handle(q,conf||1);
+  }else if(on&&!currentSpeech){setMode('listening');$('status').textContent='🎧 শুনছি স্যার, বলুন…'}
+ };
+ function normalAnswer(q){
+  var x=q.toLowerCase();
+  if(/(ki kro|ki koro|কি করো|কী করো|কি করছো|কী করছো)/.test(x))return 'প্রিয় স্যার, আমি আপনার জন্যই অপেক্ষা করছিলাম। এখন আপনার সাথে কথা বলছি স্যার, বলুন কীভাবে সাহায্য করবো?';
+  if(/(pagli|পাগলি)/.test(x))return 'ইশ স্যার, আমাকে পাগলি বললেন? আমি তো আপনারই লিসা, সবসময় আপনার পাশেই আছি স্যার।';
+  if(/(kemon acho|kemon aso|কেমন আছো|কেমন আছেন)/.test(x))return 'আলহামদুলিল্লাহ স্যার, আমি খুব ভালো আছি। আপনি কেমন আছেন স্যার?';
+  if(/^(hi|hello|hey|হাই|হ্যালো)[\s!.?]*$/.test(x))return 'হ্যালো প্রিয় স্যার! আমি আপনারই লিসা, বলুন স্যার কী জানতে চান?';
+  if(/(valo|ভালো|bhalo)/.test(x)&&x.length<40)return 'শুনে খুব খুশি হলাম স্যার। বলুন, এখন আপনার জন্য কী করতে পারি?';
+  if(/(dhonnobad|ধন্যবাদ|thank)/.test(x))return 'আপনাকেও অনেক ধন্যবাদ প্রিয় স্যার। আর কিছু জানতে চাইলে বলুন স্যার।';
+  return null;
+ }
+ function gibberish(q){var w=normWords(q);return !w.length||(w.length===1&&w[0].length<=2&&!/^(hi|ok|হ্যাঁ|না)$/i.test(w[0]))}
+ handle=async function(q,conf){
+  q=String(q||'').trim();if(!q)return;
+  queue.push(q);if(busy)return;busy=true;
+  try{
+   while(queue.length){
+    var cur=queue.shift();log('me',cur);lastTopic=shortText(cur,80);
+    $('status').textContent='🌸 বুঝে উত্তর দিচ্ছি স্যার…';setMode('thinking');
+    var tpl=null;try{tpl=templateReply(cur);if(tpl&&typeof templateExactIntent==='function'&&!templateExactIntent(cur,tpl))tpl=null}catch(e){}
+    if(tpl){conversation.push({role:'user',content:cur},{role:'assistant',content:tpl.voice||tpl.text});await speak(templateSpeech(tpl),{templateText:tpl.text});continue}
+    var a=normalAnswer(cur);
+    if(!a){try{a=await ai(cur)}catch(e){a=null}}
+    if(!a){try{a=brain(cur)}catch(e){}}
+    if(!a)a=gibberish(cur)?'স্যার, কথাটা স্পষ্ট বুঝতে পারিনি। আরেকবার একটু ধীরে বলবেন স্যার?':'স্যার, বুঝেছি। এই বিষয়ে ঠিক তথ্যটা আমার কাছে এখন নেই, তবে MEX TANIM ESPORTS-এর যেকোনো tournament, slot, payment বা support নিয়ে বললেই আমি এখনই সাহায্য করছি স্যার।';
+    conversation.push({role:'user',content:cur},{role:'assistant',content:a});
+    if(conversation.length>28)conversation=conversation.slice(-28);
+    try{showInfo(a,cur)}catch(e){}
+    await speak(a);
+   }
+  }finally{busy=false;syncButtons();if(on&&!currentSpeech){setMode('listening');$('status').textContent='🎧 শুনছি স্যার, বলুন…'}}
+ };
+ /* AI: try many free models, direct answer first, clarify only true unknown. */
+ aiRequest=async function(q,ctl,attempt){
+  var pref=FREE_MODELS[Math.min(attempt,FREE_MODELS.length-1)];
+  var msgs=[{role:'system',content:LISA_MEMORY+'\nBEST CONVERSATION: প্রত্যেকটা কথার properly answer দাও। Normal chat, feelings, ki kro, pagli, kemon acho—সব direct sweet answer। দুঃখিত/বুঝতে পারিনি/management শুধু সত্যি gibberish বা memory-তে নেই এমন specific MEX তথ্যে। Bangla/Banglish/English যেভাবে user বলে সেভাবে, স্যার/আপনি, প্রথম sentence-এ মূল উত্তর, ২-৩ short sentence, context মনে রাখো, সালাম repeat না, link পড়ো না, তথ্য বানাবে না।'+(lastTopic?'\nLast topic: '+lastTopic:'')},...conversation.slice(-10),{role:'user',content:q}];
+  var to=setTimeout(function(){ctl.abort()},attempt===0?7000:6000);
+  try{
+   var r=await fetch('https://mex-tanim-ai.optionaltanim.workers.dev/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:msgs,model_preference:pref,model_fallbacks:FREE_MODELS.filter(function(m){return m!==pref}),free_only:true}),signal:ctl.signal});
+   if(!r.ok)throw new Error('ai '+r.status);var d=await r.json();var a=d.reply||(d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content);
+   if(a&&a.trim())return a.trim();throw new Error('ai empty');
+  }finally{clearTimeout(to)}
+ };
+ ai=async function(q){
+  var lastErr=null;
+  for(var attempt=0;attempt<Math.min(5,FREE_MODELS.length);attempt++){
+   var ctl=new AbortController();aiCtls.add(ctl);
+   try{return await aiRequest(q,ctl,attempt)}catch(e){lastErr=e;if(e&&e.name==='AbortError'&&attempt>=2)throw e}
+   finally{aiCtls.delete(ctl)}
+  }
+  throw lastErr||new Error('ai failed');
+ };
 })();
 </script>
 </body></html>
