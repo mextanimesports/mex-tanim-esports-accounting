@@ -265,6 +265,19 @@ body.speaking .avatar{animation:lizaTalkGesture 2.3s ease-in-out infinite}
 body.listening .avatar{animation:lizaListenNod 3.2s ease-in-out infinite}
 @keyframes lizaListenNod{0%,100%{transform:translateY(0) rotate(-.35deg) scale(1)}50%{transform:translateY(-3px) rotate(.4deg) scale(1.005)}}
 @media(prefers-reduced-motion:reduce){body.speaking .stage{transform:none}body.speaking .avatar,body.speaking .mouth,body.speaking .avatar::after{animation-duration:.01ms}}
+
+/* Compact support popup/button — owner screenshot 2026-12-27 17:11 */
+#supportBtn{right:8px;bottom:118px;max-width:96px;padding:7px 8px;font-size:10.5px;line-height:1.25;border-radius:13px}
+#supportPop{right:8px;bottom:164px;width:min(272px,calc(100vw - 16px));max-height:calc(100dvh - 180px);overflow:hidden;padding:11px 11px 9px;border-radius:18px}
+#supportPop h2{font-size:15px;line-height:1.2;margin:0 26px 3px 0}
+#supportPop p{font-size:11px;line-height:1.35;margin:0 0 8px}
+.supportItem{gap:8px;padding:8px 9px;margin-top:6px;border-radius:13px;font-size:12.5px;line-height:1.3}
+.supportItem span{font-size:12.5px;line-height:1.3;min-width:0}
+.supportItem small{font-size:10.5px;line-height:1.35;margin-top:1px;word-break:break-word}
+.supportItem b.n{width:20px;height:20px;font-size:11px}
+.supportItem .wa{font-size:15px}
+#supportClose{top:7px;right:7px;width:26px;height:26px;padding:0;font-size:12px;border-radius:50%}
+@media(max-height:700px){#supportBtn{bottom:104px}#supportPop{bottom:150px}}
 </style></head><body>
 <div id="scrollProgress"></div><div class="orbit o1" aria-hidden="true"></div><div class="orbit o2" aria-hidden="true"></div><button id="muteBtn" type="button">🔊 Sound</button><main class="wrap">
 <div class="stage rise"><div class="avatar" id="av"><img src="liza.png" alt="Liza"><span class="mouth" aria-hidden="true"></span></div></div>
