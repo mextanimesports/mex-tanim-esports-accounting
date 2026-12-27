@@ -4366,4 +4366,32 @@ body.pageOpen .wave i,body.pageOpen .stage::before,body.pageOpen .stage::after{
 #archerToolsBtn,#archerHud{z-index:120!important}
 </style>
 <div id="lisaTopBand" aria-hidden="true"></div>
+
+<!-- Top band below Tools/Ready pills — owner 2026-12-27 21:32 +06 -->
+<style>
+/* Root cause: pills live inside main.wrap (position:relative;z-index:1;
+   perspective) — a stacking context capped at z 1, so body-level
+   #lisaTopBand (z 110) painted over them despite pill z-index:120.
+   Fix: pills reparented to <body> (script below) so z-index competes
+   directly: orbit/connectors z 0-2 < band z 110 < pills z 121.
+   Sliver stays covered by the opaque band; pills fully visible. */
+#lisaTopBand{z-index:110!important}
+#archerToolsBtn,#archerHud{position:fixed!important;z-index:121!important}
+.lisaSocialOrbit{z-index:2!important}
+.arcWires{z-index:0!important}
+</style>
+<script>
+(function(){
+ var band=document.getElementById('lisaTopBand');
+ ['archerToolsBtn','archerHud'].forEach(function(id){
+  var el=document.getElementById(id);
+  if(el&&el.parentNode!==document.body)document.body.appendChild(el);
+ });
+ /* band stays before pills in DOM order as a second guarantee */
+ if(band&&band.parentNode===document.body){
+  var tools=document.getElementById('archerToolsBtn');
+  if(tools)document.body.insertBefore(band,tools);
+ }
+})();
+</script>
 </body></html>
