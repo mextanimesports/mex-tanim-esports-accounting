@@ -3818,4 +3818,115 @@ body.listening .neonEyes i{animation-duration:1.4s!important}
  if(eyes.parentNode!==av)av.appendChild(eyes);
 })();
 </script>
+
+<!-- Extra unusable icons/tools removed + perfect position/size — owner 2026-12-27 21:08 +06 -->
+<style>
+/* Only useful visible things stay: Tools, Ready, Lisa + 8 social orbit,
+   name, wave, status, Call/End, Support, Trusted Arena dock. */
+#scrollProgress,.sub,.think,#magicLayer,.lisaClouds,.note,#archerFlow,
+#archerDeviceNote,#archerClock,.premiumIcons,.aiOrbSystem,#jarvisDock,
+.jarvisNode,.orbPanel,.neuralBrain,.neuralLabel,#arcModeToggle,.orbitWires{
+ display:none!important}
+#panelClose:not(.show){display:none!important}
+.wrap{height:100dvh;max-width:430px;margin:0 auto;
+ padding:50px 12px calc(10px + env(safe-area-inset-bottom));
+ display:flex;flex-direction:column;align-items:center;overflow:hidden}
+#archerToolsBtn{left:10px;top:10px;height:34px;padding:0 13px;
+ display:inline-flex;align-items:center;font-size:11.5px}
+#archerHud{right:10px;top:10px;height:34px;padding:0 11px;font-size:10.5px}
+.stage{order:2;width:min(248px,64vw,31dvh);margin:0;flex:none}
+h1{order:3;font-size:30px;line-height:1;margin:3px 0 0}
+.wave{order:5;height:18px;margin:5px 0 0;gap:4px}.wave i{width:5px}
+#status{order:6;font-size:12.5px;line-height:1.3;margin:5px 0 0;
+ padding:6px 13px;max-width:94%;text-align:center}
+.btns{order:9;position:relative;width:100%;margin:8px 0 0;flex:none;
+ display:flex;justify-content:center;align-items:center}
+#call,#end{min-width:192px;height:52px;padding:0 30px!important;
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;
+ font-size:16.5px;line-height:1;border-radius:999px}
+#panelClose{width:40px;height:40px;left:calc(50% + 104px)}
+.lisaSocialOrbit a{width:54px!important;height:43px!important}
+.lisaSocialOrbit a img,.lisaSocialOrbit a svg.blobStore{
+ width:54px;max-height:43px}
+#supportBtn{right:8px;bottom:104px;width:68px;height:90px;
+ min-width:68px;min-height:90px;max-width:68px;max-height:90px}
+#supportBtn .supportLabel{bottom:-14px;font-size:9.5px;padding:2px 7px}
+.socialDock{order:10;width:100%;margin-top:auto;padding-top:5px;flex:none}
+.socialDock .dockTitle{font-size:11px;margin:0 0 5px;text-align:center}
+.socialDock .socialRow{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.socialDock .socialRow a{min-height:34px;padding:7px 4px;font-size:11px;
+ display:flex;align-items:center;justify-content:center;gap:5px;border-radius:13px}
+#archerPanel{padding:16px 14px calc(16px + env(safe-area-inset-bottom))}
+.toolCat{margin-top:12px;padding:11px}
+.toolCatGrid{grid-template-columns:repeat(3,1fr);gap:8px!important}
+.toolCat .archerTool{min-height:62px!important;padding:8px 3px;
+ font-size:11px!important;border-radius:16px!important}
+.toolCat .archerTool span{font-size:20px!important;margin-bottom:2px}
+@media(max-width:380px){
+ .stage{width:min(228px,62vw,30dvh)}h1{font-size:27px}
+ #call,#end{min-width:178px;height:50px;font-size:15.5px}
+ #panelClose{left:calc(50% + 96px);width:38px;height:38px}
+ .lisaSocialOrbit a{width:50px!important;height:40px!important}
+ .lisaSocialOrbit a img,.lisaSocialOrbit a svg.blobStore{width:50px;max-height:40px}
+ #supportBtn{bottom:100px;width:62px;height:82px;min-width:62px;
+  min-height:82px;max-width:62px;max-height:82px}}
+@media(max-height:700px){
+ .wrap{padding-top:46px}.stage{width:min(205px,58vw,28dvh)}
+ h1{font-size:25px}.wave{height:14px}#status{font-size:11.5px;padding:5px 11px}
+ #call,#end{height:48px}.socialDock .socialRow a{min-height:31px;font-size:10.5px}
+ #supportBtn{bottom:94px;width:58px;height:76px;min-width:58px;
+  min-height:76px;max-width:58px;max-height:76px}
+ .toolCat .archerTool{min-height:56px!important}}
+@media(max-height:620px){.wave{display:none}.stage{width:min(185px,54vw,26dvh)}}
+</style>
+<script>
+(function(){
+ /* Remove extra/unusable visible layers from DOM (not just hide) */
+ document.querySelectorAll('#scrollProgress,.sub,.think,#magicLayer,.lisaClouds,.note,'+
+  '#archerFlow,#archerDeviceNote,#archerClock,.premiumIcons,.aiOrbSystem,#jarvisDock,'+
+  '.jarvisNode,.orbPanel,.neuralBrain,.neuralLabel,#arcModeToggle,.orbitWires')
+  .forEach(function(el){el.remove()});
+ /* Useful tools only — duplicates of orbit/Support/Store removed.
+    Voice commands for removed tools still work through handle(). */
+ var cats=[
+  ['🏆 Tournament',['Tournament','Live','Payment','CG']],
+  ['🎬 MEX Service',['Promotion']],
+  ['🤖 AI Tools',['Camera','Screen','Search','Research','Maps','Music','Tasks','Reminder']],
+  ['📱 Device',['Phone Control','Stop AI']]
+ ];
+ var grid=document.getElementById('archerGrid');
+ if(grid){
+  var byLabel={};
+  grid.querySelectorAll('.archerTool').forEach(function(b){
+   var s=b.querySelector('span');
+   var label=b.textContent.replace(s?s.textContent:'','').trim();
+   if(byLabel[label]){b.remove();return}
+   byLabel[label]=b;
+  });
+  grid.innerHTML='';
+  cats.forEach(function(cat,ci){
+   var sec=document.createElement('section');sec.className='toolCat';
+   sec.style.animationDelay=(ci*.06)+'s';
+   sec.innerHTML='<h4>'+cat[0]+'</h4><div class="toolCatGrid"></div>';
+   var box=sec.querySelector('.toolCatGrid');
+   cat[1].forEach(function(label,i){
+    var b=byLabel[label];if(!b)return;
+    b.style.animationDelay=(i*.025)+'s';box.appendChild(b);
+   });
+   if(box.children.length)grid.appendChild(sec);
+  });
+ }
+ /* Below dock: only Trusted Arena row, no duplicate/empty rows */
+ var dock=document.querySelector('.socialDock');
+ if(dock){
+  dock.querySelectorAll('.socialRow').forEach(function(row){
+   if(!row.querySelector('a')){
+    var t=row.previousElementSibling;
+    if(t&&t.classList.contains('dockTitle'))t.remove();
+    row.remove();
+   }
+  });
+ }
+})();
+</script>
 </body></html>
