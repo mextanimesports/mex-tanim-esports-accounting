@@ -4248,4 +4248,35 @@ body.pageOpen .wave i,body.pageOpen .stage::before,body.pageOpen .stage::after{
  };
 })();
 </script>
+
+<!-- Only black sliver beside Tools removed, nothing else — owner screenshot 2026-12-27 21:22 +06 -->
+<script>
+(function(){
+ /* Owner marked ONLY the black png/text-like sliver right of the Tools
+    pill. Hide only an orbit icon (and its connector wires) while it
+    intersects the Tools pill rectangle expanded right/down for the
+    icon drop-shadow. Every other icon, png and text stays untouched;
+    the icon reappears as soon as it orbits out of that small zone. */
+ var icons=[].slice.call(document.querySelectorAll('.lisaSocialOrbit a'));
+ var tools=document.getElementById('archerToolsBtn');
+ function guard(){
+  if(tools){
+   var t=tools.getBoundingClientRect();
+   var zone={left:t.left-10,right:t.right+110,top:t.top-14,bottom:t.bottom+34};
+   var hit=false;
+   icons.forEach(function(a){
+    var r=a.getBoundingClientRect();
+    var inside=r.left<zone.right&&r.right>zone.left&&r.top<zone.bottom&&r.bottom>zone.top;
+    if(inside)hit=true;
+    a.style.visibility=inside?'hidden':'visible';
+   });
+   document.querySelectorAll('.arcWires').forEach(function(w){
+    w.style.visibility=hit?'hidden':'visible';
+   });
+  }
+  requestAnimationFrame(guard);
+ }
+ if(icons.length&&tools)requestAnimationFrame(guard);
+})();
+</script>
 </body></html>
