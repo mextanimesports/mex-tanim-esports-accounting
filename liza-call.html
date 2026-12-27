@@ -3746,4 +3746,27 @@ body.listening .neonEyes i{animation-duration:1.5s!important}
  requestAnimationFrame(frame);
 })();
 </script>
+
+<!-- Black glossy blob social icons — owner image 2026-12-27 21:05 +06 -->
+<style>
+.lisaSocialOrbit a{width:58px!important;height:46px!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible}
+.lisaSocialOrbit a::before,.lisaSocialOrbit a::after{display:none!important;content:none!important}
+.lisaSocialOrbit a small{display:none!important}
+.lisaSocialOrbit a img,.lisaSocialOrbit a svg.blobStore{width:58px;height:auto;max-height:46px;object-fit:contain;display:block;pointer-events:none;filter:drop-shadow(0 8px 12px rgba(15,10,40,.35))}
+body.speaking .lisaSocialOrbit a img,body.speaking .lisaSocialOrbit a svg.blobStore{filter:drop-shadow(0 8px 14px rgba(124,58,237,.5))}
+@media(max-width:380px){.lisaSocialOrbit a{width:52px!important;height:42px!important}.lisaSocialOrbit a img,.lisaSocialOrbit a svg.blobStore{width:52px;max-height:42px}}
+@media(max-height:700px){.lisaSocialOrbit a{width:50px!important;height:40px!important}.lisaSocialOrbit a img,.lisaSocialOrbit a svg.blobStore{width:50px;max-height:40px}}
+</style>
+<script>
+(function(){
+ var orbit=document.querySelector('.lisaSocialOrbit');if(!orbit)return;
+ var IMG={facebook:'liza-icon-facebook.png',whatsapp:'liza-icon-whatsapp.png',youtube:'liza-icon-youtube.png',instagram:'liza-icon-instagram.png',discord:'liza-icon-discord.png',tiktok:'liza-icon-tiktok.png',telegram:'liza-icon-telegram.png'};
+ Object.keys(IMG).forEach(function(k){
+  var a=orbit.querySelector('.soc-'+k);if(!a)return;
+  a.innerHTML='<img src="'+IMG[k]+'" alt="" aria-hidden="true" draggable="false">';
+ });
+ var store=orbit.querySelector('.soc-store');
+ if(store)store.innerHTML='<svg class="blobStore" viewBox="0 0 120 92" aria-hidden="true"><defs><linearGradient id="blobStoreG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3a3f"/><stop offset=".45" stop-color="#050506"/><stop offset="1" stop-color="#1c1c20"/></linearGradient></defs><path d="M14 58 C4 38 22 20 45 24 C60 6 92 8 104 28 C118 44 108 72 84 78 C62 90 28 84 14 58 Z" fill="url(#blobStoreG)"/><path d="M24 34 C34 22 52 18 66 22" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".75"/><g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M44 42 h32 l-3 28 H47 Z"/><path d="M52 42 v-5 a8 8 0 0 1 16 0 v5"/></g></svg>';
+})();
+</script>
 </body></html>
