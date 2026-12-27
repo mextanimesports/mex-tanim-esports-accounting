@@ -4279,4 +4279,24 @@ body.pageOpen .wave i,body.pageOpen .stage::before,body.pageOpen .stage::after{
  if(icons.length&&tools)requestAnimationFrame(guard);
 })();
 </script>
+
+<!-- Lisa icon connection lines black — owner 2026-12-27 21:24 +06 -->
+<style>
+/* Connector dashed lines black, travelling pulses black/grey only */
+.arcWires path.wire{stroke:#000!important;filter:drop-shadow(0 0 2px rgba(0,0,0,.55))!important}
+.arcWires path.wireGlow{stroke:#3f3f46!important;opacity:.22!important}
+.arcWires .hubRing{stroke:rgba(0,0,0,.65)!important}
+.arcWires .hubCore{fill:#000!important;filter:drop-shadow(0 0 4px rgba(0,0,0,.7))!important}
+.arcWires circle.pulse{fill:#000!important;color:#000!important;filter:drop-shadow(0 0 4px rgba(0,0,0,.65))!important}
+.arcWires circle.pulse:nth-of-type(even){fill:#6b7280!important;color:#6b7280!important;filter:drop-shadow(0 0 4px rgba(107,114,128,.65))!important}
+</style>
+<script>
+(function(){
+ document.querySelectorAll('.arcWires path.wire').forEach(function(el){el.setAttribute('stroke','#000')});
+ document.querySelectorAll('.arcWires path.wireGlow').forEach(function(el){el.setAttribute('stroke','#3f3f46')});
+ document.querySelectorAll('.arcWires circle.pulse').forEach(function(el,i){
+  var c=i%2?'#6b7280':'#000';el.setAttribute('fill',c);el.setAttribute('color',c);
+ });
+})();
+</script>
 </body></html>
