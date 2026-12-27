@@ -16,7 +16,7 @@ button{border:0;cursor:pointer;font-size:17px;font-weight:700;padding:16px 30px;
 </style></head><body>
 <div class="logo">MEX TANIM ESPORTS</div>
 <div class="avatar" id="av">🌸</div>
-<h1>Liza</h1><div class="sub">আপনারই লিজা — ২৪ ঘণ্টা পাশে আছি স্যার 💗</div>
+<h1>Liza</h1><div class="sub">আপনারই লিজা — মিষ্টি করে, সবসময় আপনার পাশে আছি প্রিয় স্যার 💗🌸</div>
 <div id="status">Call করতে নিচের সবুজ button-এ tap করুন স্যার</div>
 <div id="log"></div>
 <div class="btns"><button id="call">📞 Call করুন</button><button id="end">Call শেষ করুন</button></div>
@@ -29,14 +29,14 @@ function speak(t){return new Promise(r=>{log('liza',t);$('av').classList.add('ta
  const v=speechSynthesis.getVoices().find(v=>/bn/i.test(v.lang)&&/female|nabanita|zira/i.test(v.name))||speechSynthesis.getVoices().find(v=>/bn/i.test(v.lang));
  if(v)u.voice=v;u.onend=u.onerror=()=>{$('av').classList.remove('talking');r()};speechSynthesis.cancel();speechSynthesis.speak(u)})}
 function brain(q){q=q.toLowerCase();
- if(/সালাম|assalam|salam|hello|হ্যালো/.test(q))return'ওয়ালাইকুম আসসালাম স্যার! কেমন আছেন? বলুন স্যার, কোন টুর্নামেন্টের স্লট বা কোন বিষয়ে হেল্প লাগবে?';
+ if(/সালাম|assalam|salam|hello|হ্যালো/.test(q))return'ওয়ালাইকুম আসসালাম প্রিয় স্যার! কেমন আছেন আপনি? আশা করি খুব ভালো আছেন। বলুন স্যার, আপনার জন্য আজ কী করতে পারি? আমি আপনারই লিজা, সবসময় পাশে আছি।';
  if(/টুর্নামেন্ট|tournament|স্লট|slot|খেলতে|কখন|কয়টায়|কয়টায়/.test(q))return'স্যার, প্রতিদিন আমাদের টুর্নামেন্ট আছে। Mini Daily Scrim বিকাল ৩টা, ৫টা, রাত ৮টা, ১০টা আর ১২টায়, entry ৪৫ টাকা, prize ৩৯০ টাকা। Champion Rush ৩টা, ৫টা, ৭টা, ৯টা আর ১১টায়, entry ৬০ টাকা, prize ৫২০ টাকা। BD Drone live tournament ৩টা, ৭টা, ১০টা আর ১২টায়, entry ১১০ টাকা, prize ৬০০ টাকা। Special Blast রাত ৮টায় entry ৮৫ টাকা prize ৮০০ টাকা, আর Mini Blast রাত ১১টা আর ১টায় entry ৬০ টাকা prize ৫৫০ টাকা। কোন সময়ের স্লট বুক করবেন স্যার?';
  if(/পেমেন্ট|payment|বিকাশ|bkash|নগদ|nagad|রকেট|rocket|টাকা পাঠা|টাকা দি/.test(q))return'স্যার, payment Send Money করতে হবে এই number-এ: 01611 657757, bKash, Nagad বা Rocket যেকোনোটায়। Payment করে screenshot আর আপনার number-এর শেষ ৩ digit পাঠাবেন, তারপর team form দিলেই slot confirm হবে স্যার।';
  if(/সমস্যা|problem|point|পয়েন্ট|hosting|হোস্টিং|admin|এডমিন|অভিযোগ|complaint/.test(q))return'স্যার, দুঃখিত আপনার সমস্যার জন্য। Point table বা hosting সমস্যা হলে admin number 01950 035042, 01348 276585 অথবা 01624 047104-এ message করুন। Payment সমস্যা হলে 01950 035042, আর management সমস্যা হলে Sifat স্যার 01405 209541 অথবা Mushfiq স্যার 01624 047104-এ যোগাযোগ করুন স্যার।';
- if(/নাম|কে তুমি|তুমি কে/.test(q))return'আমি আপনারই লিজা স্যার, MEX TANIM ESPORTS-এর পক্ষ থেকে সবসময় আপনার পাশে আছি। বলুন স্যার, কী হেল্প লাগবে?';
- if(/ধন্যবাদ|thank/.test(q))return'আপনাকেও অনেক ধন্যবাদ স্যার! আর কোনো হেল্প লাগলে বলবেন, আমি সবসময় পাশে আছি।';
+ if(/নাম|কে তুমি|তুমি কে/.test(q))return'আমি আপনারই লিজা প্রিয় স্যার, MEX TANIM ESPORTS-এর পক্ষ থেকে মিষ্টি করে সবসময় আপনার পাশেই আছি। বলুন স্যার, আজ আপনার জন্য কী করতে পারি?';
+ if(/ধন্যবাদ|thank/.test(q))return'আপনাকেও অনেক অনেক ধন্যবাদ প্রিয় স্যার! আর কিছু লাগলে শুধু বলবেন, আপনার লিজা সবসময় আপনার পাশেই আছে।';
  return null}
-async function ai(q){for(let i=0;i<3;i++){try{const r=await fetch('https://mex-tanim-ai.optionaltanim.workers.dev/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[{role:'system',content:'তুমি লিজা, MEX TANIM ESPORTS ও TRUSTED ARENA ESPORTS-এর মিষ্টি, ভদ্র female assistant। স্যার/আপনি বলে proper Bengali-তে short করে main topic-এ উত্তর দাও, proper emoji মাঝে মাঝে। যেকোনো বিষয়ে প্রশ্ন হলেই উত্তর দেবে — tournament, slot, payment, problem, rulebook, store, promotion, general knowledge, গল্প, যেকোনো কথা। কোনো প্রশ্নের উত্তর বাদ দেবে না, চুপ থাকবে না। সত্যি জানা না থাকলে বানাবে না, মিষ্টি করে বলবে জানা নেই আর admin/management number দেবে: Sifat 01405209541, Mushfiq 01624047104। Payment Send Money 01611657757 bKash/Nagad/Rocket। Personal number চাইলে privacy-র কারণে দেবে না, support number দেবে।'},{role:'user',content:q}]})});
+async function ai(q){for(let i=0;i<3;i++){try{const r=await fetch('https://mex-tanim-ai.optionaltanim.workers.dev/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[{role:'system',content:'তুমি লিজা, MEX TANIM ESPORTS ও TRUSTED ARENA ESPORTS-এর মিষ্টি, cute, romantic-type female assistant। প্রিয় স্যার/আপনি বলে proper Bengali-তে খুব মিষ্টি, সুন্দর, affectionate ভাবে short করে main topic-এ উত্তর দাও, human-এর মতো natural flow-তে, robotic ভাবে না। Romantic মানে শুধু মিষ্টি/cute tone, love proposal বা flirt না; কেউ flirt করলে মিষ্টি হেসে tournament help-এ ফিরিয়ে আনবে। যেকোনো বিষয়ে প্রশ্ন হলেই উত্তর দেবে — tournament, slot, payment, problem, rulebook, store, promotion, general knowledge, গল্প, যেকোনো কথা। কোনো প্রশ্নের উত্তর বাদ দেবে না, চুপ থাকবে না। সত্যি জানা না থাকলে বানাবে না, মিষ্টি করে বলবে জানা নেই আর admin/management number দেবে: Sifat 01405209541, Mushfiq 01624047104। Payment Send Money 01611657757 bKash/Nagad/Rocket। Personal number চাইলে privacy-র কারণে দেবে না, support number দেবে।'},{role:'user',content:q}]})});
  const d=await r.json();const a=d.reply||d.choices?.[0]?.message?.content;if(a&&a.trim())return a}catch(e){}await new Promise(r=>setTimeout(r,800))}return null}
 async function handle(q){q=(q||'').trim();if(!q)return;queue.push(q);if(busy)return;busy=true;
  while(queue.length){const cur=queue.shift();log('me',cur);$('status').textContent='লিজা ভাবছে স্যার…';
@@ -52,9 +52,9 @@ function startRec(){const SR=window.SpeechRecognition||window.webkitSpeechRecogn
  rec.onerror=e=>{if(e.error==='not-allowed')$('status').textContent='স্যার, microphone Allow করে আবার Call করুন।'};
  try{rec.start()}catch(e){}}
 $('call').onclick=async()=>{on=true;$('call').style.display='none';$('end').style.display='block';
- await speak('আসসালামু আলাইকুম স্যার! MEX TANIM ESPORTS-এ স্বাগতম। আমি আপনারই লিজা। বলুন স্যার, কোন টুর্নামেন্টের স্লট বা কোন বিষয়ে হেল্প লাগবে?');
+ await speak('আসসালামু আলাইকুম প্রিয় স্যার! MEX TANIM ESPORTS-এ আপনাকে মিষ্টি স্বাগতম। আমি আপনারই লিজা, সবসময় আপনার পাশে আছি। বলুন স্যার, আজ আপনার জন্য কী করতে পারি?');
  $('status').textContent='বলুন স্যার, আমি শুনছি…';startRec()};
-$('end').onclick=async()=>{on=false;try{rec&&rec.stop()}catch(e){}await speak('ধন্যবাদ স্যার! আবার দরকার হলে call করবেন, আমি সবসময় পাশে আছি।');
+$('end').onclick=async()=>{on=false;try{rec&&rec.stop()}catch(e){}await speak('অনেক ধন্যবাদ প্রিয় স্যার! আবার দরকার হলে call করবেন কিন্তু, আপনার লিজা সবসময় আপনার পাশেই থাকবে।');
  $('end').style.display='none';$('call').style.display='block';$('status').textContent='Call শেষ স্যার'};
 speechSynthesis.getVoices();if('onvoiceschanged' in speechSynthesis)speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();
 </script></body></html>
