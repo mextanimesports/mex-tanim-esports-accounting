@@ -25,7 +25,7 @@ button{border:0;cursor:pointer;font-size:17px;font-weight:700;padding:16px 30px;
 const $=id=>document.getElementById(id);let rec=null,on=false,busy=false,queue=[],history=[];
 function log(who,t){const d=document.createElement('div');d.className=who;d.textContent=(who==='me'?'আপনি: ':'লিজা: ')+t;$('log').appendChild(d);$('log').scrollTop=1e9}
 function speak(t){return new Promise(r=>{log('liza',t);$('av').classList.add('talking');$('status').textContent='লিজা বলছে স্যার…';
- const u=new SpeechSynthesisUtterance(t.replace(/[*_#]/g,''));u.lang='bn-BD';u.rate=.98;u.pitch=1.15;
+ const u=new SpeechSynthesisUtterance(t.replace(/[*_#]/g,''));u.lang='bn-BD';u.rate=.85;u.pitch=1.05;u.volume=1;
  const v=speechSynthesis.getVoices().find(v=>/bn/i.test(v.lang)&&/female|nabanita|zira/i.test(v.name))||speechSynthesis.getVoices().find(v=>/bn/i.test(v.lang));
  if(v)u.voice=v;u.onend=u.onerror=()=>{$('av').classList.remove('talking');r()};speechSynthesis.cancel();speechSynthesis.speak(u)})}
 function brain(q){q=q.toLowerCase();
@@ -56,5 +56,5 @@ $('call').onclick=async()=>{on=true;$('call').style.display='none';$('end').styl
  $('status').textContent='বলুন স্যার, আমি শুনছি…';startRec()};
 $('end').onclick=async()=>{on=false;try{rec&&rec.stop()}catch(e){}await speak('ধন্যবাদ স্যার! আবার দরকার হলে call করবেন, আমি সবসময় পাশে আছি।');
  $('end').style.display='none';$('call').style.display='block';$('status').textContent='Call শেষ স্যার'};
-speechSynthesis.getVoices();
+speechSynthesis.getVoices();if('onvoiceschanged' in speechSynthesis)speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();
 </script></body></html>
