@@ -160,8 +160,29 @@ h1,.sub,.note,.dockTitle{text-shadow:none}
 #supportBtn{background:linear-gradient(135deg,#16c784,#0d9d68);box-shadow:0 16px 38px rgba(0,0,0,.38)}
 #supportPop{background:#0b1d31;border-color:rgba(255,255,255,.2);box-shadow:0 28px 70px rgba(0,0,0,.55)}
 .supportItem{background:#102a44;border-color:rgba(255,255,255,.16)}
-</style></head><body>
-<main class="wrap">
+
+/* Gaming setup neon BG — owner image 2026-12-27 16:37, every element animated */
+html{background:#02040c}
+body{background:#02040c}
+.bgPhoto{position:fixed;inset:-4%;z-index:0;background:url('liza-bg.jpg') center/cover no-repeat;animation:bgZoom 26s ease-in-out infinite alternate;will-change:transform}
+.bgShade{position:fixed;inset:0;z-index:0;background:linear-gradient(180deg,rgba(2,4,18,.42),rgba(2,4,18,.18) 42%,rgba(2,4,18,.72));animation:shadePulse 7s ease-in-out infinite;pointer-events:none}
+.neon{position:fixed;z-index:0;pointer-events:none;border-radius:99px;will-change:transform,opacity}
+.neon.a{right:9%;top:0;width:4px;height:44vh;background:linear-gradient(#00e5ff,transparent);box-shadow:0 0 22px #00e5ff;animation:neonPulse 2.6s ease-in-out infinite}
+.neon.b{right:14%;top:6%;width:3px;height:30vh;background:linear-gradient(#ff2d55,transparent);box-shadow:0 0 20px #ff2d55;animation:neonPulse 3.1s ease-in-out .5s infinite}
+.neon.c{left:0;bottom:12%;width:58vw;height:3px;background:linear-gradient(90deg,transparent,#ff2d55,#00e5ff,transparent);box-shadow:0 0 20px rgba(255,45,85,.8);animation:streak 5s ease-in-out infinite}
+.pt{position:fixed;z-index:0;width:5px;height:5px;border-radius:50%;background:#7dd3fc;box-shadow:0 0 12px #00e5ff;opacity:.0;pointer-events:none;animation:risePt 9s linear infinite;will-change:transform,opacity}
+.pt:nth-child(odd){background:#fda4af;box-shadow:0 0 12px #ff2d55}
+@keyframes bgZoom{from{transform:scale(1)}to{transform:scale(1.07)}}
+@keyframes shadePulse{0%,100%{opacity:.82}50%{opacity:1}}
+@keyframes neonPulse{0%,100%{opacity:.35;transform:scaleY(.92)}50%{opacity:1;transform:scaleY(1.05)}}
+@keyframes streak{0%,100%{opacity:.25;transform:translateX(-4%)}50%{opacity:1;transform:translateX(5%)}}
+@keyframes risePt{0%{transform:translateY(0);opacity:0}12%{opacity:.95}88%{opacity:.7}100%{transform:translateY(-72vh);opacity:0}}
+.wrap{position:relative;z-index:1}
+h1,.sub,.note,.dockTitle{text-shadow:0 3px 18px rgba(0,0,0,.9),0 1px 4px rgba(0,0,0,.95)}
+#status,#heard,.card,.tcard,.socialRow a{background:rgba(2,10,28,.72);border-color:rgba(125,211,252,.45)}
+@media (prefers-reduced-motion:reduce){.bgPhoto,.bgShade,.neon,.pt{animation:none}}
+</style><link rel="preload" as="image" href="liza-bg.jpg"></head><body>
+<div class="bgPhoto" aria-hidden="true"></div><div class="bgShade" aria-hidden="true"></div><i class="neon a"></i><i class="neon b"></i><i class="neon c"></i><i class="pt" style="left:8%;bottom:6%;animation-delay:0s"></i><i class="pt" style="left:18%;bottom:2%;animation-delay:2.4s"></i><i class="pt" style="left:30%;bottom:9%;animation-delay:4.8s"></i><i class="pt" style="left:46%;bottom:3%;animation-delay:1.2s"></i><i class="pt" style="left:62%;bottom:7%;animation-delay:3.6s"></i><i class="pt" style="left:76%;bottom:2%;animation-delay:6s"></i><i class="pt" style="left:88%;bottom:10%;animation-delay:5.2s"></i><i class="pt" style="left:94%;bottom:4%;animation-delay:0.8s"></i><main class="wrap">
 <div class="stage rise"><div class="avatar" id="av"><img src="liza.png" alt="Liza"></div></div>
 <h1 class="rise">Liza</h1>
 <p class="sub rise">আপনারই লিজা — মিষ্টি করে, সবসময় আপনার পাশে আছি প্রিয় স্যার 💗🌸</p>
