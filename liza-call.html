@@ -206,9 +206,52 @@ button:hover{filter:brightness(1.08)}button:active{transform:scale(.94)}
 .dockTitle{color:#e9d5ff}
 #muteBtn{position:fixed;top:12px;right:12px;z-index:90;padding:8px 14px;font-size:13px;border-radius:999px;background:rgba(43,10,38,.62);border:1px solid rgba(216,180,254,.45);backdrop-filter:blur(12px);box-shadow:0 12px 28px rgba(0,0,0,.4)}
 @media(prefers-reduced-motion:reduce){.rise,.card,.tcard,.socialRow a{animation-duration:.01ms}.liveDot,#call{animation:none}}
+
+/* Single-page phone ratio, no scroll, compact, speaking mouth/body — owner 2026-12-27 17:06 */
+html,body{height:100dvh;overflow:hidden}
+body{overscroll-behavior:none}
+.wrap{height:100dvh;min-height:0;max-width:430px;margin:0 auto;padding:8px 12px 10px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0}
+.rise{filter:none;animation:compactRise .55s cubic-bezier(.22,1,.36,1) both}
+@keyframes compactRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.card,.tcard,#status,#heard,.socialRow a,#supportPop,#muteBtn{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:0 10px 24px rgba(0,0,0,.34)}
+.orbit{opacity:.55}
+.eyebrow{order:1;font-size:21px;line-height:1;margin:0}
+.stage{order:2;width:min(218px,58vw,23.5dvh);margin:2px 0 0;flex:none}
+.avatar{animation:lizaFloat 5.2s ease-in-out infinite;transform-origin:50% 72%;will-change:transform}
+.avatar img{filter:drop-shadow(0 18px 28px rgba(0,0,0,.5)) drop-shadow(0 0 20px rgba(168,85,247,.3))}
+.mouth{position:absolute;left:49.6%;top:14.1%;width:7.2%;height:1.15%;transform:translate(-50%,-50%) scaleY(.45);border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,170,200,.95),rgba(190,40,90,.75) 62%,transparent 78%);opacity:0;pointer-events:none;z-index:3}
+body.speaking .mouth{opacity:.9;animation:mouthTalk .34s ease-in-out infinite alternate}
+@keyframes mouthTalk{from{transform:translate(-50%,-50%) scale(.82,.35)}to{transform:translate(-50%,-50%) scale(1.08,1.65)}}
+body.speaking .avatar{animation:lizaTalkBody 1.15s ease-in-out infinite}
+@keyframes lizaTalkBody{0%,100%{transform:translateY(0) rotate(-.55deg) scale(1)}25%{transform:translateY(-3px) rotate(.45deg) scale(1.008)}55%{transform:translateY(-1px) rotate(-.25deg) scale(1.012)}80%{transform:translateY(-4px) rotate(.6deg) scale(1.006)}}
+body.listening .avatar{animation:lizaListen 3.6s ease-in-out infinite}
+body.thinking .avatar{animation:lizaFloat 2.6s ease-in-out infinite}
+h1{order:3;font-size:28px;line-height:1;margin:2px 0 0}
+.sub{order:4;font-size:12.5px;line-height:1.35;margin:2px 4px 0;max-width:340px}
+.wave{order:5;height:22px;margin:4px 0 0;gap:4px}.wave i{width:5px}
+@keyframes waveBar{0%,100%{height:7px}50%{height:21px}}
+#status{order:6;font-size:12.5px;line-height:1.3;margin:3px 0 0;padding:6px 13px;max-width:94%}
+#heard{order:7;font-size:11.5px;line-height:1.3;margin:4px 0 0;padding:5px 11px;max-width:94%}
+.think{order:8;margin:3px 0 0}.think i{width:8px;height:8px}
+.btns{order:9;position:static;margin:7px 0 0;flex:none}
+#call,#end{padding:13px 36px;font-size:17px}
+#info{position:fixed;left:12px;right:12px;bottom:158px;z-index:45;width:auto;max-width:406px;margin:0 auto;max-height:32dvh;overflow:hidden;gap:7px}
+#info:empty{display:none}
+.card{padding:10px 12px;border-radius:18px}.card .big{font-size:21px}.tcard{padding:9px 6px;border-radius:16px}.tcard .ic{font-size:22px}
+.socialDock{order:10;width:100%;margin-top:auto;padding-top:6px;flex:none}
+.dockTitle{font-size:9.5px;letter-spacing:.12em;margin:0 0 4px}
+.socialRow{gap:5px}
+.socialRow a{padding:5px 3px;font-size:10.5px;border-radius:12px;gap:4px;animation:compactRise .5s both}
+.socialRow a b{width:15px;height:15px;font-size:9px}
+.note{display:none}
+#supportBtn{right:10px;bottom:104px;max-width:112px;padding:8px 10px;font-size:11.5px;line-height:1.25;border-radius:15px;animation:none}
+#supportPop{right:10px;bottom:158px;width:min(300px,calc(100vw - 20px));padding:13px}
+#muteBtn{top:8px;right:8px;padding:6px 10px;font-size:11.5px}
+@media(max-height:700px){.stage{width:min(190px,54vw,22dvh)}h1{font-size:24px}.sub{display:none}.socialRow a{font-size:9.5px;padding:4px 2px}#call,#end{padding:11px 32px;font-size:16px}#supportBtn{bottom:92px}}
+@media(prefers-reduced-motion:reduce){body.speaking .mouth,body.speaking .avatar{animation-duration:.01ms}}
 </style></head><body>
 <div id="scrollProgress"></div><div class="orbit o1" aria-hidden="true"></div><div class="orbit o2" aria-hidden="true"></div><button id="muteBtn" type="button">🔊 Sound</button><main class="wrap">
-<div class="stage rise"><div class="avatar" id="av"><img src="liza.png" alt="Liza"></div></div>
+<div class="stage rise"><div class="avatar" id="av"><img src="liza.png" alt="Liza"><span class="mouth" aria-hidden="true"></span></div></div>
 <div class="eyebrow rise"><span class="liveDot"></span>MEX TANIM ESPORTS</div><h1 class="rise">Liza</h1>
 <p class="sub rise">আপনারই লিজা — মিষ্টি করে, সবসময় আপনার পাশে আছি প্রিয় স্যার 💗🌸</p>
 <div class="wave rise" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
