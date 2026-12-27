@@ -1653,4 +1653,197 @@ body.jarvis-male .aiOrb{background:radial-gradient(circle at 34% 28%,#e0f2fe 0 6
   return prevHandle(q,conf)};
 })();
 </script>
+<!-- Lisa answer page flow — owner 2026-12-27 20:11 +06: question -> another page,
+     line-by-line animate with voice, finish -> close -> back to Lisa -> ask other
+     question. Mid-question replaces page. Perfect position/size, no overlap. -->
+<style>
+#answerPage{position:fixed;inset:0;z-index:90;display:flex;justify-content:center;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .38s cubic-bezier(.22,1,.36,1),visibility 0s linear .38s;background:radial-gradient(ellipse 90% 52% at 50% -6%,rgba(125,211,252,.55),transparent 62%),radial-gradient(ellipse 80% 46% at 50% 108%,rgba(217,70,239,.34),transparent 64%),linear-gradient(180deg,rgba(237,233,254,.97),rgba(255,255,255,.96) 46%,rgba(224,242,254,.97))}
+#answerPage.open{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .38s cubic-bezier(.22,1,.36,1),visibility 0s}
+#answerPage .apCard{width:min(430px,100vw);height:100dvh;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom));transform:translateY(34px) scale(.965);opacity:0;transition:transform .48s cubic-bezier(.22,1,.36,1),opacity .48s cubic-bezier(.22,1,.36,1)}
+#answerPage.open .apCard{transform:none;opacity:1}
+#answerPage.closing .apCard{transform:translateY(30px) scale(.96);opacity:0}
+.apHead{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:20px;background:linear-gradient(145deg,rgba(255,255,255,.94),rgba(224,242,254,.88));border:1px solid rgba(14,165,233,.55);box-shadow:0 16px 38px rgba(2,132,199,.22),0 0 24px rgba(56,189,248,.35)}
+.apHead img{width:46px;height:46px;object-fit:cover;object-position:50% 12%;border-radius:50%;border:2px solid rgba(217,70,239,.65);box-shadow:0 0 18px rgba(217,70,239,.5);background:#ede9fe;flex:0 0 auto}
+.apHead .apTitles{flex:1;min-width:0}
+.apHead h2{margin:0;font:700 17px/1.3 'Hind Siliguri',Manrope,sans-serif;color:#2e1065;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.apHead p{margin:1px 0 0;font:800 9.5px Manrope,sans-serif;letter-spacing:.14em;color:#0284c7}
+#answerPageClose{flex:0 0 auto;width:38px;height:38px;border:0;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#7c3aed,#d946ef);color:#fff;font-size:18px;font-weight:900;line-height:1;cursor:pointer;box-shadow:0 10px 24px rgba(124,58,237,.42)}
+#answerPageClose:active{transform:scale(.92)}
+.apProgress{height:5px;margin:12px 2px 4px;border-radius:99px;background:rgba(124,58,237,.16);overflow:hidden}
+.apProgress i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#22d3ee,#7c3aed,#d946ef);box-shadow:0 0 14px rgba(217,70,239,.75);transition:width .55s cubic-bezier(.22,1,.36,1)}
+#answerPageLines{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:12px 2px 16px;scrollbar-width:thin;display:flex;flex-direction:column;gap:9px}
+.apLine{opacity:0;transform:translateY(20px) scale(.97);filter:blur(5px);padding:12px 14px;border-radius:17px;background:linear-gradient(150deg,rgba(255,255,255,.92),rgba(243,232,255,.86));border:1px solid rgba(168,85,247,.34);box-shadow:0 10px 26px rgba(76,29,149,.13);color:#2e1065;font:500 16px/1.68 'Hind Siliguri',Manrope,sans-serif;word-break:break-word;transition:opacity .5s cubic-bezier(.22,1,.36,1),transform .5s cubic-bezier(.22,1,.36,1),filter .5s,border-color .4s,box-shadow .4s}
+.apLine.tpl{font-size:15px;line-height:1.62}
+.apLine.blank{padding:2px 14px;background:transparent;border:0;box-shadow:none;font-size:6px;line-height:1}
+.apLine.on{opacity:1;transform:none;filter:none;border-color:rgba(14,165,233,.85);box-shadow:0 14px 34px rgba(2,132,199,.24),0 0 24px rgba(56,189,248,.42)}
+.apLine.done{opacity:.78;transform:none;filter:none}
+.apLine mark{background:linear-gradient(90deg,rgba(125,211,252,.75),rgba(240,171,252,.75));color:#2e1065;border-radius:6px;padding:0 4px;font-weight:700}
+.apLine a{color:#7c3aed;font-weight:700;word-break:break-all}
+.apLine b{font-weight:700;color:#4c1d95}
+.apFoot{padding:10px 13px;border-radius:16px;text-align:center;background:rgba(255,255,255,.86);border:1px solid rgba(14,165,233,.42);color:#075985;font:600 12.5px/1.45 'Hind Siliguri',sans-serif;box-shadow:0 10px 26px rgba(2,132,199,.16)}
+.apFoot .apWave{display:inline-flex;gap:3px;vertical-align:-2px;margin-right:6px}
+.apFoot .apWave i{width:3.5px;height:9px;border-radius:99px;background:linear-gradient(#22d3ee,#d946ef);animation:waveBar .7s ease-in-out infinite}
+.apFoot .apWave i:nth-child(2){animation-delay:.12s}.apFoot .apWave i:nth-child(3){animation-delay:.24s}.apFoot .apWave i:nth-child(4){animation-delay:.36s}
+#archerDeviceNote{margin-top:10px;padding:10px 11px;border-radius:15px;background:linear-gradient(150deg,rgba(224,242,254,.95),rgba(243,232,255,.92));border:1px solid rgba(14,165,233,.55);color:#075985;font:600 11.5px/1.55 'Hind Siliguri',sans-serif}
+#archerDeviceNote b{color:#4c1d95}
+@media(max-height:700px){.apHead img{width:40px;height:40px}.apHead h2{font-size:15.5px}.apLine{font-size:15px;padding:10px 12px}.apLine.tpl{font-size:14px}}
+@media(prefers-reduced-motion:reduce){#answerPage,#answerPage .apCard,.apLine,.apProgress i{transition:none}.apFoot .apWave i{animation:none}}
+</style>
+<section id="answerPage" aria-label="Lisa answer page" aria-live="polite"><div class="apCard">
+ <div class="apHead"><img src="liza.png" alt="Lisa"><div class="apTitles"><h2 id="answerPageTitle">🌸 লিসা বুঝিয়ে বলছে স্যার</h2><p>LISA ANSWER PAGE · LINE BY LINE</p></div><button id="answerPageClose" type="button" aria-label="Answer page বন্ধ করুন">✕</button></div>
+ <div class="apProgress"><i id="answerPageBar"></i></div>
+ <div id="answerPageLines"></div>
+ <div class="apFoot" id="answerPageFoot"><span class="apWave"><i></i><i></i><i></i><i></i></span>মাঝখানে নতুন question করলেই নতুন page-এ answer দিব স্যার</div>
+</div></section>
+<script>
+/* ===== Lisa answer page flow — owner 2026-12-27 20:11 +06 =====
+   Question -> Lisa goes to a full answer page, each line animates in sync with
+   her lady voice -> page closes -> back to Lisa -> "স্যার, আপনার অন্য কি
+   question আছে?" Mid-answer new question: old page closes instantly, new
+   question gets its own page. Cross closes page (voice continues on Lisa page).
+   Device/app/screen full control is NOT claimed from a website: web-possible
+   intents only + honest Android companion APK note in Tools. */
+(function(){
+ const $id=id=>document.getElementById(id);
+ const page=$id('answerPage'),box=$id('answerPageLines'),bar=$id('answerPageBar'),
+       titleEl=$id('answerPageTitle'),foot=$id('answerPageFoot');
+ const ASK_OTHER='স্যার, আপনার অন্য কি question আছে? বলুন স্যার, আমি শুনছি।';
+ try{fetchDemoVoice(ASK_OTHER).catch(()=>{})}catch(e){}
+ let pageSeq=0,pageActive=false,pageTotal=0,pageSeen=0,pageRevealed=0,pageLastSentence='',pageClosedByUser=0;
+ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+ function pageTitle(t,opts){const x=((opts&&opts.templateText)||t||'').toLowerCase();
+  if(/promotion|প্রমোশন/.test(x))return'🎬 TikTok Promotion স্যার';
+  if(/bd drone|live tournament|ড্রোন/.test(x))return'🚁 BD Drone Live স্যার';
+  if(/টুর্নামেন্ট|tournament|scrim|champion rush|blast|স্লট|slot/.test(x))return'🏆 Tournament List স্যার';
+  if(/send money|payment|পেমেন্ট|bkash|nagad|rocket/.test(x))return'💳 Payment স্যার';
+  if(/rulebook|নিয়ম|misha|point table|পয়েন্ট/.test(x))return'📜 Rulebook স্যার';
+  if(/store|shop|gadget|watch|wallet|সানগ্লাস/.test(x))return'🛍️ MEX Tanim Store স্যার';
+  if(/logo|লোগো/.test(x))return'🎨 Logo স্যার';
+  if(/\bcg\b|confirmation group/.test(x))return'🎮 CG Group স্যার';
+  if(/support|management|admin|সমস্যা|problem|hosting/.test(x))return'🛟 Support স্যার';
+  if(/team name|team form|ফর্ম/.test(x))return'📝 Team Form স্যার';
+  return'🌸 লিসা বুঝিয়ে বলছে স্যার'}
+ function lineHtml(line){let h=esc(line);
+  h=h.replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
+  h=h.replace(/\*([^*]+)\*/g,'<b>$1</b>');
+  h=h.replace(/(01\d{9}|01611 ?657757|45৳|60৳|110৳|85৳|390৳|520৳|600৳|550৳|800৳|45 TK|60 TK|110 TK|85 TK|390 TK|520 TK|600 TK|550 TK|800 TK)/g,'<mark>$1</mark>');
+  return h}
+ function openPage(t,opts){
+  const isTpl=!!opts.templateText;
+  const raw=isTpl?String(opts.templateText).split('\n'):splitSentences(t);
+  const lines=raw.map(x=>String(x).replace(/[*_`#]/g,'').trimEnd());
+  while(lines.length&&!lines[0].trim())lines.shift();
+  while(lines.length&&!lines[lines.length-1].trim())lines.pop();
+  titleEl.textContent=pageTitle(t,opts);
+  box.innerHTML=lines.map(l=>l.trim()
+    ?'<div class="apLine'+(isTpl?' tpl':'')+'">'+lineHtml(l.trim())+'</div>'
+    :'<div class="apLine blank">&nbsp;</div>').join('');
+  box.scrollTop=0;bar.style.width='0%';
+  foot.innerHTML='<span class="apWave"><i></i><i></i><i></i><i></i></span>মাঝখানে নতুন question করলেই নতুন page-এ answer দিব স্যার';
+  pageTotal=Math.max(1,splitSentences(t).length);pageSeen=0;pageRevealed=0;pageLastSentence='';
+  page.classList.remove('closing');page.classList.add('open');pageActive=true;
+  document.body.classList.add('answer-page-open')}
+ function revealTo(count){
+  const els=[...box.children];const target=Math.min(els.length,count);
+  for(let i=pageRevealed;i<target;i++){const el=els[i];if(!el)continue;
+   el.classList.remove('done');el.classList.add('on');
+   if(el.classList.contains('blank')){el.classList.add('done');continue}
+   const delay=Math.min((i-pageRevealed)*90,450);el.style.transitionDelay=delay+'ms';
+   setTimeout(()=>{el.style.transitionDelay=''},delay+560)}
+  [...els].forEach((el,i)=>{if(i<target-1&&el.classList.contains('on')){el.classList.remove('on');el.classList.add('done')}});
+  pageRevealed=Math.max(pageRevealed,target);
+  bar.style.width=(els.length?Math.round(pageRevealed/els.length*100):100)+'%';
+  const cur=els[Math.min(target,els.length)-1];
+  if(cur)cur.scrollIntoView({behavior:'smooth',block:'nearest'})}
+ function revealNext(sentence){
+  if(!pageActive||sentence===pageLastSentence)return;pageLastSentence=sentence;pageSeen++;
+  const els=box.children.length;
+  revealTo(Math.max(1,Math.ceil(pageSeen/pageTotal*els)))}
+ function revealAll(){revealTo(box.children.length);bar.style.width='100%'}
+ function closePage(instant){
+  if(!pageActive)return;pageActive=false;
+  document.body.classList.remove('answer-page-open');
+  if(instant){page.classList.remove('open','closing');return}
+  page.classList.add('closing');
+  setTimeout(()=>page.classList.remove('open','closing'),400)}
+ $id('answerPageClose').onclick=e=>{e.stopPropagation();try{clickSound()}catch(err){}
+  pageClosedByUser=pageSeq;closePage(false);
+  const st=$id('status');if(st&&on)st.textContent='🌸 লিসা বলছে স্যার…'};
+
+ /* Line reveal syncs to each voice sentence start (incl. template speech). */
+ const prevShowAnswerLine=showAnswerLine;
+ showAnswerLine=function(sentence){
+  if(pageActive){revealNext(sentence);return}
+  return prevShowAnswerLine(sentence)};
+ const prevShowTemplatePanel=showTemplatePanel;
+ showTemplatePanel=function(text){if(pageActive)return;return prevShowTemplatePanel(text)};
+ const prevSpeakSentence=speakSentence;
+ speakSentence=function(sentence,gen,showLine){
+  return prevSpeakSentence(sentence,gen,pageActive?true:showLine)};
+ /* Barge-in / Stop / End call: old answer page closes instantly. */
+ const prevStopSpeech=stopSpeech;
+ stopSpeech=function(){closePage(true);return prevStopSpeech()};
+
+ function pageWorthy(t,opts){
+  if(!on||opts.noPage||opts.small||opts.noContact)return false;
+  if(t===GREETING||t===POPUP_PROMPT||t===ASK_OTHER)return false;
+  try{if(COMMON.includes(t))return false}catch(e){}
+  try{if(t===TPL_VOICE.WELCOME||t===TPL_VOICE.SALAM||t===TPL_VOICE.PRESENCE)return false}catch(e){}
+  if(opts.templateText)return true;
+  return String(t||'').trim().length>=55}
+ const prevSpeak=speak;
+ speak=async function(t,opts){opts=opts||{};
+  if(!pageWorthy(t,opts))return prevSpeak(t,opts);
+  /* cleanAnswer may already append an ask-other line; page flow asks it after
+     closing, so strip the duplicate from the spoken/page text. */
+  t=String(t).replace(/\s*স্যার, আর কিছু জানতে চান\?\s*$/,'').trim();
+  const my=++pageSeq,myTurn=turnSeq,genBefore=speakGen;
+  const contacts=pendingContacts;pendingContacts=[];
+  openPage(t,opts);
+  await prevSpeak(t,opts);
+  const natural=speakGen===genBefore+1;
+  if(my!==pageSeq||!natural){return} /* barged/superseded: new question owns flow */
+  revealAll();
+  foot.innerHTML='✅ শেষ স্যার, Lisa-র কাছে ফিরে যাচ্ছি…';
+  await sleep(opts.templateText?1500:950);
+  if(my!==pageSeq||speakGen!==genBefore+1||!on)return;
+  closePage(false);
+  await sleep(420);
+  if(my!==pageSeq||!on||queue.length||turnSeq!==myTurn)return;
+  const endsWithQuestion=/[?？]\s*$/.test(String(t).trim());
+  if(!endsWithQuestion)await prevSpeak(ASK_OTHER,{noContact:true,noPage:true});
+  if(on&&contacts.length&&!queue.length&&turnSeq===myTurn)showContactPopup(contacts)};
+
+ /* ---- Device / app / screen control: web-possible intents + honest APK note ---- */
+ const panel=$id('archerPanel'),grid=$id('archerGrid');
+ if(panel&&! $id('archerDeviceNote')){
+  const note=document.createElement('div');note.id='archerDeviceNote';
+  note.innerHTML='📱 <b>Device Control স্যার:</b> website থেকে browser permission-এর বাইরে অন্য app/screen পুরো control করা যায় না। Full phone screen/app/device control-এর জন্য <b>Lisa Android companion APK</b> (Accessibility permission) লাগবে স্যার। এখন web থেকে app/link open, camera/screen share, fullscreen, wake lock, share, search, maps, YouTube/Facebook/Instagram/WhatsApp/Telegram open করা যাবে স্যার।';
+  panel.appendChild(note)}
+ function openIntent(intentUrl,webUrl){
+  const p=$id('archerPanel');if(p)p.classList.remove('open');
+  let fell=false;const t=setTimeout(()=>{if(!fell&&!document.hidden)window.open(webUrl,'_blank','noopener')},900);
+  document.addEventListener('visibilitychange',function h(){if(document.hidden){fell=true;clearTimeout(t)}document.removeEventListener('visibilitychange',h)});
+  location.href=intentUrl}
+ const deviceSay=()=>speak('স্যার, full phone screen আর app control website থেকে করা যায় না। ওটার জন্য Lisa Android companion APK লাগবে, Accessibility permission সহ। এখন আমি app আর link open করে দিতে পারি স্যার।',{noContact:true});
+ if(grid){
+  [['📱','Device',()=>{const p=$id('archerPanel');if(p)p.classList.add('open');deviceSay()}],
+   ['📘','FB App',()=>openIntent('intent://#Intent;package=com.facebook.katana;scheme=fb;end','https://www.facebook.com/')],
+   ['📸','Insta App',()=>openIntent('intent://#Intent;package=com.instagram.android;scheme=instagram;end','https://www.instagram.com/')],
+   ['▶️','Play Store',()=>openIntent('intent://#Intent;package=com.android.vending;scheme=market;end','https://play.google.com/store')],
+   ['⚙️','Settings',()=>openIntent('intent://#Intent;action=android.settings.SETTINGS;end','https://www.google.com/search?q=android+settings')],
+   ['💬','WhatsApp App',()=>openIntent('intent://send/#Intent;scheme=whatsapp;package=com.whatsapp;end','https://whatsapp.com/channel/0029Vb6F0j54Y9lssQHIcv0s')]
+  ].forEach(([ic,nm,fn],i)=>{const b=document.createElement('button');b.type='button';b.className='archerTool';
+   b.style.animationDelay=(i*.025)+'s';b.innerHTML='<span>'+ic+'</span>'+nm;
+   b.onclick=()=>{try{clickSound()}catch(e){}fn()};grid.appendChild(b)})}
+ const prevHandle=handle;
+ handle=async function(q,conf){const x=String(q||'').toLowerCase();
+  if(/(answer page|page|পেজ).*(বন্ধ|close)|বন্ধ করো page/.test(x)&&pageActive){
+   pageClosedByUser=pageSeq;closePage(false);
+   await speak('ঠিক আছে স্যার, answer page বন্ধ করে দিলাম। বলুন স্যার, আর কী জানতে চান?',{noContact:true,noPage:true});return}
+  if(/(device control|screen control|app control|phone control|ফোন control|স্ক্রিন control|device|ডিভাইস).*(control|কন্ট্রোল|চালাও|করো)|পুরো ফোন.*(control|চালাও)/.test(x)){
+   const p=$id('archerPanel');if(p)p.classList.add('open');await deviceSay();return}
+  return prevHandle(q,conf)};
+})();
+</script>
 </body></html>
