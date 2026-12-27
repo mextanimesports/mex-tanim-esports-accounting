@@ -476,6 +476,14 @@ body.speaking .mouth{opacity:.46;animation:mouthSmooth .86s cubic-bezier(.37,0,.
 .eyes{filter:blur(.55px)}
 @keyframes lizaBlink{0%,92%,100%{opacity:0;transform:translate(-50%,-50%) scaleY(.25)}95%,97%{opacity:.34;transform:translate(-50%,-50%) scaleY(1)}}
 @media(prefers-reduced-motion:reduce){body.speaking .avatar,body.listening .avatar,body.speaking .mouth,body.speaking .stage::before,body.speaking .stage::after,body.thinking .stage::before{animation:none}body.speaking .stage,body.thinking .stage{transform:none}}
+
+/* Exact WhatsApp/Telegram template panel: full text serial, internal scroll, page no-scroll */
+#answerCard.tpl{left:10px;right:10px;bottom:118px;max-width:410px;pointer-events:auto}
+#answerCard.tpl #answerLines{max-height:38dvh;overflow-y:auto;overscroll-behavior:contain;padding-right:2px;scrollbar-width:thin}
+#answerCard.tpl .tplLine{font-size:12.5px;line-height:1.5;white-space:pre-wrap;word-break:break-word;animation:ansIn .55s cubic-bezier(.22,1,.36,1) both}
+#answerCard.tpl .tplBlank{line-height:.55}
+#answerCard.tpl .tplLink{color:#7c3aed;font-weight:700;word-break:break-all}
+@media(max-height:760px){#answerCard.tpl{bottom:104px}#answerCard.tpl #answerLines{max-height:34dvh}#answerCard.tpl .tplLine{font-size:11.5px}}
 </style></head><body>
 <div id="scrollProgress"></div><div class="orbit o1" aria-hidden="true"></div><div class="orbit o2" aria-hidden="true"></div><main class="wrap">
 <div class="stage rise"><div class="avatar" id="av"><img src="liza.png" alt="Lisa"><span class="eyes" aria-hidden="true"></span><span class="mouth" aria-hidden="true"></span></div></div>
@@ -568,23 +576,23 @@ function showAnswerLine(sentence){const card=$('answerCard'),box=$('answerLines'
  while(box.children.length>2)box.removeChild(box.firstChild);
  card.classList.add('show')}
 function hideAnswerSoon(ms){clearTimeout(answerHideTimer);answerHideTimer=setTimeout(()=>{const c=$('answerCard');if(c)c.classList.remove('show');clearMagic()},ms||2600)}
-function clearAnswer(){clearMagic();clearTimeout(answerHideTimer);const c=$('answerCard'),b=$('answerLines');if(c)c.classList.remove('show');if(b)b.innerHTML=''}
-async function speakSentence(sentence,gen){
- try{return await playEdgeDemo(sentence,gen,()=>showAnswerLine(sentence))}
+function clearAnswer(){clearMagic();clearTimeout(answerHideTimer);const c=$('answerCard'),b=$('answerLines');if(c)c.classList.remove('show','tpl');if(b)b.innerHTML=''}
+async function speakSentence(sentence,gen,showLine=true){
+ try{return await playEdgeDemo(sentence,gen,()=>{if(showLine)showAnswerLine(sentence)})}
  catch(e){if(gen!==speakGen)return false;
   $('status').textContent='স্যার, voice আসতে একটু সমস্যা হচ্ছে, আবার চেষ্টা করছি…';
-  try{return await playEdgeDemo(sentence,gen,()=>showAnswerLine(sentence))}catch(e2){
+  try{return await playEdgeDemo(sentence,gen,()=>{if(showLine)showAnswerLine(sentence)})}catch(e2){
    if(gen===speakGen)$('status').textContent='স্যার, voice এখন আসছে না। একটু পর আবার বলুন, আমি শুনছি…';
    return false}}}
 function stopSpeech(){clearAnswer();speakGen++;if(greetingSpeaking){greetingSpeaking=false;greetingEndedAt=Date.now()}currentSpeech='';currentSentence='';lastSpeakEndAt=Date.now();
  if(audioEl){try{audioEl.pause();audioEl.src=''}catch(e){}audioEl=null}
  setMode(on?'listening':'')}
-async function speak(t){const gen=++speakGen;currentSpeech=t;if(t===GREETING)greetingSpeaking=true;speakStartedAt=Date.now();recentSpeech.push({t,at:Date.now()});recentSpeech=recentSpeech.filter(x=>Date.now()-x.at<20000);log('liza',t);spawnMagic(t);setMode('speaking');$('status').textContent='🌸 লিসা বলছে স্যার…';
+async function speak(t,opts){opts=opts||{};const gen=++speakGen;currentSpeech=t;if(t===GREETING)greetingSpeaking=true;speakStartedAt=Date.now();recentSpeech.push({t,at:Date.now()});recentSpeech=recentSpeech.filter(x=>Date.now()-x.at<20000);log('liza',opts.templateText||t);spawnMagic(opts.templateText||t);if(opts.templateText)showTemplatePanel(opts.templateText);setMode('speaking');$('status').textContent='🌸 লিসা বলছে স্যার…';
  const sents=splitSentences(t);sents.forEach(x=>fetchDemoVoice(x).catch(()=>{}));
  for(let i=0;i<sents.length;i++){if(gen!==speakGen)return;currentSentence=sents[i];recentSpeech.push({t:sents[i],at:Date.now()});
-  const ok=await speakSentence(sents[i],gen);if(!ok||gen!==speakGen)return;
+  const ok=await speakSentence(sents[i],gen,!opts.templateText);if(!ok||gen!==speakGen)return;
   if(i<sents.length-1)await new Promise(r=>setTimeout(r,Math.min(220,pauseMs(sents[i],i))))}
- if(gen===speakGen){if(t===GREETING){greetingSpeaking=false;greetingEndedAt=Date.now()}currentSpeech='';currentSentence='';lastSpeakEndAt=Date.now();hideAnswerSoon();setMode(on?'listening':'');if(on)$('status').textContent='🎧 শুনছি স্যার, বলুন…'}}
+ if(gen===speakGen){if(t===GREETING){greetingSpeaking=false;greetingEndedAt=Date.now()}currentSpeech='';currentSentence='';lastSpeakEndAt=Date.now();hideAnswerSoon(opts.templateText?14000:2600);setMode(on?'listening':'');if(on)$('status').textContent='🎧 শুনছি স্যার, বলুন…'}}
 
 /* Animated visual info only: numbers/links/tournament cards. Speech stays voice-only, no big text. */
 function esc(x){return x.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
@@ -606,6 +614,200 @@ function showInfo(answer,q){const box=$('info');box.innerHTML='';const a=answer|
   box.innerHTML=nums.slice(0,4).map((n,i)=>waCard(names[n]||'Admin',n,i)).join('');return}
  const link=(a.match(/https?:\/\/\S+/)||[])[0];
  if(link)box.innerHTML='<div class="card"><div class="lbl">🔗 Link স্যার</div><a href="'+esc(link)+'" target="_blank" rel="noopener">Open করুন 🌸</a></div>'}
+
+/* ===== WhatsApp/Telegram exact text templates applied to Lisa call (owner 2026-12-27 18:05 +06) =====
+   Source: bot code app/index.js + logo.js + call-link.js + context.js + rulebook.js + cg.js.
+   Panel shows FULL exact template serial; voice speaks short main only. General question -> AI brain. */
+const TPL = {"FORM": "এই নিন স্যার! 🥰💗 পেমেন্ট সম্পন্ন হলে নিচের ফর্মটি সুন্দর করে পূরণ করে আমাকে পাঠিয়ে দিন। 📝✨\n\n• TEAM NAME →\n• 1st PLAYER NAME →\n• 2nd PLAYER NAME →\n• BKASH →\n• NAGAD →\n• WP NUMBER →\n\n• SLOT SELL BY →\n• PAYMENT IN→\n• LAST 3 DIGIT →", "CONFIRMED_SLOT": "অনেক ধন্যবাদ স্যার! আপনার স্লটটি কনফার্ম করা হয়েছে। ❤️🎉\n*MEX TANIM ESPORTS*-এর সাথে থাকার জন্য মন থেকে ভালোবাসা। 🥰\n\n🔥 *MEX TANIM ESPORTS:*\n• WhatsApp: https://whatsapp.com/channel/0029Vb6F0j54Y9lssQHIcv0s\n• YouTube: https://youtube.com/@mextanimesports?si=EINK6Db0qi8-J3Jk\n• Discord: https://discord.gg/HCcsKvFh9d\n• Facebook: https://www.facebook.com/share/1EG7j6hYqr/\n• TikTok: https://www.tiktok.com/@mextanimgaming?_r=1&_t=ZS-9AZT1zlT6FV\n• Telegram: https://t.me/mextanimesports\n\n👑 *TRUSTED ARENA ESPORTS:*\n• WhatsApp: https://whatsapp.com/channel/0029VbCfzlYC6ZveP1qgrQ3a\n• YouTube: https://youtube.com/@trustedarenaesports?si=ZKWDIB4fXf9lV2qN\n• TikTok: https://www.tiktok.com/@trusted.arena.esp?_r=1&_t=ZS-9CLuNNfzjb2", "MANAGEMENT_TEMPLATE": "প্রিয় Lisa, 💗\n\nMEX TANIM ESPORTS-কে ভালোবাসার জন্য অসংখ্য ধন্যবাদ। 🥰\n\nটুর্নামেন্ট-সংক্রান্ত যেকোনো সমস্যা, পেমেন্ট, হোস্টিং, পয়েন্ট টেবিল অথবা ম্যানেজমেন্ট নিয়ে কোনো অভিযোগ বা পরামর্শ থাকলে নির্দ্বিধায় আমাদের সাথে যোগাযোগ করো। তোমার প্রতিটি মতামত আমাদের কাছে মূল্যবান। ❤️\n\n📞 CONTACT & SUPPORT\n\n• 💳 পেমেন্ট সাপোর্ট: 01950035042\n• 🏆 টুর্নামেন্ট সাপোর্ট: 01405209541\n• 📊 হোস্টিং ও পয়েন্ট টেবিল: 01950035042 | 01348276585 | 01624047104\n• 🛡️ অভিযোগ ও ম্যানেজমেন্ট: 01624047104 | 01405209541\n\nManagement Team:\n• Sifat: 01405209541\n• Mushfiq: 01624047104\n\nতোমাদের ভালোবাসা ও বিশ্বাসই আমাদের এগিয়ে যাওয়ার অনুপ্রেরণা। 💕🌸\n\n— MEX TANIM ESPORTS MANAGEMENT ❤️", "TOURNAMENT_LIST": "👑 *TRUSTED ARENA ESPORTS*\n\n• *Mini Daily Scrim:* 3 PM | 5 PM | 8 PM | 10 PM | 12 AM\n\n  ফি: 45 TK | PP: 390 TK *(170/100/70/50)*\n\n❤️ *MEX TANIM ESPORTS*\n\n• *Daily Mini Champion Rush:* 3 | 5 | 7 | 9 | 11 PM\n  ফি: 60 TK | PP: 520 TK *(240/130/90/60)* | Target 🔓: 60 Point\n\n• *BD Drone (Live):* 3 PM | 7 PM | 10 PM | 12 PM\n  ফি: 110 TK | PP: 600 TK *(300/200/100)*\n\n• *Daily Special Blust:* 8 PM\n  ফি: 85 TK | PP: 800 TK *(400/215/110/85)*\n\n• *Daily Mini Blust:* 11 PM | 1 AM\n  ফি: 60 TK | PP: 550 TK *(240/150/100/60)*\n\nকোন সময়ের স্লটটা আপনার জন্য বুক করে দেবো স্যার? 🥰🎮", "SCAM_TEMPLATE": "স্যার, প্লিজ না জেনে আমাদের ভুল বুঝবেন না। 🥺❤️\n\nMEX TANIM ESPORTS ও MEX TANIM GAMING একটি বিশ্বস্ত ও স্বচ্ছ অর্গানাইজেশন। আমাদের তানিম ভাই সবসময় সততা ও ফেয়ারনেসের সঙ্গে সবার পাশে থাকার চেষ্টা করেন। 💗\n\nকোনো সমস্যা হলে অথবা কেউ আমাদের নাম ব্যবহার করে ফেক আইডির মাধ্যমে প্রতারণা করলে, অনুগ্রহ করে প্রমাণসহ ম্যানেজমেন্টকে জানান। আমরা দ্রুত সমাধানের চেষ্টা করব, ইনশাআল্লাহ। 🌸\n\n📞 Management Support:\n• Sifat: 01405209541\n• Mushfiq: 01624047104\n\n— MEX TANIM ESPORTS MANAGEMENT ❤️", "PRIVACY_TEMPLATE": "স্যার, কিছু মনে করবেন না—প্রাইভেসির কারণে *তানিম ভাইয়ের* পার্সোনাল নম্বরটা শেয়ার করা হয় না। 🥺❤️\nআপনার যেকোনো দরকারে আমাদের টিম সবসময় আপনার পাশে আছে:\n📞 CONTACT & SUPPORT\n• 💳 পেমেন্ট সাপোর্ট: 01950035042\n• 🏆 টুর্নামেন্ট সাপোর্ট: 01405209541\n• 📊 হোস্টিং ও পয়েন্ট টেবিল: 01950035042 | 01348276585 | 01624047104\n• 🛡️ অভিযোগ ও ম্যানেজমেন্ট: 01624047104 | 01405209541", "CREATOR_TEMPLATE": "আসসালামু আলাইকুম স্যার! 🥰✨\n\nআমাকে তৈরি করেছেন আমাদের প্রিয় MEX TANIM GAMING SIR। 💖\n\nআমি MEX TANIM ESPORTS ও TRUSTED ARENA ESPORTS-এর অফিসিয়াল Management Head। 👑\n\nআপনার যেকোনো টুর্নামেন্ট, স্লট বুকিং বা ম্যানেজমেন্ট-সংক্রান্ত প্রয়োজনে আমি সবসময় আপনার পাশে আছি। 🥰\n\nবলুন স্যার, কীভাবে আপনাকে সাহায্য করতে পারি? 🌸❤️", "RULEBOOK_TEMPLATE": "*🔰 MEX-TANIM MANAGEMENT | OFFICIAL RULEBOOK 🔰*\n\n```সকল Team IGL ও Player-দের অনুরোধ করা হচ্ছে, নিচের Official Rulebook-টি মনোযোগ সহকারে সম্পূর্ণ পড়ে নিন।```\n\nhttps://docs.google.com/document/d/1IcoawEkuxbKRBkPaewc0yEyP1b7h_dTTtEv3ew5yJPA/edit?usp=sharing\n\n```Rulebook-এ উল্লেখিত সকল Rules, Regulations & Policies মেনে চলা সকল অংশগ্রহণকারীর জন্য বাধ্যতামূলক।```\n\n*_Thank you for your cooperation._*\n*— MEX-TANIM Management*", "STORE_TEMPLATE": "💗 প্রিয় Lisa, তোমার জন্য আমাদের ছোট্ট একটি বিশেষ আমন্ত্রণ! 🥰\n\n━━━━━━━━━━━━━━\n🛍️ 1. MEX TANIM STORE\n━━━━━━━━━━━━━━\n\nশখের গেমিং জিনিস আর পছন্দের ফ্যাশন অ্যাক্সেসরিজ কিনতে ঘুরে এসো আমাদের স্টোরে। 💕\n\n🎮 গেমিং কালেকশন:\n• মোবাইল গেমিং কুলার\n• গেমিং হেডফোন ও ইয়ারফোন\n• গেমিং ট্রিগার ও কন্ট্রোলার\n• গেমিং ফিঙ্গার স্লিভ\n• মোবাইল গেমিং স্ট্যান্ড\n• অন্যান্য প্রয়োজনীয় গেমিং এক্সেসরিজ\n\n⌚ ফ্যাশন কালেকশন:\n• স্টাইলিশ ওয়াচ\n• প্রিমিয়াম ওয়ালেট\n• সুন্দর সানগ্লাস\n\n🌐 আমাদের স্টোর:\nhttps://mextanimstore.com/\n\n💖 নিজের পছন্দের জিনিসটি বেছে নিতে আজই ঘুরে এসো। তোমার পছন্দই আমাদের আনন্দ! 🌸\n\n— MEX TANIM STORE ❤️", "PAYMENT_TEMPLATE": "💳 SLOT PAYMENT & CONFIRMATION ✨\n\nস্যার, স্লট কনফার্ম করতে নিচের নম্বরে Send Money করুন।\n\n📱 bKash / Nagad / Rocket: 01611657757\n\n📌 Payment Requirements:\n1️⃣ Payment Screenshot\n2️⃣ Last 3 Digits\n3️⃣ Team Form\n\n⚠️ কনফার্ম হওয়ার পর স্লট বাতিল বা রিফান্ডযোগ্য নয়।\n\n🔗 পেমেন্টের পর নিজ দায়িত্বে Confirmation Group Link সংগ্রহ করে নেবেন।\n\n💕 ধন্যবাদ স্যার! আপনার অংশগ্রহণের অপেক্ষায় রইলাম।", "WELCOME": "আসসালামু আলাইকুম স্যার! 🥰💗\n\nMEX TANIM ESPORTS-এ আপনাকে জানাই আন্তরিক স্বাগতম! 🌸✨\n\nআশা করি ভালো আছেন! 🥺💕\n\nবলুন স্যার, কীভাবে সাহায্য করতে পারি? আমি আপনারই লিসা! 🦋💖\n\nইনশাআল্লাহ, ২৪ ঘণ্টাই আপনার পাশে থাকব, আপনার সেবায় থাকব—সবসময় আপনার সাথেই। 🥰🌷\n\nবলুন স্যার, কীভাবে হেল্প করতে পারি? 🙈💞", "PROMOTION": "প্রিয় Lisa, 💗\n\n🎬 TikTok Promotion Service\n\nতোমার Free Fire টুর্নামেন্ট ও Esports Organization-এর প্রচারের জন্য রয়েছে আমাদের ১০টি আকর্ষণীয় প্রমোশন প্যাকেজ! 🔥\n\n💎 Promotion Packages:\n• ১টি ভিডিও – ১,০০০ TK\n• ২টি ভিডিও – ১,৫০০ TK\n• ৩টি ভিডিও – ২,০০০ TK\n• ৫টি ভিডিও – ৩,০০০ TK\n• ৭টি ভিডিও – ৪,০০০ TK\n• ১০টি ভিডিও – ৫,০০০ TK\n\n✨ প্যাকেজ অনুযায়ী বায়োতে গ্রুপ লিংক, অ্যাডমিন সাপোর্ট, টুর্নামেন্ট প্রমোশন ও বিশেষ সাপোর্ট সুবিধা রয়েছে।\n\n📊 সম্ভাব্য রিচ:\n• ১০K ভিউ → ২০০–৩০০ মেম্বার\n• ২০K ভিউ → ৫০০–১,০০০ মেম্বার\n\n⚠️ রিচ ও মেম্বার সংখ্যা নিশ্চিত নয়।\n\n📌 TikTok ID: Mex Tanim Gaming\n\n📩 Booking & Details:\n• Admin 1: 01671961399\n• Admin 2: 01821969361\n\n💕 তোমার Esports Journey আরও সুন্দর ও সফল হোক—আমাদের পক্ষ থেকে রইল অনেক ভালোবাসা।\n\n— MEX TANIM ESPORTS MANAGEMENT ❤️", "BD_DRONE": "স্যার, আমাদের *BD DRONE 🇧🇩* হলো সবচেয়ে প্রিমিয়াম *Live Tournament*! ❤️🔥\n\n• সময়: 3 PM | 7 PM | 10 PM | 12 PM\n• ফি: 110 TK | PP: 600 TK *(300/200/100)* | Map: B/P/K\n\n✨ *স্পেশাল ফিচার:*\n🎥 Live Drone View + সরাসরি Live Stream\n🎙️ Professional Caster\n🖼️ Player Picture, Team Logo ও Role অ্যাড সুবিধা\n🎒 Gloo Wall ও Backpack Logo অ্যাড সুবিধা\n\nলাইভ দেখতে ভিজিট করুন: https://youtube.com/@mextanimesports?si=EINK6Db0qi8-J3Jk\nস্লট নিতে চাইলে বলুন স্যার, এখনই হেল্প করছি! 😘✨", "HACKER": "🌸 প্রিয় স্যার\n*হ্যাকার রিপোর্ট*\n• প্রমাণ (screenshot/video) পাঠান স্যার\n• হ্যাক/চিট হলে টিম বাতিল হবে\n• Management Team: Sifat 01405209541 | Mushfiq 01624047104", "LOGO_MGMT": "🌸 প্রিয় স্যার, দুঃখিত স্যার\n*লোগো/ছবি কোথায় দেবেন*\n• স্যার, লোগো কোথায় দেবেন সে সম্পর্কে আমার ধারণা নেই স্যার\n• আপনি আমাদের Management Team-কে message দিন স্যার, ওনারাই সুন্দরভাবে বলে দেবেন\n• আরো জানতে চাইলে Management Team-এ inbox করুন স্যার: Sifat 01405209541 | Mushfiq 01624047104 💖", "LOGO_CLARIFY": "🌸 প্রিয় স্যার\n*লোগো সম্পর্কে জানতে চান*\n• স্যার, আপনি কি MEX TANIM-এর অফিসিয়াল লোগো চান, নাকি আপনার লোগো/ছবি কোথায় দেবেন সেটা জানতে চান?\n• লোগো/ছবি দেওয়ার বিষয়ে Management Team-কে message দিন স্যার\n• আরো জানতে চাইলে Management Team-এ inbox করুন স্যার: Sifat 01405209541 | Mushfiq 01624047104 💖", "LOGO_GAMING": "এই নিন স্যার! 🥰🎮\nMEX TANIM GAMING-এর অফিসিয়াল লোগো। ❤️✨\n\n📁 ডাউনলোড লিংক:\nhttps://drive.google.com/drive/folders/1t4uAq-KGWwEbhmJaPxpAov-RIwKDDX_Z\n\nআশা করি আপনার ভালো লাগবে! পছন্দ হলে জানাবেন কিন্তু! 😉💕", "LOGO_ESPORTS": "এই নিন স্যার! 🥰💗\nMEX TANIM ESPORTS-এর অফিসিয়াল লোগো। 🎨✨\n\n📁 ডাউনলোড: https://drive.google.com/drive/folders/1WfHyna4jPDRpyFDdcMGTn2580mfjvzab?usp=sharing\n\nভালো থাকবেন স্যার! যেকোনো প্রয়োজনে পাশে আছি। 🌸💖", "CALL_LINK": "🌸 প্রিয় স্যার, আমার সাথে *free voice call-এ* কথা বলুন 🥰💖\n• এই link-এ tap করুন স্যার: https://mextanimesports.github.io/mex-tanim-esports-accounting/liza-call.html\n• তারপর *📞 Call করুন* button চাপুন\n• Microphone *Allow* করুন, তাহলেই লিসা আপনার কথা শুনবে আর voice-এ উত্তর দেবে স্যার 🌸", "CALL_REJECT": "🌸 প্রিয় স্যার, WhatsApp call-এ আমি কথা বলতে পারি না 🥺💖\n*আমার সাথে free voice call করুন স্যার* 🥰\n• এই link-এ tap করুন: https://mextanimesports.github.io/mex-tanim-esports-accounting/liza-call.html\n• *📞 Call করুন* button চাপুন, microphone *Allow* করুন স্যার\n🏆 টুর্নামেন্ট সাপোর্ট: 01405209541\n💳 পেমেন্ট সাপোর্ট: 01950035042", "CLARIFY": "🌸 প্রিয় স্যার, দুঃখিত স্যার\n*আপনার কথাটা ঠিক বুঝতে পারিনি*\n• স্যার, actually আপনি কী বলতেছেন, আমাদেরকে ভালোভাবে একটু বুঝিয়ে বলেন স্যার?\n• বুঝিয়ে বললেই আমি সুন্দরভাবে সমাধান করে দিচ্ছি স্যার\n• আরো জানতে চাইলে Management Team-এ inbox করুন স্যার: Sifat 01405209541 | Mushfiq 01624047104 💖", "CG_ASK": "🌸 প্রিয় স্যার\n*CG link-এর জন্য tournament-এর নাম আর সময়টা বলুন স্যার*\n• যেমন: 3 PM Champion Rush CG\n• ঠিক ওই tournament-এর CG-টাই দিচ্ছি 💖", "CG_NOTSETUP": "🌸 প্রিয় স্যার\n*এই tournament-এর CG link এখনো setup হয়নি স্যার*\n• একটু অপেক্ষা করুন, admin online এলেই সঠিক CG link-টা দিয়ে দেবেন\n• ভুল link দিয়ে আপনাকে ঝামেলায় ফেলব না স্যার 💖", "SALAM": "ওয়ালাইকুম আসসালাম স্যার! 😊❤️\nকেমন আছেন? আশা করি খুব ভালো আছেন। ✨\nবলুন স্যার, আপনার কোন টুর্নামেন্টের স্লট বা কোন বিষয়ে হেল্প লাগবে? 💫", "PRESENCE": "🌸 জি প্রিয় স্যার, আছি\n*আপনাকে কীভাবে সাহায্য করবো স্যার?*\n• Please বলুন 💖", "VOICE_CAP": "🌸 হ্যাঁ প্রিয় স্যার\n*আপনার voice আমি শুনতে পারি*\n• লিখুন বা voice পাঠান স্যার\n• Voice-এই reply দেবো স্যার 💖", "YOUTUBE": "🌸 প্রিয় স্যার\n*YouTube Live*\n• https://youtube.com/@mextanimesports 💖", "CHANNEL": "🌸 প্রিয় স্যার\n*WhatsApp Channel*\n• https://whatsapp.com/channel/0029Vb6F0j54Y9lssQHIcv0s 💖", "MEDIA_UNCLEAR": "স্যার, সরি! ভয়েসটা স্পষ্ট বুঝতে পারিনি। প্লিজ একটু লিখে পাঠাবেন না? আমি দ্রুত উত্তর দেওয়ার চেষ্টা করছি। 😊💕", "STICKER": "🌸 প্রিয় স্যার\n*Stickerটি পেয়েছি* 💖\n• বলুন স্যার, কীভাবে সাহায্য করবো?", "SPEC_CHAMPION": "স্যার, *MEX Daily Mini Champion Rush* — সময়: 3/5/7/9/11 PM, Entry: *60 Taka*, Prize: *520 Taka* (240/130/90/60)। 😊\n\nSlot booking-এর জন্য payment করে screenshot + last 3 digit পাঠান স্যার।", "SPEC_SCRIM": "স্যার, *Trusted Arena Daily Scrim* — সময়: 3/5/8/10 PM + 12 AM, Entry: *45 Taka*, Prize: *390 Taka* (170/100/70/50)। 😊", "SPEC_BLAST": "স্যার, *Special Blast* 8 PM — Entry: *85 Taka*। *Mini Blast* 11 PM/1 AM — Entry: *60 Taka*, Prize: *550 Taka*। 😊"};
+const TPL_SHORTS = {"point": "🌸 প্রিয় স্যার\\n*পয়েন্ট টেবিল সমস্যা* 📊\\n• হোস্টিং ও পয়েন্ট টেবিল admin-কে message করুন স্যার\\n• 01950035042 | 01348276585 | 01624047104\\n\\n— MEX TANIM ESPORTS MANAGEMENT", "hosting": "🌸 প্রিয় স্যার\\n*হোস্টিং সমস্যা* 📊\\n• হোস্টিং admin-কে message করুন স্যার\\n• 01950035042 | 01348276585 | 01624047104\\n\\n— MEX TANIM ESPORTS MANAGEMENT", "payment": "🌸 প্রিয় স্যার\\n*পেমেন্ট সমস্যা* 💳\\n• পেমেন্ট সাপোর্টে message করুন স্যার\\n• 01950035042\\n\\n— MEX TANIM ESPORTS MANAGEMENT", "management": "🌸 প্রিয় স্যার\\n*অভিযোগ ও ম্যানেজমেন্ট* 🛡️\\n• ম্যানেজমেন্ট টিমকে message করুন স্যার\\n• 01624047104 | 01405209541\\n• Sifat: 01405209541\\n• Mushfiq: 01624047104\\n\\n— MEX TANIM ESPORTS MANAGEMENT", "noreply": "🌸 প্রিয় স্যার\\n*Admin reply পাচ্ছেন না* 🏆\\n• টুর্নামেন্ট সাপোর্টে message করুন স্যার\\n• 01405209541\\n\\n— MEX TANIM ESPORTS MANAGEMENT"};
+const TPL_ADMINS = {"sifat": "🌸 প্রিয় স্যার\\n*Sifat admin*\\n• Shift: বিকাল 3 PM – রাত 8 PM\\n• Contact: +880 1405-209541 💖", "mahim": "🌸 প্রিয় স্যার\\n*Mahim admin*\\n• Shift: সকাল 9 AM – বিকাল 3 PM\\n• Contact: +880 1319-602837 💖", "obito": "🌸 প্রিয় স্যার\\n*Obito admin*\\n• Shift: রাত 8 PM – রাত 1 AM\\n• Contact: +880 1767-649373 💖", "all": "🌸 প্রিয় স্যার\\n*Admin shift*\\n• Mahim 9 AM–3 PM: +880 1319-602837\\n• Sifat 3–8 PM: +880 1405-209541\\n• Obito 8 PM–1 AM: +880 1767-649373 💖"};
+const TPL_VOICE = {"WELCOME": "আসসালামু আলাইকুম স্যার! MEX TANIM ESPORTS-এ স্বাগতম। আমি আপনারই লিসা। বলুন স্যার, কীভাবে সাহায্য করতে পারি?", "SALAM": "ওয়ালাইকুম আসসালাম স্যার! কেমন আছেন? বলুন স্যার, কোন টুর্নামেন্টের স্লট বা কোন বিষয়ে হেল্প লাগবে?", "PRESENCE": "জি প্রিয় স্যার, আছি। আপনাকে কীভাবে সাহায্য করবো স্যার? Please বলুন।", "TOURNAMENT_LIST": "স্যার, প্রতিদিনের সব টুর্নামেন্টের list panel-এ serial করে দিলাম। Mini Daily Scrim, Champion Rush, BD Drone, Special Blast আর Mini Blast আছে। কোন সময়ের স্লট বুক করবেন স্যার?", "BD_DRONE": "স্যার, BD Drone live tournament ৩টা, ৭টা, ১০টা আর ১২টায়। Entry ১১০ টাকা, prize ৬০০ টাকা। বিস্তারিত panel-এ দিলাম স্যার।", "PAYMENT_TEMPLATE": "স্যার, Send Money করুন 01611 657757 নম্বরে, bKash, Nagad বা Rocket-এ। তারপর screenshot আর শেষ ৩ digit পাঠান স্যার।", "FORM": "স্যার, পেমেন্ট সম্পন্ন হলে panel-এর team form-টা পূরণ করে পাঠিয়ে দিন।", "CONFIRMED_SLOT": "অনেক ধন্যবাদ স্যার! আপনার স্লট কনফার্ম করা হয়েছে। সব social link panel-এ serial করে দিলাম স্যার।", "MANAGEMENT_TEMPLATE": "স্যার, সব support number panel-এ serial করে দিলাম। Payment, tournament, hosting, point table আর management — যেটা লাগবে সেটায় message করুন স্যার।", "RULEBOOK_TEMPLATE": "স্যার, official rulebook-এর link panel-এ দিলাম। Team IGL আর player-রা সম্পূর্ণ পড়ে নিন স্যার।", "STORE_TEMPLATE": "স্যার, MEX Tanim Store-এর gaming আর fashion collection panel-এ দিলাম। Store link-ও আছে স্যার।", "PROMOTION": "স্যার, TikTok Promotion-এর সব package panel-এ serial করে দিলাম। Booking admin number-ও আছে স্যার।", "SCAM_TEMPLATE": "স্যার, প্লিজ না জেনে আমাদের ভুল বুঝবেন না। কোনো সমস্যা হলে প্রমাণসহ management-কে জানান স্যার, number panel-এ দিলাম।", "PRIVACY_TEMPLATE": "স্যার, প্রাইভেসির কারণে তানিম ভাইয়ের personal number শেয়ার করা হয় না। Support number গুলো panel-এ দিলাম স্যার।", "CREATOR_TEMPLATE": "আসসালামু আলাইকুম স্যার! আমাকে তৈরি করেছেন আমাদের প্রিয় MEX TANIM GAMING SIR। বলুন স্যার, কীভাবে সাহায্য করতে পারি?", "LOGO_ESPORTS": "এই নিন স্যার, MEX TANIM ESPORTS-এর official logo। Download link panel-এ দিলাম স্যার।", "LOGO_GAMING": "এই নিন স্যার, MEX TANIM GAMING-এর official logo। Download link panel-এ দিলাম স্যার।", "LOGO_MGMT": "স্যার, লোগো কোথায় দেবেন সে সম্পর্কে আমার ধারণা নেই। Management Team-কে message দিন স্যার, number panel-এ দিলাম।", "LOGO_CLARIFY": "স্যার, আপনি কি MEX TANIM-এর official logo চান, নাকি আপনার লোগো কোথায় দেবেন সেটা জানতে চান?", "CALL_LINK": "স্যার, আপনি তো এখন আমার সাথেই call-এ আছেন। বলুন স্যার, কী জানতে চান?", "CALL_REJECT": "স্যার, WhatsApp call-এ আমি কথা বলতে পারি না। এই free voice call-এই বলুন স্যার, আমি শুনছি।", "CLARIFY": "স্যার, actually আপনি কী বলতেছেন, আমাদেরকে ভালোভাবে একটু বুঝিয়ে বলেন স্যার?", "CG_ASK": "স্যার, CG link-এর জন্য tournament-এর নাম আর সময়টা বলুন। যেমন ৩টার Champion Rush CG।", "CG_NOTSETUP": "স্যার, এই tournament-এর CG link এখনো setup হয়নি। Admin online এলেই সঠিক CG link দিয়ে দেবেন স্যার।", "HACKER": "স্যার, hacker report-এর জন্য screenshot বা video proof পাঠান। Management number panel-এ দিলাম স্যার।", "VOICE_CAP": "হ্যাঁ প্রিয় স্যার, আপনার voice আমি শুনতে পারি। বলুন স্যার, আমি শুনছি।", "YOUTUBE": "স্যার, YouTube live-এর link panel-এ দিলাম।", "CHANNEL": "স্যার, WhatsApp channel-এর link panel-এ দিলাম।", "MEDIA_UNCLEAR": "স্যার, সরি! কথাটা স্পষ্ট বুঝতে পারিনি। প্লিজ আরেকবার একটু ধীরে বলবেন স্যার?", "SPEC_CHAMPION": "স্যার, Mini Champion Rush ৩টা, ৫টা, ৭টা, ৯টা আর ১১টায়। Entry ৬০ টাকা, prize ৫২০ টাকা।", "SPEC_SCRIM": "স্যার, Trusted Arena Daily Scrim ৩টা, ৫টা, ৮টা, ১০টা আর রাত ১২টায়। Entry ৪৫ টাকা, prize ৩৯০ টাকা।", "SPEC_BLAST": "স্যার, Special Blast রাত ৮টায় entry ৮৫ টাকা। Mini Blast রাত ১১টা আর ১টায় entry ৬০ টাকা, prize ৫৫০ টাকা।"};
+const HOST='01950035042 | 01348276585 | 01624047104';const MGMT='01624047104 | 01405209541';const TOUR='01405209541';
+const TPL_RULES = [
+  [/(id|password|পাসওয়ার্ড|পাসওয়ার্ড).{0,30}(কখন|kokhon|when|দিবে|dibe|পাবো|pabo|আসবে|ashbe)|room id|রুম আইডি/i,
+   'ID & Password', 'ম্যাচ শুরুর ১০–১৫ মিনিট আগে ID & Password দেওয়ার সময় জানানো হবে স্যার। সাথে Match Number, Map Rotation ও প্রয়োজনীয় তথ্য থাকবে। (Rule ১.১–১.২)', 'Hosting admin', HOST],
+  [/(join|জয়েন|জয়েন|ঢুকতে|dhukte).{0,30}(দেরি|deri|late|পারিনি|parini|সময়|somoy|time)|দেরি করে|late join|forfeit/i,
+   'Room Join', 'ID & Password পাওয়ার ৫ মিনিটের মধ্যে Room-এ Join করতে হবে স্যার। নির্ধারিত সময়ে Join না করলে ম্যাচ Forfeit গণ্য হবে। (Rule ২.১, ২.৫)', 'Hosting admin', HOST],
+  [/(slot|স্লট).{0,20}(change|পরিবর্তন|bodl|বদল|wrong|ভুল)|wrong slot|অন্য স্লট/i,
+   'Slot Change', 'Slot পরিবর্তন সম্পূর্ণ নিষিদ্ধ স্যার। নিয়ম ভঙ্গ করলে Warning/Kick হতে পারে। নিজের Slot-এই থাকুন। (Rule ২.২, ১০.২)', 'Hosting admin', HOST],
+  [/(room chat|রুম চ্যাট|chat).{0,20}(spam|স্প্যাম|message|মেসেজ)|spam কর/i,
+   'Room Chat Spam', 'Room Chat-এ Spam সম্পূর্ণ নিষিদ্ধ স্যার। শুধু Team Name ও Slot Number লিখে Confirm করুন, যেমন #TEAM NAME 10। Spam করলে Warning/Kick হবে। (Rule ২.২–২.৩)', 'Hosting admin', HOST],
+  [/(team name|টিম নাম|টিমের নাম).{0,30}(drop|confirm|কনফার্ম|লিখ|likh|দিবো|dibo)/i,
+   'Team Name Confirm', 'Room-এ ঢুকে Team Name ও Slot Number লিখে Confirm করুন স্যার। Example: #TEAM NAME 10। (Rule ২.৩)', 'Hosting admin', HOST],
+  [/(all mic|অল মাইক|mic).{0,30}(কে|ke|igl|কথা|kotha)/i,
+   'All Mic', 'অভিযোগ বা প্রয়োজনীয় যোগাযোগের জন্য শুধুমাত্র Registered IGL (Team Leader) All Mic ব্যবহার করবেন স্যার। (Rule ২.৪)', 'Hosting admin', HOST],
+  [/(map|ম্যাপ).{0,30}(download|ডাউনলোড|নাই|nai|নেই|observe|অবজার্ভ)|observe.{0,20}(kick|কিক|remove|রিমুভ)/i,
+   'Map Download / Observe', 'সব Map আগে Download করে রাখতে হবে স্যার। Map না থাকলে Observe-এ রেখে Match Start হবে; Delay/Restart/Replay হবে না। Observe Remove-এ ভুলে Team Remove হলে Management দায়ী থাকবে না। (Rule ৩.১, ৩.২, ৩.৮)', 'Hosting admin', HOST],
+  [/(vehicle|car|horse|গাড়ি|গাড়ি|ঘোড়া|ঘোড়া).{0,30}(push|পুশ|use|ব্যবহার|যাবে|jabe)/i,
+   'Vehicle Push', 'Vehicle (Car/Horse) ব্যবহার করে Enemy Push করা বৈধ স্যার। (Rule ৩.৩)', 'Hosting admin', HOST],
+  [/(misha|মিশা)/i,
+   'Misha Character', 'Misha Character সম্পূর্ণ নিষিদ্ধ স্যার। Champion Rush-এ নিলে -২০ Point, অন্য Tournament-এ Penalty প্রযোজ্য হবে। (Rule ৩.৪)', 'Hosting admin', HOST],
+  [/(active skill|skill|স্কিল).{0,40}(same|একই|unique|আলাদা|alada|দুইজন|duijon)|same character|একই character|একই ক্যারেক্টার/i,
+   'Unique Active Skill / Character', 'Squad-এর ৪ জনের Active Skill আলাদা হতে হবে স্যার। একটা Skill একজনের বেশি নিলে -১০ Point করে কাটা হবে। একই Team-এর দুইজন একই Character-ও ব্যবহার করতে পারবে না। (Rule ৩.৫)', 'Hosting admin', HOST],
+  [/(emote|ইমোট|kill animation)/i,
+   'Emote', 'Emote ও Kill Animation ব্যবহার করা যাবে স্যার। (Rule ৩.৬)', 'Hosting admin', HOST],
+  [/(team.?up|alliance|জোট|মিলে খেল|mile khel)/i,
+   'Team-Up / Alliance', 'অন্য Team-এর সাথে Team-Up, ইচ্ছাকৃত সহযোগিতা বা Alliance সম্পূর্ণ নিষিদ্ধ স্যার। প্রমাণিত হলে সংশ্লিষ্ট সব Team সরাসরি Disqualify হবে। Video Proof সহ Management-কে জানান। (Rule ৩.৭)', 'Management', MGMT],
+  [/(level|লেভেল).{0,25}(40|৪০|কম|kom|নাই|nai)|account level/i,
+   'Account Level', 'Player ID-এর Level কমপক্ষে ৪০ হতে হবে স্যার। কম হলে Admin Approval বাধ্যতামূলক; Allegation এলে Squad Disqualify হতে পারে। (Rule ৪.১)', 'Tournament support', TOUR],
+  [/(emulator|pc|laptop|পিসি|ল্যাপটপ)/i,
+   'Emulator / PC', 'Emulator/PC/Laptop ব্যবহার সম্পূর্ণ নিষিদ্ধ স্যার। প্রমাণিত হলে Team সরাসরি Disqualify হবে। (Rule ৪.২)', 'Management', MGMT],
+  [/(unregistered|registered|রেজিস্টার).{0,40}(player|প্লেয়ার|প্লেয়ার|change|পরিবর্তন|বদল)|player change|প্লেয়ার বদল|অন্য player|onno player/i,
+   'Registered Player', 'Registration-এ দেওয়া IGL ও Player নিয়েই খেলতে হবে স্যার। অনুমোদনহীন Player খেললে ওই Match-এর সব Point বাতিল হবে। (Rule ৪.৩, ১০.২)', 'Management', MGMT],
+  [/(ign|in.?game name|নাম change|name change|নাম বদল)/i,
+   'IGN Change', 'Registration-এর IGN দিয়েই খেলতে হবে স্যার। Match শুরুর আগে IGN বদলালে অবশ্যই Management-কে জানাতে হবে, নাহলে শাস্তি হতে পারে। (Rule ৪.৪)', 'Tournament support', TOUR],
+  [/(discord|ডিসকর্ড).{0,40}(5|৫|minute|মিনিট|আসতে|ashte|ban|ব্যান)/i,
+   'Discord-এ ডাক', 'Management Group-এ Mention করে ৫ মিনিটের মধ্যে Discord-এ আসতে বললে ৫ মিনিটের মধ্যেই আসতে হবে স্যার। দেরির কারণে Ban হলে দায়ভার MEX TANIM ESPORTS নেবে না। (Rule ৫)', 'Management', MGMT],
+  [/(video proof|proof|প্রমাণ|অভিযোগ).{0,40}(লাগবে|lagbe|ছাড়া|chara|নাই|nai|মৌখিক|moukhik)|মৌখিক অভিযোগ/i,
+   'অভিযোগের Proof', 'যেকোনো অভিযোগের জন্য Video Proof বাধ্যতামূলক স্যার। মৌখিক অভিযোগ গ্রহণযোগ্য নয়। Proof সহ Management-কে পাঠান। (Rule ৫.১)', 'Management', MGMT],
+  [/(screen record|record|রেকর্ড).{0,40}(on|চালু|লাগবে|lagbe|দিতে|dite|নাই|nai|পারবো না|parbo na)/i,
+   'Screen Record', 'সব Player-কে In-game Screen Record চালু রাখতে হবে স্যার। Management চাইলে তাৎক্ষণিক জমা দিতে হবে; না দিতে পারলে Slot Disqualify হতে পারে। (Rule ৫.২)', 'Management', MGMT],
+  [/(suspicious|সন্দেহ|sondeho).{0,30}(gameplay|player|প্লেয়ার|প্লেয়ার)/i,
+   'সন্দেহজনক Gameplay', 'Room Chat-এ Spam না করে সরাসরি Admin-কে জানান স্যার, Video Proof সহ। (Rule ৫.৩)', 'Management', MGMT],
+  [/(fake evidence|edit.*screenshot|edited screenshot|ভুয়া প্রমাণ|ভুয়া প্রমাণ|fake ss)/i,
+   'Fake Evidence', 'Edit করা Screenshot, Fake Evidence বা বিভ্রান্তিকর তথ্য দিলে Team সরাসরি Disqualify হবে স্যার। (Rule ৫.৪)', 'Management', MGMT],
+  [/(hack|script|config|injector|panel|third.?party|হ্যাক|স্ক্রিপ্ট|কনফিগ|প্যানেল)/i,
+   'Hack / Script / Panel', 'Hack, Script, Config, Injector, Panel বা যেকোনো Third-party Tool সম্পূর্ণ নিষিদ্ধ স্যার। প্রমাণিত হলে সরাসরি Disqualification ও Tournament Ban হবে। Video Proof সহ Management-কে জানান। (Rule ৫.৬, ১০.২)', 'Management', MGMT],
+  [/(toxic|abusive|গালি|gali|অশালীন|খারাপ ভাষা|kharap vasha|host.{0,20}(খারাপ|kharap|behaviour|ব্যবহার))/i,
+   'Toxic Behaviour', 'All Chat/Voice Chat-এ অশালীন ভাষা, Toxic Behaviour বা ব্যক্তিগত আক্রমণ নিষিদ্ধ স্যার। Warning/Penalty/Disqualification হতে পারে। Host-এর সাথে খারাপ ব্যবহারে Champion Rush-এ Point = 0 হবে। (Rule ৫.৭)', 'Management', MGMT],
+  [/(stream snip|sniping|স্নাইপ|live stream দেখে|stream দেখে)/i,
+   'Stream Sniping', 'Live Stream বা Spectator Feed ব্যবহার করে Stream Sniping সম্পূর্ণ নিষিদ্ধ স্যার। প্রমাণিত হলে Team সরাসরি Disqualify হবে। (Rule ৫.৮)', 'Management', MGMT],
+  [/(result screenshot|result ss|রেজাল্ট স্ক্রিনশট|match ss|ম্যাচের ss)/i,
+   'Result Screenshot', 'প্রতিটি Match-এর Result Screenshot সংরক্ষণ করুন স্যার, Admin চাইলে জমা দিতে হবে। (Rule ৬.১)', 'Hosting admin', HOST],
+  [/(lobby|লবি|room ছাড়|room char|leave).{0,30}(যাবো|jabo|ছাড়বো|charbo|leave|বের)/i,
+   'Room / Lobby ছাড়া', 'Match শেষে Admin-এর নির্দেশনা না পাওয়া পর্যন্ত Room বা Lobby ছাড়া যাবে না স্যার। (Rule ৬.২)', 'Hosting admin', HOST],
+  [/(point table|পয়েন্ট টেবিল|পয়েন্ট টেবিল).{0,50}(appeal|protest|অভিযোগ|সমস্যা|ভুল|vul|wrong|5|৫|minute|মিনিট)/i,
+   'Point Table Appeal', 'Official Point Table প্রকাশের ৫ মিনিটের মধ্যে Group-এ একটা Text দিয়ে জানান স্যার। ৫ মিনিট পর নতুন Appeal/Protest গ্রহণ করা হবে না, Management-এর Final Decision কার্যকর হবে। অন্যের Point Table নিয়ে অযথা Message দেবেন না। (Rule ৬.৩)', 'Hosting & Point Table admin', HOST],
+  [/(server issue|server problem|সার্ভার).{0,40}(50|৫০|reset|রিসেট|restart)/i,
+   'Server Issue', '৫০% বা তার বেশি Team একই Server/Technical Problem-এ পড়লে Management-এর সিদ্ধান্তে Match Reset হবে স্যার। (Rule ৬.৬)', 'Hosting admin', HOST],
+  [/(lag|ping|disconnect|crash|power|internet|নেট|net problem|restart|replay|রিস্টার্ট|রিপ্লে)/i,
+   'Lag / Disconnect / Restart', 'Internet, Ping, Lag, Device Crash, Power Issue বা Disconnect-এর কারণে Match Restart/Replay দেওয়া হবে না স্যার। (Rule ৬.৪–৬.৫)', 'Hosting admin', HOST],
+  [/(champion rush|চ্যাম্পিয়ন রাশ|চ্যাম্পিয়ন রাশ).{0,60}(activation|point|60|৬০|booyah|champion|কখন|kokhon|format|map|ম্যাপ)|booyah.{0,40}(champion|আগে|age|point)/i,
+   'Champion Rush Format', 'Champion Rush Unlocked: ৬০ Point, ৬ Map (B/P/K/N/S/R) স্যার। Activation Point অর্জনের পর Booyah পেলে Champion; আগে Booyah পেলে Champion গণ্য হবে না, তবে Kill + Placement Point গণনা হবে। Maps শেষে Champion না হলে Overall Points-এ Winner হবে। (Rule ৭)', 'Tournament support', TOUR],
+  [/(solo|duo|trio).{0,30}(allow|খেল|khel|যাবে|jabe|নাই|nai)/i,
+   'Solo / Duo / Trio', 'Champion Rush-এ Solo/Duo/Trio Allow নয় স্যার, Full Squad লাগবে।', 'Tournament support', TOUR],
+  [/(random player|random প্লেয়ার|random প্লেয়ার|random add)/i,
+   'Random Player', 'Room-এ Random Player এলে তাকে Kick মারতে গিয়ে Full Team Kick হলে Host দায়ী নয় স্যার। কেউ Random Add দেবেন না।', 'Hosting admin', HOST],
+  [/(prize|প্রাইজ).{0,40}(verification|verify|বাতিল|batil|cancel|পাবো|pabo)/i,
+   'Prize Verification', 'Prize Distribution-এর আগে Management Winner Team-এর Verification করতে পারে স্যার। Rule Violation প্রমাণিত হলে Prize বাতিল হবে। (Rule ১০.৪)', 'Management', MGMT],
+  [/(penalty|শাস্তি|shasti|ban|ব্যান|disqualify|ডিসকোয়ালিফাই|ডিসকোয়ালিফাই).{0,40}(কি|ki|কী|হবে|hobe|কেন|keno)/i,
+   'Penalty System', 'নিয়ম ভঙ্গের ধরন অনুযায়ী Warning, Match Point বাতিল, Match Forfeit, Disqualification, Tournament Ban বা Permanent Ban হতে পারে স্যার। (Rule ১০.১)', 'Management', MGMT],
+  [/(final decision|চূড়ান্ত সিদ্ধান্ত|চূড়ান্ত সিদ্ধান্ত|host.*decision|হোস্টের সিদ্ধান্ত)/i,
+   'Final Decision', 'Tournament সংক্রান্ত যেকোনো বিষয়ে MEX TANIM ESPORTS Management/Host-এর সিদ্ধান্তই চূড়ান্ত স্যার। Rulebook-এ না থাকা পরিস্থিতিতেও Management-এর সিদ্ধান্ত কার্যকর হবে। (Rule ৮.১, ৮.৪)', 'Management', MGMT],
+  [/(tie|টাই).{0,30}(breaker|point|পয়েন্ট|পয়েন্ট)|point system|পয়েন্ট সিস্টেম|পয়েন্ট সিস্টেম/i,
+   'Point System / Tie-breaker', 'Point System ও Tie-breaker Garena Official Point System/Rules অনুযায়ী হবে স্যার। (Rule ১.৩–১.৪)', 'Hosting & Point Table admin', HOST],
+  [/(schedule|match time|সময় change|somoy change|time change|order change)/i,
+   'Schedule Change', 'বিশেষ পরিস্থিতিতে Tournament Schedule, Match Time বা Match Order পরিবর্তনের পূর্ণ অধিকার Management সংরক্ষণ করে স্যার। (Rule ১.৫)', 'Tournament support', TOUR],
+];
+let tplProbSeen={}, tplSalamDone=false, tplWelcomeDone=false;
+function tplOut(key,text,voiceText){return {key:key,text:text,voice:voiceText||TPL_VOICE[key]||'স্যার, বিস্তারিত panel-এ serial করে দিলাম স্যার।'}}
+function templateReply(raw){
+ const t=String(raw||'').trim(); if(!t) return null;
+ // filled team form -> confirmed slot template
+ const val=re=>{const m=t.match(re);return m&&m[1]&&m[1].trim().length>=2};
+ if(val(/TEAM NAME\s*(?:→|:|-)\s*([^\n]+)/i)){let n=0;
+  if(val(/1st PLAYER NAME\s*(?:→|:|-)\s*([^\n]+)/i))n++;
+  if(val(/2nd PLAYER NAME\s*(?:→|:|-)\s*([^\n]+)/i))n++;
+  if(val(/(?:BKASH|NAGAD|WP NUMBER)\s*(?:→|:|-)\s*([^\n]+)/i))n++;
+  if(val(/LAST 3 DIGIT\s*(?:→|:|-)\s*([^\n]+)/i))n++;
+  if(val(/(?:SLOT SELL BY|PAYMENT IN)\s*(?:→|:|-)\s*([^\n]+)/i))n++;
+  if(n>=2)return tplOut('CONFIRMED_SLOT',TPL.CONFIRMED_SLOT)}
+ // scam / abuse / false accusation
+ const abuse=/(খারাপ\s*(কথা|ভাষা|গালি)|গালি|গালাগালি|শালা|হারামি|কুত্তা|জানোয়ার|জানোয়ার|বেয়াদব|বেয়াদব|অসভ্য|নোংরা|fuck|shit|bitch|bastard|asshole|sala|harami|kutta|janowar|beyadob|gali)/i.test(t);
+ const accusation=/(scam|scammer|স্ক্যাম|বাটপার|বাটপারি|batpar|চোর|চুরি|ধোঁকাবাজ|ধোকাবাজ|ধোঁকা|ধোকা|fake|ফেক|ভুয়া|ভুয়া|fraud|প্রতারক|প্রতারণা|protarona|অপবাদ|বদনাম|ঠকাই|ঠকিয়েছ|ঠকিয়েছ|টাকা\s*(মার|মেরে|মেরেছ|খেয়ে|খেয়ে|দাও|ফেরত|নিয়েছ|নিয়েছ|গায়েব|গায়েব)|taka\s*(mar|mere|kheye|dao|ferot)|tk\s*(mar|mere|dao)|টাকা\s*মারছ|মারছো|মারছেন)/i.test(t);
+ const directed=/(তোরা|তোমরা|আপনারা|তুমি|তুই|mex|tanim|তানিম|esports|gaming|organisation|organization|অর্গানাইজেশন|টুর্নামেন্ট|tournament|slot|স্লট|payment|পেমেন্ট|টাকা|taka|tk|fake\s*id|ফেক\s*আইডি)/i.test(t);
+ if(abuse)return tplOut('SCAM_TEMPLATE','স্যার, প্লিজ খারাপ কথা বলবেন না। সুন্দরভাবে বললে আমি অবশ্যই সাহায্য করব। 🌸\n\n'+TPL.SCAM_TEMPLATE,'স্যার, প্লিজ খারাপ কথা বলবেন না। সুন্দরভাবে বললে আমি অবশ্যই সাহায্য করব স্যার।');
+ if(accusation&&(directed||t.length<=40))return tplOut('SCAM_TEMPLATE',TPL.SCAM_TEMPLATE);
+ // privacy personal number
+ if(/((তানিম|tanim|owner|ওনার|মালিক).{0,40}(personal|private|পার্সোনাল|ব্যক্তিগত|নম্বর|নাম্বার|number|মোবাইল|ফোন|whatsapp|হোয়াটসঅ্যাপ|হোয়াটসঅ্যাপ)|(personal|private|পার্সোনাল|ব্যক্তিগত).{0,25}(number|নম্বর|নাম্বার|মোবাইল|ফোন|whatsapp|হোয়াটসঅ্যাপ|হোয়াটসঅ্যাপ)|সরাসরি.{0,20}(তানিম|tanim).{0,30}(কথা|যোগাযোগ)|(তানিম|tanim).{0,20}(সাথে|সঙ্গে).{0,20}(কথা|যোগাযোগ))/i.test(t))return tplOut('PRIVACY_TEMPLATE',TPL.PRIVACY_TEMPLATE);
+ // creator
+ if(/((তোমাকে|আপনাকে|তোকে|tomake|tmk|toke).{0,25}(কে|ke).{0,25}(বানিয়েছে|বানিয়েছে|বানাইছে|তৈরি|baniyeche|baniyese|banaise|banaiso|toiri)|কে.{0,20}(বানিয়েছে|বানিয়েছে|বানাইছে|তৈরি করেছে|তৈরি করছে)|who.{0,20}(made|created|developed).{0,15}(you|u)|developer|ডেভেলপার|বট কার|bot kar|ei bot kar|এই বট কার|তোমার (মালিক|owner|ওনার) কে|tomar (malik|owner) ke)/i.test(t))return tplOut('CREATOR_TEMPLATE',TPL.CREATOR_TEMPLATE);
+ // context follow-up: our logo missing
+ const hist=conversation.map(m=>m.content).join('\n').toLowerCase();
+ if(t.length<=80&&/(amader|amdr|আমাদের|eta|eita|এটা|oitai|ওইটা|logo|লোগো).{0,20}(koi|কই|kothay|কোথায়|nai|নাই|nei|নেই|keno|কেন)|^(amader ta|আমাদেরটা|eta|এটা|oitai|ওইটা)\s*(koi|কই|kothay|কোথায়)?[?.! ]*$|keno nai|কেন নাই|কেন নেই/i.test(t)&&/(logo|লোগো|beevolt|drop|production|slot|team|টিম|player|role|edit)/.test(hist))
+  return tplOut('CLARIFY','🌸 প্রিয় স্যার, বুঝেছি স্যার\n*আপনাদের লোগোটা ছবিতে দেখা যাচ্ছে না*\n• ছবিটা ভালো করে যাচাই করে দেখলাম স্যার, এখানে আপনাদের টিমের লোগো/নামটা নেই\n• স্যার, আপনার টিমের নাম আর লোগোর ছবিটা পাঠান, আমি admin-কে জানিয়ে ঠিক করে দিচ্ছি\n• জরুরি হলে সরাসরি যোগাযোগ করুন স্যার\n• Management Team: Sifat 01405209541 | Mushfiq 01624047104 💖','স্যার, আপনাদের লোগোটা ছবিতে দেখা যাচ্ছে না। টিমের নাম আর লোগোর ছবিটা পাঠান স্যার, admin-কে জানিয়ে ঠিক করে দিচ্ছি।');
+ // CG request: exact tournament+time only, registry empty -> ask / not setup, never social substitute
+ if(!((/(channel|চ্যানেল).{0,20}(link|লিংক|লিঙ্ক)|(link|লিংক|লিঙ্ক).{0,20}(channel|চ্যানেল)/i.test(t))&&!/(\bcg\b|সিজি|confirm|কনফার্ম)/i.test(t))&&/(\bcg\b|সিজি|confirm\s*group|confirmation\s*group|কনফার্ম\s*গ্রুপ|কনফার্মেশন\s*গ্রুপ|group\s*link|গ্রুপের?\s*(লিংক|লিঙ্ক))/i.test(t)){
+  const hasTour=/(champion rush|bd drone|drone|special bl|mini bl|daily scrim|mini scrim|big bl|v badge|ড্রোন|চ্যাম্পি[য়য়]ন রাশ|স্ক্রিম|ব্লাস্ট)/i.test(t);
+  const hasTime=/(\d{1,2}\s*(am|pm|এএম|পিএম)|[০-৯]{1,2}\s*টা|সকাল|দুপুর|বিকাল|বিকেল|সন্ধ্যা|রাত)/i.test(t);
+  return (hasTour&&hasTime)?tplOut('CG_NOTSETUP',TPL.CG_NOTSETUP):tplOut('CG_ASK',TPL.CG_ASK)}
+ if(/(প্রমোশন|promotion|promo|promote|প্রমোট|প্রচার|प्रमोशन|प्रमोट|प्रचार)/i.test(t))return tplOut('PROMOTION',TPL.PROMOTION);
+ // rulebook short problem answers + exact rulebook template
+ for(const r of TPL_RULES){if(r[0].test(t))return tplOut('RULEBOOK_TEMPLATE','🌸 প্রিয় স্যার\n*'+r[1]+'*\n• '+r[2]+'\n• '+r[3]+': '+r[4]+'\n\n— MEX TANIM ESPORTS MANAGEMENT\n\n'+TPL.RULEBOOK_TEMPLATE,r[2].replace(/\(Rule[^)]*\)/g,'').trim())}
+ // problem routing / support
+ const problem=/(complaint|management|problem|prob\b|issue|trouble|suggestion|feedback|অভিযোগ|ম্যানেজমেন্ট|সমস্যা|ঝামেলা|বিপদ|পরামর্শ|মতামত|ভুল|wrong|mistake|missing|পাচ্ছি\s*না|পাইনি|দিচ্ছে\s*না|দেয়\s*না|আসছে\s*না|হচ্ছে\s*না|হয়\s*না|কাজ\s*(করে\s*না|করছে\s*না)|আটকে|পারছি\s*না|ovijog|obhijog|poramorsho|motamot|shomossha|somossa|jhamela|bipod|vul|bhul|pacchi\s*na|paini|dicche\s*na|hocche\s*na|error|not\s*working)/i.test(t);
+ if(problem){
+  const cats=[];
+  if(/(point\s*table|পয়েন্ট\s*টেবিল|পয়েন্ট\s*টেবিল|point\s*(vul|bhul|wrong|missing)|পয়েন্টে|পয়েন্টে)/i.test(t))cats.push('point');
+  if(/(hosting|হোস্টিং|রুম\s*(পাইনি|আসছে\s*না|সমস্যা)|room\s*(id|password).{0,20}(pain|pacchi\s*na|problem|সমস্যা|পাইনি))/i.test(t))cats.push('hosting');
+  if(/(payment|পেমেন্ট|bkash|বিকাশ|nagad|নগদ|rocket|রকেট|prize|প্রাইজ|টাকা).{0,40}(problem|issue|সমস্যা|ঝামেলা|ভুল|vul|bhul|পাইনি|পাচ্ছি\s*না|আসছে\s*না|হচ্ছে\s*না|hocche\s*na|paini|pacchi\s*na)|(problem|সমস্যা).{0,30}(payment|পেমেন্ট|bkash|বিকাশ|nagad|নগদ|prize|প্রাইজ)/i.test(t))cats.push('payment');
+  if(/(admin|এডমিন|অ্যাডমিন).{0,30}(reply|রিপ্লাই).{0,20}(না|na|paini|পাইনি|পাচ্ছি\s*না|dicche\s*na|দিচ্ছে\s*না)|(reply|রিপ্লাই)\s*(পাচ্ছি\s*না|পাইনি|আসছে\s*না|pacchi\s*na|paini|ashe\s*na|ase\s*na)/i.test(t))cats.push('noreply');
+  if(/(management|ম্যানেজমেন্ট|complaint|অভিযোগ|ovijog|obhijog)/i.test(t)&&!cats.length)cats.push('management');
+  const uniq=[...new Set(cats)];
+  if(uniq.length!==1)return tplOut('MANAGEMENT_TEMPLATE',TPL.MANAGEMENT_TEMPLATE+'\n\n'+TPL.RULEBOOK_TEMPLATE);
+  const cat=uniq[0];tplProbSeen[cat]=(tplProbSeen[cat]||0)+1;
+  if(tplProbSeen[cat]>=3)return tplOut('MANAGEMENT_TEMPLATE',TPL.MANAGEMENT_TEMPLATE+'\n\n'+TPL.RULEBOOK_TEMPLATE);
+  const v={point:'স্যার, point table সমস্যার জন্য hosting admin-কে message করুন। Number panel-এ দিলাম স্যার।',hosting:'স্যার, hosting সমস্যার জন্য hosting admin-কে message করুন। Number panel-এ দিলাম স্যার।',payment:'স্যার, payment সমস্যার জন্য payment support-এ message করুন। Number panel-এ দিলাম স্যার।',management:'স্যার, management টিমকে message করুন। Sifat আর Mushfiq স্যারের number panel-এ দিলাম।',noreply:'স্যার, admin reply না দিলে tournament support-এ message করুন। Number panel-এ দিলাম স্যার।'}[cat];
+  return tplOut('MANAGEMENT_TEMPLATE',TPL_SHORTS[cat]+'\n\n'+TPL.RULEBOOK_TEMPLATE,v)}
+ if(/(support|সাপোর্ট|contact|যোগাযোগ).{0,25}(number|নম্বর|নাম্বার|দাও|দিন|den|dao|lagbe|লাগবে|চাই)|(number|নম্বর|নাম্বার).{0,20}(support|সাপোর্ট|contact|যোগাযোগ)/i.test(t))return tplOut('MANAGEMENT_TEMPLATE',TPL.MANAGEMENT_TEMPLATE);
+ // call request (already in call)
+ if(/(voice\s*call|video\s*call|call\s*link|ভয়েস\s*কল|ভয়েস\s*কল|ভিডিও\s*কল|কল\s*লিংক|\bcall\s*(dao|daw|de|den|koro|koren|korun|korte\s*chai|lagbe|chai)\b|কল\s*(দাও|দিন|দেন|করো|করুন|করেন|করতে\s*চাই|লাগবে|চাই)|লিসা.{0,15}কল|lisa.{0,15}call|লিজা.{0,15}কল)/i.test(t)&&!/(problem|সমস্যা|অভিযোগ|complaint|ধরে\s*না|missed\s*call|মিসড\s*কল)/i.test(t))return tplOut('CALL_LINK',TPL.CALL_LINK);
+ // admin shift
+ if(/(sifat|সিফাত)/i.test(t)&&/(admin|এডমিন|অ্যাডমিন|shift|শিফট|কখন|kokhon|number|নম্বর|contact|যোগাযোগ)/i.test(t))return tplOut('ADMIN',TPL_ADMINS.sifat,'স্যার, Sifat admin বিকাল ৩টা থেকে রাত ৮টা। Number panel-এ দিলাম স্যার।');
+ if(/(mahim|মাহিম)/i.test(t))return tplOut('ADMIN',TPL_ADMINS.mahim,'স্যার, Mahim admin সকাল ৯টা থেকে বিকাল ৩টা। Number panel-এ দিলাম স্যার।');
+ if(/(obito|ওবিতো|অবিতো)/i.test(t))return tplOut('ADMIN',TPL_ADMINS.obito,'স্যার, Obito admin রাত ৮টা থেকে রাত ১টা। Number panel-এ দিলাম স্যার।');
+ if(/(admin|এডমিন|অ্যাডমিন|এডমিনের|adminer)/i.test(t)&&/(shift|শিফট|কখন|kokhon|কে|ke|number|নম্বর|contact|যোগাযোগ|list|লিস্ট)/i.test(t))return tplOut('ADMIN',TPL_ADMINS.all,'স্যার, Mahim সকাল ৯টা থেকে বিকাল ৩টা, Sifat বিকাল ৩টা থেকে রাত ৮টা, Obito রাত ৮টা থেকে রাত ১টা। Number panel-এ দিলাম স্যার।');
+ // logo intent precision
+ if(/(logo|লোগো|pic|picture|photo|ছবি)/i.test(t)){
+  const s=t.toLowerCase();
+  const submit=/(koi|kothai|kothay|where|debo|dibo|submit|send|pathabo|dite|দেব|দিব|কোথায়|কই|পাঠাব|জমা)/i.test(s)&&!/(mex|tanim|esports|gaming|গেমিং|official|অফিসিয়াল).{0,25}(logo|লোগো).{0,15}(dao|den|din|chai|download|দাও|দিন|চাই)/i.test(s);
+  if(submit)return tplOut('LOGO_MGMT',TPL.LOGO_MGMT);
+  if(/(logo|লোগো)/i.test(s)&&/(gaming|গেমিং)/i.test(s))return tplOut('LOGO_GAMING',TPL.LOGO_GAMING);
+  if(/(mex|tanim|esports|official|অফিসিয়াল|apnader|আপনাদের).{0,30}(logo|লোগো)|(logo|লোগো).{0,20}(mex|tanim|esports)/i.test(s)||/^\s*(logo|লোগো)\s*(dao|den|din|chai|ta dao|ta den|দাও|দিন|চাই)?\s*[?.!]*\s*$/i.test(s)||/(logo|লোগো)\s*(ta\s*)?(dao|den|din|chai|download|দাও|দিন|চাই)/i.test(s))return tplOut('LOGO_ESPORTS',TPL.LOGO_ESPORTS);
+  if(/(logo|লোগো)/i.test(s))return tplOut('LOGO_CLARIFY',TPL.LOGO_CLARIFY)}
+ // store
+ if(/(store|shop|gadget|watch|sunglass|wallet|cooler|headphone|earphone|gaming trigger|controller|finger sleeve|gaming stand|mobile stand|fashion accessor|স্টোর|শপ|গ্যাজেট|ওয়াচ|ওয়াচ|ঘড়ি|সানগ্লাস|ওয়ালেট|ওয়ালেট|কুলার|হেডফোন|ইয়ারফোন|ইয়ারফোন|ট্রিগার|কন্ট্রোলার|ফিঙ্গার স্লিভ|গেমিং স্ট্যান্ড|ফ্যাশন অ্যাক্সেসরিজ|গেমিং এক্সেসরিজ)/i.test(t))return tplOut('STORE_TEMPLATE',TPL.STORE_TEMPLATE);
+ // promotion always exact
+ if(/(প্রমোশন|promotion|promo|promote|প্রমোট|প্রচার|प्रमोशन|प्रमोट|प्रचार)/i.test(t))return tplOut('PROMOTION',TPL.PROMOTION);
+ // paid -> team form
+ if(/^(?:last\s*3(?:\s*digit)?|লাস্ট\s*৩|শেষ\s*৩)?\s*[:\-]?\s*\d{3}$/i.test(t)||/(last\s*3|last digit|last number|লাস্ট\s*৩|শেষ\s*৩|payment\s*(kore|korechi|done|diyechi|disi|hoise|hoiche)|পেমেন্ট\s*(করেছি|করে|দিয়েছি|দিয়েছি|হয়েছে|হয়েছে)|taka\s*(pathiye|pathaisi|diyechi|disi|diye\s*disi)|টাকা\s*(পাঠিয়েছি|পাঠিয়ে|পাঠাইছি|দিয়েছি|দিয়েছি|দিছি)|paid|ss\s*(diye|pathiye|dilam|pathalam)|screenshot\s*(diye|dilam|pathalam|pathiye)|স্ক্রিনশট\s*(দিলাম|পাঠালাম|দিয়েছি|দিয়েছি)|trxid)/i.test(t))return tplOut('FORM',TPL.FORM);
+ // payment
+ if(/(payment|পেমেন্ট|bkash|বিকাশ|nagad|নগদ|rocket|রকেট|send money|টাকা\s*(কোথায়|কোথায়|কিভাবে|কীভাবে|পাঠাব)|taka\s*(kothay|kivabe|pathabo)|কীভাবে\s*(পেমেন্ট|টাকা)|slot confirm|স্লট কনফার্ম)/i.test(t))return tplOut('PAYMENT_TEMPLATE',TPL.PAYMENT_TEMPLATE);
+ // BD Drone live
+ if(/((live|লাইভ).{0,30}(tournament|টুর্নামেন্ট|tour|টুর|match|ম্যাচ|slot|স্লট|আছে|ase|ache|খেলতে|khelte|খালি|khali|ফাঁকা|faka|জানতে|jante|কোনটা|konta|হবে|hobe)|(tournament|টুর্নামেন্ট|slot|স্লট|খালি|khali|কোনটা|konta).{0,20}(live|লাইভ)|bd drone|ড্রোন|drone view)/i.test(t))return tplOut('BD_DRONE',TPL.BD_DRONE);
+ // specific tournaments
+ if(/(mini cr|champion rush|mini champion|চ্যাম্পি[য়য়]ন রাশ)/i.test(t)&&/(কখন|কয়টায়|কয়টায়|সময়|time|entry|fee|prize|কত|koto|আছে|slot|স্লট)/i.test(t))return tplOut('SPEC_CHAMPION',TPL.SPEC_CHAMPION);
+ if(/(daily scrim|mini scrim|trusted arena|ডেইলি স্ক্রিম)/i.test(t)&&/(কখন|কয়টায়|কয়টায়|সময়|time|entry|fee|prize|কত|koto|আছে|slot|স্লট)/i.test(t))return tplOut('SPEC_SCRIM',TPL.SPEC_SCRIM);
+ if(/(special bl|mini bl|ব্লাস্ট)/i.test(t)&&/(কখন|কয়টায়|কয়টায়|সময়|time|entry|fee|prize|কত|koto|আছে|slot|স্লট)/i.test(t))return tplOut('SPEC_BLAST',TPL.SPEC_BLAST);
+ // daily tournament list exact, no extra
+ if(!/(live|লাইভ|champion rush|bd drone|drone|special bl|mini bl|daily scrim|mini scrim|ড্রোন|চ্যাম্পিয়ন রাশ|চ্যাম্পিয়ন রাশ|payment|পেমেন্ট|last\s*3|লাস্ট|screenshot|স্ক্রিনশট|form|ফর্ম|cg\b|confirm group|link|লিংক)/i.test(t)&&/(slot|স্লট|booking|বুকিং|book\s*(kor|কর)|tournament|টুর্নামেন্ট|tour\b|টুর\b|rate\s*list|price\s*list|entry\s*fee|এন্ট্রি ফি|scrim|স্ক্রিম|খেলতে চাই|khelte chai|ফাঁকা|faka|কোন সময়|কোন সময়|kon time|কয়টায়|কয়টায়)/i.test(t))return tplOut('TOURNAMENT_LIST',TPL.TOURNAMENT_LIST);
+ // presence before salam
+ if(/^\s*((tumi|tmi|apni|আপনি|তুমি)\s+)?((kemon|kmon|কেমন)\s+)?(aso|acho|achen|achis|আছো|আছেন|আছিস|আসো)(\s*(ni|নি))?(\s+(mia|মিয়া|মিয়া|vai|ভাই|sir|স্যার))?[\s!?.]*$/i.test(t))return tplOut('PRESENCE',TPL.PRESENCE);
+ // salam exact once-ish
+ if(/^\s*((assalamu\s*alaikum|assalamualaikum|as-salamu\s*alaikum|আসসালামু\s*আলাইকুম|সালামু\s*আলাইকুম)(?=$|[\s!?.])|(salam|সালাম|aslm)(\s+(sir|স্যার|vai|ভাই))?[\s!?.]*$)/i.test(t)&&t.length<60){tplSalamDone=true;return tplOut('SALAM',TPL.SALAM)}
+ if(/^\s*(hi|hello|hey|হাই|হ্যালো|হেলো)[!. ]*$/i.test(t)){if(!tplWelcomeDone){tplWelcomeDone=true;return tplOut('WELCOME',TPL.WELCOME)}return tplOut('PRESENCE','🌸 আসসালামু আলাইকুম প্রিয় স্যার!\n*কোন tournament-এর slot লাগবে স্যার?* 💖','আসসালামু আলাইকুম প্রিয় স্যার! কোন tournament-এর slot লাগবে স্যার?')}
+ if(/(voice|voyes|ভয়েস|ভয়েস|কথা বল).{0,40}(শুন|sonte|shunte|shun|hear|পারব|parb|পারেন|paren|পাঠাব|pathab|দিলে|dile)|(শুনতে|sonte|shunte).{0,20}(পারব|parb|পারেন|paren)/i.test(t))return tplOut('VOICE_CAP',TPL.VOICE_CAP);
+ if(/(rulebook|রুলবুক|rules|নিয়ম)/i.test(t))return tplOut('RULEBOOK_TEMPLATE',TPL.RULEBOOK_TEMPLATE);
+ if(/(hacker|হ্যাকার)/i.test(t))return tplOut('HACKER',TPL.HACKER);
+ if(/(ভিডিও|video|হাইলাইট|highlight|লাইভ স্ট্রিম|live stream|কাস্টিং|casting|কনটেন্ট|content)/i.test(t))return tplOut('YOUTUBE',TPL.YOUTUBE);
+ if(/(link|লিংক|লিঙ্ক|group|গ্রুপ|channel|চ্যানেল|facebook|ফেসবুক|youtube|ইউটিউব|telegram|টেলিগ্রাম|discord|ডিসকোর্ড|tiktok|টিকটক|social|সোশ্যাল)/i.test(t))return tplOut('CHANNEL',TPL.CHANNEL);
+ return null;
+}
+function tplLineHtml(line){
+ let h=esc(line);
+ h=h.replace(/(https?:\/\/[^\s<]+)/g,'<a class="tplLink" href="$1" target="_blank" rel="noopener">$1</a>');
+ h=h.replace(/\*([^*]+)\*/g,'<b>$1</b>');
+ h=h.replace(/(01\d{9}|01611657757|\+880\s*\d{4}-\d{6})/g,'<mark>$1</mark>');
+ return h}
+function showTemplatePanel(text){
+ const card=$('answerCard'),box=$('answerLines');if(!card||!box)return;
+ clearTimeout(answerHideTimer);box.innerHTML='';card.classList.add('tpl','show');
+ String(text).split('\n').forEach((line,i)=>{
+  const el=document.createElement('div');el.className='ansLine tplLine'+(line.trim()?'':' tplBlank');
+  el.style.animationDelay=Math.min(i*0.09,1.4)+'s';
+  el.innerHTML=line.trim()?tplLineHtml(line):'&nbsp;';box.appendChild(el)});
+ box.scrollTop=0}
+
 function brain(q){q=q.toLowerCase();
  if(/payment|পেমেন্ট|টাকা/.test(q)&&/সমস্যা|problem|ভুল|আসে নাই|আসেনি|পাচ্ছি না|দিচ্ছে না/.test(q))return'প্রিয় স্যার, payment সমস্যার জন্য দুঃখিত। Screenshot আর শেষ ৩ digit সহ payment admin-কে WhatsApp করুন স্যার। Card-এ number দিলাম, এক click-এই WhatsApp খুলবে।';
  if(/point|পয়েন্ট/.test(q)&&/ভুল|wrong|সমস্যা|problem|appeal|আপিল|কম|বেশি/.test(q))return'স্যার, point table প্রকাশের ৫ মিনিটের মধ্যে appeal করতে হবে। ৫ মিনিট পার হলে সেটাই final decision হবে। Group-এ শুধু একটা text দিন স্যার। তারপর hosting admin-কে WhatsApp করুন, card দিলাম।';
@@ -652,6 +854,10 @@ async function ai(q){for(let i=0;i<2;i++){try{const msgs=[{role:'system',content
  const d=await r.json();const a=d.reply||d.choices?.[0]?.message?.content;if(a&&a.trim())return a.trim()}catch(e){}await new Promise(r=>setTimeout(r,300))}return null}
 async function handle(q,conf){q=(q||'').trim();if(!q)return;if(conf&&conf>0&&conf<0.42&&normWords(q).length<=4){await speak(COMMON[1]);return}if(currentSpeech)stopSpeech();queue.push(q);if(busy)return;busy=true;
  while(queue.length){const cur=queue.shift();log('me',cur);$('status').textContent='🌸 উত্তর সাজাচ্ছি স্যার…';setMode('thinking');
+  const tpl=templateReply(cur);
+  if(tpl){if(queue.length){conversation.push({role:'user',content:cur});continue}
+   conversation.push({role:'user',content:cur},{role:'assistant',content:tpl.text});if(conversation.length>24)conversation=conversation.slice(-24);
+   showInfo(tpl.text,cur);await speak(tpl.voice,{templateText:tpl.text});continue}
   let a=brain(cur)||await ai(cur);
   if(!a)a='স্যার, এই বিষয়টা আমি ঠিক বুঝতে পারিনি। আরেকটু বুঝিয়ে বলবেন স্যার? আরো জানতে চাইলে Management Team-এ inbox করুন স্যার, Sifat 01405209541, Mushfiq 01624047104।';
   if(queue.length){conversation.push({role:'user',content:cur});continue}
