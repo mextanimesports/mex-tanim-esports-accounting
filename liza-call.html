@@ -3769,4 +3769,53 @@ body.speaking .lisaSocialOrbit a img,body.speaking .lisaSocialOrbit a svg.blobSt
  if(store)store.innerHTML='<svg class="blobStore" viewBox="0 0 120 92" aria-hidden="true"><defs><linearGradient id="blobStoreG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3a3f"/><stop offset=".45" stop-color="#050506"/><stop offset="1" stop-color="#1c1c20"/></linearGradient></defs><path d="M14 58 C4 38 22 20 45 24 C60 6 92 8 104 28 C118 44 108 72 84 78 C62 90 28 84 14 58 Z" fill="url(#blobStoreG)"/><path d="M24 34 C34 22 52 18 66 22" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".75"/><g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M44 42 h32 l-3 28 H47 Z"/><path d="M52 42 v-5 a8 8 0 0 1 16 0 v5"/></g></svg>';
 })();
 </script>
+
+<!-- Full-eye neon laser power, no half eye — owner 2026-12-27 21:06 +06 -->
+<style>
+/* Blink overlay off: it dimmed/covered part of the neon eye (half-eye look) */
+.avatar .eyes{display:none!important}
+.neonEyes{overflow:visible!important;opacity:1!important;z-index:9!important;pointer-events:none}
+.neonEyes::before,.neonEyes::after{display:none!important;content:none!important}
+/* Whole almond of BOTH eyes fully neon: white-hot core, cyan body, magenta rim.
+   Measured on liza.png: eyes centred x 46.9% / 54.1%, y 10.35%. */
+.neonEyes i{top:10.35%!important;width:4.7%!important;height:1.02%!important;aspect-ratio:auto!important;
+ border-radius:50%!important;opacity:1!important;mix-blend-mode:normal!important;overflow:visible;
+ background:radial-gradient(ellipse at 50% 50%,#ffffff 0 22%,#a5f3fc 38%,#22d3ee 62%,#0891b2 82%,#d946ef 100%)!important;
+ border:1px solid rgba(207,250,254,.95);
+ box-shadow:0 0 5px #fff,0 0 10px #22d3ee,0 0 20px rgba(34,211,238,.95),0 0 34px rgba(217,70,239,.75)!important;
+ animation:lisaEyePower 2s ease-in-out infinite!important}
+.neonEyes i:first-child{left:46.9%!important}
+.neonEyes i:last-child{left:54.1%!important;animation-delay:.18s!important}
+@keyframes lisaEyePower{0%,100%{transform:translate(-50%,-50%) scale(1);filter:brightness(1.05)}
+ 50%{transform:translate(-50%,-50%) scale(1.1);filter:brightness(1.35)}}
+/* Subtle laser power rays coming OUT of each eye */
+.neonEyes i::before,.neonEyes i::after{content:"";position:absolute;top:50%;height:2px;border-radius:99px;
+ pointer-events:none;filter:blur(.3px) drop-shadow(0 0 5px rgba(34,211,238,.95));
+ animation:lisaRayFlicker 1.6s ease-in-out infinite}
+.neonEyes i:first-child::before{right:80%;width:330%;transform-origin:right center;transform:translateY(-50%) rotate(7deg);
+ background:linear-gradient(270deg,rgba(255,255,255,.95),rgba(34,211,238,.85) 35%,rgba(217,70,239,.45) 70%,transparent)}
+.neonEyes i:first-child::after{right:80%;width:230%;transform-origin:right center;transform:translateY(-50%) rotate(-15deg);opacity:.5;
+ background:linear-gradient(270deg,rgba(165,243,252,.9),rgba(34,211,238,.5) 55%,transparent)}
+.neonEyes i:last-child::before{left:80%;width:330%;transform-origin:left center;transform:translateY(-50%) rotate(-7deg);
+ background:linear-gradient(90deg,rgba(255,255,255,.95),rgba(34,211,238,.85) 35%,rgba(217,70,239,.45) 70%,transparent)}
+.neonEyes i:last-child::after{left:80%;width:230%;transform-origin:left center;transform:translateY(-50%) rotate(15deg);opacity:.5;
+ background:linear-gradient(90deg,rgba(165,243,252,.9),rgba(34,211,238,.5) 55%,transparent)}
+@keyframes lisaRayFlicker{0%,100%{opacity:.45}50%{opacity:.9}}
+body.speaking .neonEyes i,body.thinking .neonEyes i{animation-duration:.85s!important;
+ box-shadow:0 0 7px #fff,0 0 14px #67e8f9,0 0 28px #22d3ee,0 0 46px rgba(217,70,239,.9)!important}
+body.speaking .neonEyes i::before,body.speaking .neonEyes i::after,
+body.thinking .neonEyes i::before,body.thinking .neonEyes i::after{animation-duration:.7s}
+body.listening .neonEyes i{animation-duration:1.4s!important}
+@media(prefers-reduced-motion:reduce){.neonEyes i,.neonEyes i::before,.neonEyes i::after{animation:none!important;opacity:1}}
+</style>
+<script>
+(function(){
+ var av=document.querySelector('.avatar');if(!av)return;
+ var eyes=av.querySelector('.neonEyes')||document.querySelector('.neonEyes');
+ if(!eyes){eyes=document.createElement('div');eyes.className='neonEyes';
+  eyes.setAttribute('aria-hidden','true');}
+ if(eyes.querySelectorAll('i').length!==2)eyes.innerHTML='<i></i><i></i>';
+ if(eyes.parentNode!==av)av.appendChild(eyes);
+})();
+</script>
 </body></html>
