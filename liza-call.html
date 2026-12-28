@@ -5420,6 +5420,46 @@ html body #call{position:relative!important;z-index:201!important;pointer-events
    hud('Listening');
   }
  }
+
+ /* Voice understanding upgrade (2026-12-28): choose best recognition
+    alternative by MEX-domain score, phonetic correction, AI repair of the
+    actually-spoken sentence before answering. */
+ function voiceCorrect(t){
+  t=String(t||'').replace(/\s+/g,' ').trim();
+  var reps=[[/\b(maks|ম্যাক্স|মেক্স)\b/gi,'MEX'],[/\b(liza|লিজা)\b/gi,'লিসা'],
+   [/(দোসট্র|দোস্ত্র|দোসটা|দোসটার)/g,'দশটার'],[/(বের ড্রান|বে ডরান|বেড ড্রোন|বিডি ড্রোন|ড্রান|ডরান)/g,'BD Drone'],
+   [/(খিগ|খীগ|সিজি|সি জি|কিগ)\s*(লিংক|লিঙ্ক|link)/gi,'CG link'],
+   [/(আমিদ|আমিপ|আমিই)\s*(কাশে|খাশে|খাশ|ক্যাশে)/g,'আমি bKash এ'],
+   [/(ক্যাশে|খাশে|কাশে)\s*(পেমেন্ট|পেইমন্ট|payment)/gi,'bKash এ payment'],
+   [/(পেইমন্ট|পেমন্ট|পেইমেন্ট)/g,'payment'],[/(থুরনেমন্ট)/g,'tournament'],
+   [/(এন্ট্য ফিক|এন্ট্রি ফেক|ইনট্রি ফি)/g,'entry fee'],[/(প্রাইস ফুল|প্রাইজ ফুল)/g,'prize pool'],
+   [/(সলাড|সলাট|স্লাট)/g,'slot'],[/(চেংপিযন|চয়েন)\s*(রাশে|রাশ|রাস)/g,'Champion Rush এ'],
+   [/\b(bi ?kash|bikash|বিকাস)\b/gi,'bKash'],[/\b(champion ?rash|চ্যাম্পিয়ন রাশ)\b/gi,'Champion Rush']];
+  reps.forEach(function(r){t=t.replace(r[0],r[1])});
+  return t;
+ }
+ function voiceScore(t){
+  var s=Math.min(String(t||'').length,100)/10;
+  if(/[\u0980-\u09FF]/.test(t))s+=2;
+  if(/(MEX|Tanim|তানিম|লিসা|slot|স্লট|tournament|টুর্নামেন্ট|bKash|Nagad|payment|পেমেন্ট|CG|Drone|Champion|স্যার)/i.test(t))s+=2;
+  return s;
+ }
+ async function repairVoiceText(cands){
+  var list=[...new Set((cands||[]).map(voiceCorrect).filter(Boolean))].slice(0,3);
+  if(!list.length)return '';
+  try{
+   var ctl=new AbortController();var to=setTimeout(function(){ctl.abort()},7000);
+   var r=await fetch('https://mex-tanim-ai.optionaltanim.workers.dev/',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({messages:[
+     {role:'system',content:'Repair Bengali/Banglish speech-to-text for MEX TANIM ESPORTS assistant Lisa. Candidates are phonetically close but spelling may be wrong. Infer exactly what speaker said using sound similarity and domain words: Lisa লিসা, Tanim তানিম, MEX TANIM ESPORTS, Free Fire, tournament, slot, entry fee, prize pool, Mini Champion Rush, BD Drone, Blast, scrim, bKash, Nagad, payment, CG link, rulebook, point table, hosting, room id, password, logo, store, promotion, স্যার. Examples: দোসট্র বের ড্রান=দশটার BD Drone; খিগ লিংক=CG link; আমিদ কাশে পেইমন্ট=আমি bKash এ payment; সলাড=slot. Output ONLY corrected sentence in standard Bengali keeping English domain terms. Never add facts/numbers/questions not sounded. Never answer. If gibberish output EMPTY.'},
+     {role:'user',content:'Candidate hearings:\n'+list.map(function(x,i){return (i+1)+'. '+x}).join('\n')}]}),signal:ctl.signal});
+   clearTimeout(to);
+   var d=await r.json();var out=String((d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content)||'').trim();
+   out=voiceCorrect(out.replace(/^["']|["']$/g,''));
+   if(out&&out!=='EMPTY'&&out.length>=2&&out[0]!=='{')return out;
+  }catch(e){}
+  return list.sort(function(a,b){return voiceScore(b)-voiceScore(a)})[0];
+ }
  function startRecognition(myGen){
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){st('স্যার, Chrome browser-এ খুলুন, তাহলে আমি শুনতে পারব স্যার।');return}
@@ -5440,7 +5480,12 @@ html body #call{position:relative!important;z-index:201!important;pointer-events
     try{if(isEcho(text))continue}catch(err){}
     if(res.isFinal){
      if(speakingGreeting)stopGreeting();
-     try{handle(text,(res[0]&&res[0].confidence)||1)}catch(err){}
+     var alts=[];for(var a=0;a<res.length;a++){var at=(res[a]&&res[a].transcript||'').trim();if(at)alts.push(at)}
+     var conf=(res[0]&&res[0].confidence)||1;
+     repairVoiceText(alts.length?alts:[text]).then(function(fixed){
+      if(myGen!==gen||state!=='live'||!fixed)return;
+      try{handle(fixed,conf)}catch(err){}
+     });
     }
    }
   };
